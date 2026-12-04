@@ -1,3 +1,6 @@
+// Firestore security rules shared by RockMin ID and TetraScope (one Firebase
+// project). Paste into Firebase console -> Firestore -> Rules.
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -6,9 +9,6 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if false;
     }
-
-    // (A public /test/{docId} health-check path was removed: nothing in the
-    // application reads it, and the default deny above now covers it.)
 
     // Security helper primitives
     function isSignedIn() {
@@ -32,36 +32,56 @@ service cloud.firestore {
     }
 
     function isValidUserProfile(data, userId) {
-      return data.id is string && data.id == userId &&
+      return data.keys().hasOnly(['id', 'email', 'displayName', 'photoURL', 'createdAt']) &&
+             data.id is string && data.id == userId &&
              data.email is string && data.email.size() <= 200 &&
              (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
              (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
              data.createdAt is string && data.createdAt.size() <= 40;
     }
 
-    function isValidSavedSample(data, userId) {
-      return data.id is string && data.id.size() <= 128 &&
+    function isValidSavedSample(data, userId, sampleId) {
+      // fields written by RockMin ID (types/geochem.ts SavedSample) and by TetraScope (tetrascope map)
+      return data.keys().hasOnly(['id', 'userId', 'name', 'sampleType', 'type', 'oxides', 'elements',
+                                  'identifiedName', 'identifiedAs', 'confidence', 'tasField',
+                                  'alkaliAffinity', 'notes', 'tags', 'databaseRefs', 'isSynced',
+                                  'syncedToCloud', 'createdAt', 'savedAt', 'updatedAt', 'tetrascope']) &&
+             data.id is string && data.id == sampleId &&
              data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
              data.sampleType in ['rock', 'mineral', 'custom'] &&
-             data.oxides is map &&
+             // rules cannot iterate map values; the clients store numbers only
+             data.oxides is map && data.oxides.size() <= 30 &&
+             (!('tetrascope' in data) || (data.tetrascope is map && data.tetrascope.size() <= 8)) &&
+             (!('type' in data) || data.type in ['rock', 'mineral', 'custom']) &&
+             (!('elements' in data) || (data.elements is map && data.elements.size() <= 80)) &&
              (!('identifiedName' in data) || (data.identifiedName is string && data.identifiedName.size() <= 120)) &&
+             (!('identifiedAs' in data) || (data.identifiedAs is string && data.identifiedAs.size() <= 120)) &&
+             (!('isSynced' in data) || data.isSynced is bool) &&
+             (!('syncedToCloud' in data) || data.syncedToCloud is bool) &&
+             (!('savedAt' in data) || (data.savedAt is string && data.savedAt.size() <= 40)) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40)) &&
              (!('confidence' in data) || (data.confidence is number)) &&
              (!('tasField' in data) || (data.tasField is string && data.tasField.size() <= 120)) &&
              (!('alkaliAffinity' in data) || (data.alkaliAffinity is string && data.alkaliAffinity.size() <= 80)) &&
              (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
              (!('tags' in data) || (data.tags is list && data.tags.size() <= 15)) &&
-             (!('databaseRefs' in data) || (data.databaseRefs is map)) &&
+             (!('databaseRefs' in data) || (data.databaseRefs is map && data.databaseRefs.size() <= 20)) &&
              data.createdAt is string && data.createdAt.size() <= 40;
     }
 
-    function isValidFeedback(data) {
-      return data.id is string && data.id.size() <= 128 &&
+    function isValidFeedback(data, feedbackId) {
+      return data.keys().hasOnly(['id', 'userId', 'category', 'rating', 'message', 'userEmail',
+                                  'sampleContext', 'createdAt']) &&
+             data.id is string && data.id == feedbackId &&
              data.category in ['bug', 'feature', 'data', 'ux', 'other'] &&
              data.rating is number && data.rating >= 1 && data.rating <= 5 &&
              data.message is string && data.message.size() >= 3 && data.message.size() <= 3000 &&
              (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 200)) &&
-             (!('userId' in data) || (data.userId is string && data.userId.size() <= 128)) &&
+             // signed out: only the placeholder 'anonymous' (both apps send it);
+             // signed in: only the caller's own uid - no one can file as another user
+             (!('userId' in data) || (request.auth == null && data.userId == 'anonymous') ||
+                                     (request.auth != null && data.userId == request.auth.uid)) &&
              (!('sampleContext' in data) || (data.sampleContext is string && data.sampleContext.size() <= 1000)) &&
              data.createdAt is string && data.createdAt.size() <= 40;
     }
@@ -78,14 +98,13 @@ service cloud.firestore {
     // becomes real, enable Firebase App Check, which is the supported control
     // for this and needs no rule change.
     match /feedback/{feedbackId} {
-      allow create: if isValidId(feedbackId) && isValidFeedback(incoming());
+      allow create: if isValidId(feedbackId) && isValidFeedback(incoming(), feedbackId);
       allow read, update, delete: if false;
     }
 
     // User profile matching
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
       allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
       allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId) &&
                     incoming().id == existing().id && incoming().createdAt == existing().createdAt;
@@ -95,8 +114,8 @@ service cloud.firestore {
       match /savedSamples/{sampleId} {
         allow get, delete: if isOwner(userId) && isValidId(sampleId);
         allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidId(sampleId) && isValidSavedSample(incoming(), userId);
-        allow update: if isOwner(userId) && isValidId(sampleId) && isValidSavedSample(incoming(), userId) &&
+        allow create: if isOwner(userId) && isValidId(sampleId) && isValidSavedSample(incoming(), userId, sampleId);
+        allow update: if isOwner(userId) && isValidId(sampleId) && isValidSavedSample(incoming(), userId, sampleId) &&
                       incoming().id == existing().id &&
                       incoming().userId == existing().userId &&
                       incoming().createdAt == existing().createdAt;
