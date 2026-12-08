@@ -420,3 +420,10 @@
 :root.apple:not(.dark) main td span.rounded[class*='text-[11px]'][class*='bg-stone-9'] { background-color: var(--stone-950); }
 /* Dark: secondary buttons and filter chips are fill-only (the hairline rule was out-ranking the light-mode reset). */
 .apple.dark main button[class*='border-stone-6'], .apple.dark main button[class*='border-stone-7'], .apple.dark main button[class*='border-stone-8'] { border-color: transparent; }
+
+/* Library cards: category tags and database links as borderless capsules */
+.apple span.uppercase.tracking-wider.rounded.border,
+.apple a.font-mono.rounded.border {
+  border-radius: 9999px;
+  border-color: transparent;
+}
