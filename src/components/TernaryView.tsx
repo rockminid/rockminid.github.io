@@ -518,7 +518,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
     <div className="space-y-6">
       {/* Top Banner & Introduction */}
       <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 sm:p-6 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-amber-600/20 border border-amber-600/40 flex items-center justify-center text-amber-400 shrink-0">
               <Compass className="w-5 h-5" />
@@ -540,8 +540,8 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
           </div>
 
           {/* Preset Suite Quick-Loader */}
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-stone-400 font-medium hidden lg:inline">Quick Test:</span>
+          <div className="flex items-center gap-2 xl:max-w-[55%]">
+            <span className="text-xs text-stone-400 font-medium whitespace-nowrap hidden lg:inline">Quick Test:</span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {presetSuites.map((ps) => (
                 <button

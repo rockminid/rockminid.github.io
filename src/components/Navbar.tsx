@@ -333,7 +333,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 title="Cloud sync is not configured for this deployment. Your specimen collection is saved locally in this browser and all analysis features work normally."
               >
                 <LogIn className="w-3.5 h-3.5 text-stone-600" />
-                <span className="hidden sm:inline">Local Mode</span>
+                <span className="hidden lg:inline">Local Mode</span>
               </span>
             )}
           </div>
