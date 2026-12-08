@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Database,
   FileSpreadsheet,
@@ -94,6 +94,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       badgeColor: 'bg-amber-600 text-white',
     },
   ];
+
+  // Keep the selected section visible in the scrolling tab bar on phones.
+  useEffect(() => {
+    document.getElementById(`nav-tab-${activeTab}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
 
   return (
     <header className="w-full bg-stone-900 border-b border-stone-800 sticky top-0 z-40">

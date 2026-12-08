@@ -331,3 +331,10 @@ main .grid > .rounded-lg.p-2 input { background-color: var(--stone-900) !importa
 /* Bar-chart tracks: a gray fill in dark, not black. */
 .dark main .rounded-full[class*='bg-stone-950'], .dark main .rounded-full[class*='bg-stone-900'] { background-color: #3a3a3c; }
 .dark main [class*='rounded-xl'] [class*='rounded-xl'][class*='bg-stone-950'] { background-color: #242426; }
+
+/* ---------- Pass 9 ---------- */
+/* Small badges never wrap into a two-line blob. */
+main span[class*='rounded'][class*='text-['] { white-space: nowrap; }
+
+/* Segmented controls in dark: tertiary track, not black. */
+.dark main .inline-flex[class*='bg-stone-950'], .dark main .flex[class*='bg-stone-950'][class*='rounded-xl'] { background-color: #2c2c2e; border-color: transparent; }
