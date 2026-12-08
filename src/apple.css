@@ -319,3 +319,15 @@ main .border-dashed.rounded-2xl { border-color: transparent; background: transpa
    unboxed on the grouped background: give them the card fill. */
 main .rounded-xl.shadow-sm[class*='bg-stone-950'] { background-color: var(--stone-900); }
 .dark main .rounded-xl.shadow-sm[class*='bg-stone-950'] { background-color: #1c1c1e; }
+
+/* ---------- Pass 8 ---------- */
+/* Every oxide tile (major, minor, element) uses the same quiet fill; the
+   inset-panel rule above outranked it for the minor oxides. */
+main .grid > .rounded-lg.p-2 { background-color: var(--stone-850) !important; border-color: transparent !important; }
+.dark main .grid > .rounded-lg.p-2 { background-color: #2c2c2e !important; }
+main .grid > .rounded-lg.p-2 input { background-color: var(--stone-900) !important; }
+.dark main .grid > .rounded-lg.p-2 input { background-color: #1c1c1e !important; }
+
+/* Bar-chart tracks: a gray fill in dark, not black. */
+.dark main .rounded-full[class*='bg-stone-950'], .dark main .rounded-full[class*='bg-stone-900'] { background-color: #3a3a3c; }
+.dark main [class*='rounded-xl'] [class*='rounded-xl'][class*='bg-stone-950'] { background-color: #242426; }
