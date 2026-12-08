@@ -37,7 +37,7 @@
   --stone-200: #1d1d1f;
   --stone-300: #3a3a3c;
   --stone-400: #6e6e73;   /* secondary label */
-  --stone-500: #8e8e93;   /* tertiary label */
+  --stone-500: #737378;   /* tertiary label, darkened from #8e8e93 to reach 4.5:1 on white */
   --stone-600: #aeaeb2;
   --stone-700: #d1d1d6;
   --stone-800: #e5e5ea;   /* separator / fill */
@@ -82,6 +82,11 @@
   --color-emerald-600: var(--apple-green);
 }
 :root.apple:not(.dark) {
+  /* Accessible text tints (WCAG AA on white and tinted fills); fills and dots keep the system colours. */
+  --amber-300: #0058d0;
+  --color-emerald-300: #248a3d;
+  --color-emerald-400: #248a3d;
+  --color-emerald-600: #248a3d;
   --amber-950: #e8f1ff;
   --color-amber-100: #0040dd;
   --color-amber-200: #0040dd;
@@ -89,6 +94,7 @@
   --color-amber-900: #d6e8ff;
 }
 .apple.dark {
+  --color-emerald-600: #248a3d; /* white labels on green buttons */
   --amber-950: #0a2540;
   --color-amber-100: #cfe4ff;
   --color-amber-200: #9cc8ff;
@@ -433,3 +439,6 @@
 .apple.dark main div.rounded-lg.border.bg-stone-950\/70 {
   border-color: transparent;
 }
+
+/* Tab count badge: white on a deeper blue (4.6:1) in both appearances */
+.apple .bg-cyan-600.text-cyan-100 { background-color: #0071e3; color: #fff; }
