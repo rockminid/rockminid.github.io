@@ -360,3 +360,13 @@
 .apple svg.lucide.w-3, .apple svg.lucide.w-3\.5 { stroke-width: 2; }
 /* The selected tab's icon takes the accent colour, as in a tab bar. */
 .apple .apple-segment-active svg.lucide { color: var(--apple-blue); }
+
+/* ---------- Pass 11 ---------- */
+
+/* Dialogs: tinted buttons and the selected sidebar row carry no accent outline. */
+.apple .fixed.inset-0 button[class*='border-amber-6'], .apple .fixed.inset-0 button[class*='border-amber-5'] { border-color: transparent; }
+/* Dark dialogs: grouped cards are separated by fill, not hairlines. */
+.apple.dark .fixed.inset-0 div[class*='rounded'][class*='border-stone-8'] { border-color: transparent; }
+.apple .fixed.inset-0 div[class*='rounded'][class*='bg-stone-9'][class*='border-stone-'] { border-color: transparent; }
+/* Empty states: no card edge at all (the generic light-card shadow otherwise wins). */
+.apple main .border-dashed.rounded-2xl { box-shadow: none !important; }
