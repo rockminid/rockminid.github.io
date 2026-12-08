@@ -132,7 +132,15 @@ export const TraceElementsPanel: React.FC<{ oxides: OxideComposition; sampleName
               ['Zr/Y', fmt(ratios.zrY, 1), 'Raw ratio'],
             ].map(([k, v, hint]) => (
               <div key={k} className="p-2 rounded-lg bg-stone-950/70 border border-stone-800" title={hint}>
-                <dt className="text-stone-500">{k}</dt>
+                <dt className="text-stone-500">
+                  {k === '(La/Yb)N' ? (
+                    <>
+                      (La/Yb)<sub>N</sub>
+                    </>
+                  ) : (
+                    k
+                  )}
+                </dt>
                 <dd className="font-mono font-bold text-stone-100">{v}</dd>
               </div>
             ))}

@@ -405,3 +405,9 @@
 
 /* Filled accent buttons: icons follow the white label (an accent icon vanished on the accent fill). */
 .apple .bg-amber-600 svg, .apple .bg-amber-500 svg { color: #fff; }
+
+/* ---------- Pass 16 ---------- */
+
+/* Light: every text and number field is a borderless filled well, like the oxide fields. */
+:root.apple:not(.dark) main input[type='text'], :root.apple:not(.dark) main input[type='number'],
+:root.apple:not(.dark) main input[type='search'], :root.apple:not(.dark) main input:not([type]) { border-color: transparent; }
