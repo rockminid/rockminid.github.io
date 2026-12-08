@@ -1,0 +1,141 @@
+/*
+ * EXPERIMENT (branch experiment/apple-design): Apple-inspired skin.
+ *
+ * Loaded after index.css and works only by redefining the design tokens the
+ * components already use, so no component markup changes. Delete this file
+ * and its import in main.tsx to return to the standard look.
+ *
+ * - Neutrals: Apple system grays (grouped background, secondary background,
+ *   separators, label colors) for light and dark appearance.
+ * - Accent: the amber accent becomes systemBlue; emerald becomes systemGreen.
+ * - Type: the system font stack (SF Pro on Apple devices), SF Mono for data.
+ * - Shape: larger continuous-looking corner radii, soft low shadows.
+ * - Material: translucent, blurred header bar, with a solid fallback when the
+ *   user asks for reduced transparency.
+ */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 10px 30px rgb(0 0 0 / 0.10);
+  --shadow-xl: 0 20px 50px rgb(0 0 0 / 0.16);
+
+  /* Light appearance. The stone scale is inverted in light mode (50 = text). */
+  --stone-50: #000000;
+  --stone-100: #1d1d1f;   /* label */
+  --stone-200: #1d1d1f;
+  --stone-300: #3a3a3c;
+  --stone-400: #6e6e73;   /* secondary label */
+  --stone-500: #8e8e93;   /* tertiary label */
+  --stone-600: #aeaeb2;
+  --stone-700: #d1d1d6;
+  --stone-800: #e5e5ea;   /* separator / fill */
+  --stone-850: #ececf0;
+  --stone-900: #ffffff;   /* secondary grouped background (cards) */
+  --stone-950: #f2f2f7;   /* grouped background */
+
+  --apple-blue: #007aff;
+  --apple-green: #34c759;
+  --bar-bg: rgb(255 255 255 / 0.72);
+}
+
+.dark {
+  --stone-50: #ffffff;
+  --stone-100: #f5f5f7;
+  --stone-200: #e5e5ea;
+  --stone-300: #d1d1d6;
+  --stone-400: #98989d;
+  --stone-500: #8e8e93;
+  --stone-600: #636366;
+  --stone-700: #48484a;
+  --stone-800: #38383a;
+  --stone-850: #2c2c2e;
+  --stone-900: #1c1c1e;
+  --stone-950: #000000;
+
+  --apple-blue: #0a84ff;
+  --apple-green: #30d158;
+  --bar-bg: rgb(28 28 30 / 0.72);
+}
+
+/* Accent: amber -> systemBlue, emerald -> systemGreen, in both appearances. */
+:root, .dark {
+  --amber-300: var(--apple-blue);
+  --amber-400: var(--apple-blue);
+  --color-amber-500: var(--apple-blue);
+  --color-amber-600: var(--apple-blue);
+  --color-amber-700: color-mix(in srgb, var(--apple-blue) 85%, black);
+  --color-emerald-300: var(--apple-green);
+  --color-emerald-400: var(--apple-green);
+  --color-emerald-500: var(--apple-green);
+  --color-emerald-600: var(--apple-green);
+}
+:root:not(.dark) {
+  --amber-950: #e8f1ff;
+  --color-amber-100: #0040dd;
+  --color-amber-200: #0040dd;
+  --color-amber-800: #b3d4ff;
+  --color-amber-900: #d6e8ff;
+}
+.dark {
+  --amber-950: #0a2540;
+  --color-amber-100: #cfe4ff;
+  --color-amber-200: #9cc8ff;
+  --color-amber-800: #0b3a6e;
+  --color-amber-900: #0a2a4f;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase labels read as Apple's section headers: quieter tracking. */
+.tracking-wider { letter-spacing: 0.02em; }
+
+/* Primary buttons on the accent are white-on-blue, never dark-on-blue. */
+.bg-amber-600, .bg-amber-500 { color: #fff; }
+
+/* Header bar: translucent material. */
+header.sticky {
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom-color: color-mix(in srgb, var(--stone-800) 70%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  header.sticky { background: var(--stone-900); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Inputs: filled, borderless-looking fields with a blue focus ring. */
+input[type='number'], input[type='text'], input[type='search'], select, textarea {
+  border-radius: var(--radius-md);
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--apple-blue) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/* Calmer motion. */
+@media (prefers-reduced-motion: no-preference) {
+  button, a { transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.15s ease; }
+  button:active { transform: scale(0.98); }
+}
+
+/* Data labels: SF Pro with tabular figures instead of a monospace face;
+   numeric inputs keep their columns aligned. */
+.font-mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+input[type='number'] { font-variant-numeric: tabular-nums; }
