@@ -313,3 +313,9 @@ main .border-dashed.rounded-2xl { border-color: transparent; background: transpa
   .apple-form > div > input { width: 55vw; }
   .apple-form .inline-flex button { padding-left: 10px; padding-right: 10px; }
 }
+
+/* ---------- Pass 7 ---------- */
+/* Top-level cards drawn in the page colour (bg-stone-950 + shadow) read as
+   unboxed on the grouped background: give them the card fill. */
+main .rounded-xl.shadow-sm[class*='bg-stone-950'] { background-color: var(--stone-900); }
+.dark main .rounded-xl.shadow-sm[class*='bg-stone-950'] { background-color: #1c1c1e; }
