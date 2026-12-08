@@ -411,3 +411,12 @@
 /* Light: every text and number field is a borderless filled well, like the oxide fields. */
 :root.apple:not(.dark) main input[type='text'], :root.apple:not(.dark) main input[type='number'],
 :root.apple:not(.dark) main input[type='search'], :root.apple:not(.dark) main input:not([type]) { border-color: transparent; }
+
+/* ---------- Pass 17 ---------- */
+
+/* Field labels in data tables (e.g. Tholeiitic Suite): grey capsules, no outline. */
+.apple main td span.rounded[class*='text-[11px]'][class*='bg-stone-9'] { border-color: transparent; border-radius: 999px; }
+.apple.dark main td span.rounded[class*='text-[11px]'][class*='bg-stone-9'] { background-color: #2c2c2e; }
+:root.apple:not(.dark) main td span.rounded[class*='text-[11px]'][class*='bg-stone-9'] { background-color: var(--stone-950); }
+/* Dark: secondary buttons and filter chips are fill-only (the hairline rule was out-ranking the light-mode reset). */
+.apple.dark main button[class*='border-stone-6'], .apple.dark main button[class*='border-stone-7'], .apple.dark main button[class*='border-stone-8'] { border-color: transparent; }
