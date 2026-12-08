@@ -400,3 +400,8 @@
 .apple.dark main div[class*='bg-stone-950'][class*='border-t'] { background-color: #2c2c2e; }
 /* Dark: tiles nested inside a card are set apart by fill; drop their hairlines. */
 .apple.dark main [class*='rounded-xl'] [class*='rounded'][class*='border-stone-8']:not(input):not(select):not(button):not(textarea) { border-color: transparent; }
+
+/* ---------- Pass 15 ---------- */
+
+/* Filled accent buttons: icons follow the white label (an accent icon vanished on the accent fill). */
+.apple .bg-amber-600 svg, .apple .bg-amber-500 svg { color: #fff; }
