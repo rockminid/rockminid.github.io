@@ -320,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile / Medium-screen Navigation Tab Bar */}
         {/* The one tab row, under the header at every width: scrollable on phones, never squeezed by the action buttons. */}
         <div className="border-t border-stone-800/80 py-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <nav aria-label="Main sections" className="flex items-center gap-1.5 lg:gap-2 min-w-max px-0.5">
+          <nav aria-label="Main sections" className="apple-segmented inline-flex items-center gap-0.5 min-w-max p-0.5 rounded-xl bg-stone-800/70">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -331,8 +331,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all shrink-0 ${
                     isActive
-                      ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm font-semibold'
-                      : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-transparent'
+                      ? 'apple-segment-active bg-stone-900 text-stone-100 shadow-sm font-semibold'
+                      : 'text-stone-400 hover:text-stone-200'
                   }`}
                 >
                   {item.icon}
