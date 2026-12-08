@@ -194,3 +194,31 @@ main button[class*='border-stone-7'], main button[class*='border-stone-8'] { bor
 
 /* Charts: axis and field labels in the system font. */
 svg text { font-family: var(--font-sans); }
+
+/* ---------- Pass 3 ---------- */
+
+/* Diagram accents: the sample point, its halo and the series curves were
+   hard-coded amber in the SVG. CSS outranks SVG presentation attributes. */
+svg [stroke='#f59e0b'], svg [stroke='#fbbf24'] { stroke: var(--apple-blue); }
+svg [fill='#f59e0b'], svg [fill='#fbbf24'] { fill: var(--apple-blue); }
+/* Other samples: systemTeal instead of sky blue, so the sample stands out. */
+svg [fill='#38bdf8'] { fill: #64d2ff; }
+svg [stroke='#38bdf8'] { stroke: #64d2ff; }
+:root:not(.dark) svg [fill='#38bdf8'] { fill: #30b0c7; }
+:root:not(.dark) svg [stroke='#38bdf8'] { stroke: #30b0c7; }
+
+/* Dialogs: Apple sheets have large radii, a dimmed backdrop and no outline. */
+.fixed.inset-0 > div[class*='rounded'] { border-radius: 20px; border-color: transparent; box-shadow: var(--shadow-xl); }
+.fixed.inset-0[class*='bg-black'], .fixed.inset-0[class*='bg-stone-950/'] {
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+
+/* Phones: comfortable 44 px touch targets for the main controls. */
+@media (max-width: 640px) {
+  .apple-segmented button { min-height: 36px; }
+  main input[type='number'], main input[type='text'] { min-height: 36px; font-size: 16px; }
+  header .gap-1 { gap: 2px; }
+}
+
+/* Dark chips and small buttons on cards: tertiary fill, not black. */
+.dark main button.bg-stone-950, .dark main button[class*='bg-stone-950/'] { background-color: #2c2c2e; }
