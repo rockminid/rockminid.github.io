@@ -222,3 +222,20 @@ svg [stroke='#38bdf8'] { stroke: #64d2ff; }
 
 /* Dark chips and small buttons on cards: tertiary fill, not black. */
 .dark main button.bg-stone-950, .dark main button[class*='bg-stone-950/'] { background-color: #2c2c2e; }
+
+/* Ratings use systemYellow, as in the App Store, not the blue accent. */
+svg.fill-amber-400 { fill: #ffcc00; color: #ffcc00; }
+.dark svg.fill-amber-400 { fill: #ffd60a; color: #ffd60a; }
+
+/* Selected option chips in dialogs: a clean accent ring instead of a tinted outline. */
+.fixed.inset-0 button[class*='border-amber-8'] {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--apple-blue);
+}
+
+/* Dark dialogs: the same tertiary fills as the main page. */
+.dark .fixed.inset-0 input[type='text'], .dark .fixed.inset-0 input[type='email'],
+.dark .fixed.inset-0 input[type='url'], .dark .fixed.inset-0 select,
+.dark .fixed.inset-0 textarea { background-color: #2c2c2e; border-color: transparent; }
+.dark .fixed.inset-0 button.bg-stone-950, .dark .fixed.inset-0 button[class*='bg-stone-950/'] { background-color: #2c2c2e; }
+.dark .fixed.inset-0 > div > div[class*='bg-stone-950'] { background-color: #242426; }
