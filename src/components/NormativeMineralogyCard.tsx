@@ -324,17 +324,17 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
                   key={`felsic-${m.symbol}`}
                   className="p-2.5 bg-stone-900/90 rounded-lg border border-stone-800 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-bold text-stone-200 flex items-center gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-stone-200 flex flex-wrap items-center gap-1">
                         <span>{m.name}</span>
                         <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-stone-800 text-amber-300">
                           {m.symbol}
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-stone-400">{m.formula}</div>
+                      <div className="text-[10px] font-mono text-stone-400 break-words">{m.formula}</div>
                     </div>
-                    <div className="text-sm font-mono font-bold text-sky-300">
+                    <div className="text-sm font-mono font-bold text-sky-300 shrink-0">
                       {m.value.toFixed(1)}%
                     </div>
                   </div>
@@ -374,17 +374,17 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
                   key={`mafic-${m.symbol}`}
                   className="p-2.5 bg-stone-900/90 rounded-lg border border-stone-800 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-bold text-stone-200 flex items-center gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-stone-200 flex flex-wrap items-center gap-1">
                         <span>{m.name}</span>
                         <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-stone-800 text-emerald-400">
                           {m.symbol}
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-stone-400">{m.formula}</div>
+                      <div className="text-[10px] font-mono text-stone-400 break-words">{m.formula}</div>
                     </div>
-                    <div className="text-sm font-mono font-bold text-emerald-300">
+                    <div className="text-sm font-mono font-bold text-emerald-300 shrink-0">
                       {m.value.toFixed(1)}%
                     </div>
                   </div>
