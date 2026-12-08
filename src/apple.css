@@ -427,3 +427,9 @@
   border-radius: 9999px;
   border-color: transparent;
 }
+
+/* Dark: library card icon tiles and fact boxes fill-only */
+.apple.dark main div.w-8.h-8.rounded-lg.border,
+.apple.dark main div.rounded-lg.border.bg-stone-950\/70 {
+  border-color: transparent;
+}
