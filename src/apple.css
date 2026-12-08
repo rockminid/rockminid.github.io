@@ -385,3 +385,18 @@
 
 /* Matched-criteria chips under the result: quiet capsules, no outline. */
 .apple main span.inline-flex.rounded[class*='text-[11px]'][class*='border-stone'] { border-color: transparent; border-radius: 999px; }
+
+/* ---------- Pass 14 ---------- */
+
+/* Dark tables: header row on the raised grey, not black. */
+.apple.dark main thead[class*='bg-stone-950'] { background-color: #2c2c2e; }
+/* Phones: table rows stay on one line and scroll sideways, instead of four-line cells. */
+@media (max-width: 640px) {
+  .apple main td, .apple main th { white-space: nowrap; }
+}
+/* Status pills beside section titles (Silica-Saturated, Metaluminous): capsules, no outline. */
+.apple main div.rounded-lg.border.text-xs.font-semibold { border-color: transparent; border-radius: 999px; }
+/* Dark table footers on the raised grey too. */
+.apple.dark main div[class*='bg-stone-950'][class*='border-t'] { background-color: #2c2c2e; }
+/* Dark: tiles nested inside a card are set apart by fill; drop their hairlines. */
+.apple.dark main [class*='rounded-xl'] [class*='rounded'][class*='border-stone-8']:not(input):not(select):not(button):not(textarea) { border-color: transparent; }

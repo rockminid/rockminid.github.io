@@ -265,9 +265,14 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
             {totalFeldspar.toFixed(1)}%
           </div>
           <div className="text-[11px] text-stone-400 mt-0.5 font-mono">
-            {totalFeldspar > 0
-              ? `Or${((or / totalFeldspar) * 100).toFixed(0)} Ab${((ab / totalFeldspar) * 100).toFixed(0)} An${((an / totalFeldspar) * 100).toFixed(0)}`
-              : 'Feldspar absent'}
+            {totalFeldspar > 0 ? (
+              <>
+                Or<sub>{((or / totalFeldspar) * 100).toFixed(0)}</sub> Ab<sub>{((ab / totalFeldspar) * 100).toFixed(0)}</sub> An
+                <sub>{((an / totalFeldspar) * 100).toFixed(0)}</sub>
+              </>
+            ) : (
+              'Feldspar absent'
+            )}
           </div>
         </div>
       </div>
