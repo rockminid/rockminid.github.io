@@ -14,6 +14,7 @@ import { Download, Eye, Layers, ZoomIn, ZoomOut, RotateCcw, Plus, Sparkles } fro
 import { DiagramExportModal } from './DiagramExportModal';
 import { PlotCustomDataModal, CustomPlottedPoint } from './PlotCustomDataModal';
 import { DiagramTooltip } from './DiagramTooltip';
+import { matchExportColors } from '../utils/exportColors';
 
 interface TernaryDiagramProps {
   system: TernarySystemConfig;
@@ -193,7 +194,7 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
   // Export SVG utility
   const handleExportSvg = () => {
     if (!svgRef.current) return;
-    const svgData = new XMLSerializer().serializeToString(svgRef.current);
+    const svgData = matchExportColors(new XMLSerializer().serializeToString(svgRef.current));
     const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
     const svgUrl = URL.createObjectURL(svgBlob);
     const downloadLink = document.createElement('a');

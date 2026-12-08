@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download, X, Image as ImageIcon, Sparkles, Check, FileCode, Sliders } from 'lucide-react';
+import { matchExportColors } from '../utils/exportColors';
 
 interface DiagramExportModalProps {
   isOpen: boolean;
@@ -64,7 +65,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
       if (format === 'svg') {
         // Direct SVG Vector Export
         const svgHeader = '<?xml version="1.0" encoding="utf-8"?>\n';
-        const svgData = new XMLSerializer().serializeToString(clonedSvg);
+        const svgData = matchExportColors(new XMLSerializer().serializeToString(clonedSvg));
         const blob = new Blob([svgHeader + svgData], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -111,7 +112,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
         }
 
         // Convert SVG to Image and draw to canvas
-        const svgData = new XMLSerializer().serializeToString(clonedSvg);
+        const svgData = matchExportColors(new XMLSerializer().serializeToString(clonedSvg));
         const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
         const blobUrl = URL.createObjectURL(svgBlob);
 

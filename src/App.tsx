@@ -48,6 +48,7 @@ import { BatchRowResult, OxideComposition } from './types/geochem';
 import { SAMPLE_BENCHMARK_CSVS, parseCSV, processBatchCSV } from './utils/csv';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LookToggleLink } from './components/ThemeToggle';
 import { getSavedCollection, COLLECTION_CHANGED_EVENT } from './services/collectionService';
 import { loadGeorocLibrary, subscribeToLibrary } from './data/georocReference';
 
@@ -370,6 +371,8 @@ export default function App() {
 
               {/* Quick documentation, privacy, feedback, install shortcuts */}
               <div className="flex flex-wrap items-center gap-3 text-stone-400">
+                <LookToggleLink className="hover:text-amber-300 transition-colors font-medium cursor-pointer" />
+                <span>&bull;</span>
                 <button
                   onClick={() => setIsPrivacyModalOpen(true)}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"

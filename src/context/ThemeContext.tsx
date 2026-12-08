@@ -1,17 +1,30 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type ThemeMode = 'dark' | 'light';
+export type LookMode = 'modern' | 'classic';
 
 interface ThemeContextType {
   theme: ThemeMode;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
   isDark: boolean;
+  look: LookMode;
+  toggleLook: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = 'geochem_theme_preference';
+const LOOK_STORAGE_KEY = 'geochem_look_preference';
+
+const readLook = (): LookMode => {
+  try {
+    if (localStorage.getItem(LOOK_STORAGE_KEY) === 'classic') return 'classic';
+  } catch {
+    // Ignore localStorage errors
+  }
+  return 'modern';
+};
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -52,6 +65,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [theme]);
 
+  // Visual style: the modern (Apple-inspired) skin in apple.css applies under html.apple.
+  const [look, setLook] = useState<LookMode>(readLook);
+  useEffect(() => {
+    document.documentElement.classList.toggle('apple', look === 'modern');
+    try {
+      localStorage.setItem(LOOK_STORAGE_KEY, look);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [look]);
+  const toggleLook = () => setLook((prev) => (prev === 'modern' ? 'classic' : 'modern'));
+
   const toggleTheme = () => {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
@@ -67,6 +92,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         toggleTheme,
         setTheme,
         isDark: theme === 'dark',
+        look,
+        toggleLook,
       }}
     >
       {children}

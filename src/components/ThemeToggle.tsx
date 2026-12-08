@@ -54,3 +54,13 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLa
     </div>
   );
 };
+
+/** Text switch between the modern (default) and classic looks, for the footer. */
+export const LookToggleLink: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const { look, toggleLook } = useTheme();
+  return (
+    <button type="button" onClick={toggleLook} className={className}>
+      {look === 'modern' ? 'Classic look' : 'Modern look'}
+    </button>
+  );
+};
