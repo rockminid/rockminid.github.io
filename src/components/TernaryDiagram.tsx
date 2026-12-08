@@ -254,10 +254,10 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
     >
       {/* Top Header & Toolbar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-stone-800">
-        <div>
-          <h3 className="text-sm sm:text-base font-bold text-stone-100 flex items-center gap-2">
+        <div className="min-w-0 max-w-full">
+          <h3 className="text-sm sm:text-base font-bold text-stone-100 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{system.name}</span>
-            <span className="text-[11px] font-normal px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-stone-700 font-mono">
+            <span title={system.referenceAuthor} className="max-w-full truncate text-[11px] font-normal px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-stone-700 font-mono">
               {system.referenceAuthor}
             </span>
           </h3>

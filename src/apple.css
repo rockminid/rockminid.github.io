@@ -370,3 +370,8 @@
 .apple .fixed.inset-0 div[class*='rounded'][class*='bg-stone-9'][class*='border-stone-'] { border-color: transparent; }
 /* Empty states: no card edge at all (the generic light-card shadow otherwise wins). */
 .apple main .border-dashed.rounded-2xl { box-shadow: none !important; }
+
+/* ---------- Pass 12 ---------- */
+
+/* Table tags (ROCK / MINERAL): tinted capsules without an outline. */
+.apple main td span.rounded[class*='uppercase'] { border-color: transparent; border-radius: 999px; }
