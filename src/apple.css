@@ -257,3 +257,59 @@ main .border-dashed.rounded-2xl { border-color: transparent; background: transpa
     padding-left: 0; padding-right: 0; background: transparent; box-shadow: none; border-color: transparent;
   }
 }
+
+/* ---------- Pass 6: Settings-style grouped form ---------- */
+
+/* Sample name, input mode, sample type and context as one inset group:
+   label on the left, value on the right, hairline separators. */
+.apple-form {
+  display: block;
+  padding: 0 !important;
+  margin-bottom: 16px;
+  border: 0 !important;
+  border-radius: 12px;
+  background: var(--stone-950);
+  overflow: hidden;
+}
+.dark .apple-form { background: #2c2c2e; }
+.apple-form > div {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 44px;
+  padding: 6px 14px;
+  min-width: 0;
+}
+.apple-form > div + div { border-top: 0.5px solid color-mix(in srgb, var(--stone-500) 35%, transparent); }
+.apple-form > div > label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--stone-100);
+}
+.apple-form > div > input,
+.apple-form > div > select {
+  justify-self: end;
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  background: transparent !important;
+  border-color: transparent !important;
+  text-align: right;
+  text-align-last: right;
+  color: var(--stone-400);
+  font-size: 14px;
+  padding-right: 0;
+}
+.apple-form > div > input { width: 100%; }
+.apple-form > div > input:focus-visible,
+.apple-form > div > select:focus-visible { outline: none; color: var(--stone-100); }
+.apple-form > div > .inline-flex { justify-self: end; }
+.apple-form > div > p { grid-column: 1 / -1; margin: 0 0 4px; text-align: left; }
+.apple-form .inline-flex button { white-space: nowrap; }
+@media (max-width: 640px) {
+  .apple-form > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .apple-form > div > input { width: 55vw; }
+  .apple-form .inline-flex button { padding-left: 10px; padding-right: 10px; }
+}
