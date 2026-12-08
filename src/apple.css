@@ -1,0 +1,362 @@
+/*
+ * EXPERIMENT (branch experiment/apple-design): Apple-inspired skin.
+ *
+ * Loaded after index.css and works only by redefining the design tokens the
+ * components already use, so no component markup changes. Delete this file
+ * and its import in main.tsx to return to the standard look.
+ *
+ * - Neutrals: Apple system grays (grouped background, secondary background,
+ *   separators, label colors) for light and dark appearance.
+ * - Accent: the amber accent becomes systemBlue; emerald becomes systemGreen.
+ * - Type: the system font stack (SF Pro on Apple devices), SF Mono for data.
+ * - Shape: larger continuous-looking corner radii, soft low shadows.
+ * - Material: translucent, blurred header bar, with a solid fallback when the
+ *   user asks for reduced transparency.
+ */
+
+:root.apple {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 10px 30px rgb(0 0 0 / 0.10);
+  --shadow-xl: 0 20px 50px rgb(0 0 0 / 0.16);
+
+  /* Light appearance. The stone scale is inverted in light mode (50 = text). */
+  --stone-50: #000000;
+  --stone-100: #1d1d1f;   /* label */
+  --stone-200: #1d1d1f;
+  --stone-300: #3a3a3c;
+  --stone-400: #6e6e73;   /* secondary label */
+  --stone-500: #8e8e93;   /* tertiary label */
+  --stone-600: #aeaeb2;
+  --stone-700: #d1d1d6;
+  --stone-800: #e5e5ea;   /* separator / fill */
+  --stone-850: #ececf0;
+  --stone-900: #ffffff;   /* secondary grouped background (cards) */
+  --stone-950: #f2f2f7;   /* grouped background */
+
+  --apple-blue: #007aff;
+  --apple-green: #34c759;
+  --bar-bg: rgb(255 255 255 / 0.72);
+}
+
+.apple.dark {
+  --stone-50: #ffffff;
+  --stone-100: #f5f5f7;
+  --stone-200: #e5e5ea;
+  --stone-300: #d1d1d6;
+  --stone-400: #98989d;
+  --stone-500: #8e8e93;
+  --stone-600: #636366;
+  --stone-700: #48484a;
+  --stone-800: #38383a;
+  --stone-850: #2c2c2e;
+  --stone-900: #1c1c1e;
+  --stone-950: #000000;
+
+  --apple-blue: #0a84ff;
+  --apple-green: #30d158;
+  --bar-bg: rgb(28 28 30 / 0.72);
+}
+
+/* Accent: amber -> systemBlue, emerald -> systemGreen, in both appearances. */
+:root.apple, .apple.dark {
+  --amber-300: var(--apple-blue);
+  --amber-400: var(--apple-blue);
+  --color-amber-500: var(--apple-blue);
+  --color-amber-600: var(--apple-blue);
+  --color-amber-700: color-mix(in srgb, var(--apple-blue) 85%, black);
+  --color-emerald-300: var(--apple-green);
+  --color-emerald-400: var(--apple-green);
+  --color-emerald-500: var(--apple-green);
+  --color-emerald-600: var(--apple-green);
+}
+:root.apple:not(.dark) {
+  --amber-950: #e8f1ff;
+  --color-amber-100: #0040dd;
+  --color-amber-200: #0040dd;
+  --color-amber-800: #b3d4ff;
+  --color-amber-900: #d6e8ff;
+}
+.apple.dark {
+  --amber-950: #0a2540;
+  --color-amber-100: #cfe4ff;
+  --color-amber-200: #9cc8ff;
+  --color-amber-800: #0b3a6e;
+  --color-amber-900: #0a2a4f;
+}
+
+.apple body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase labels read as Apple's section headers: quieter tracking. */
+.apple .tracking-wider { letter-spacing: 0.02em; }
+
+/* Primary buttons on the accent are white-on-blue, never dark-on-blue. */
+.apple .bg-amber-600, .apple .bg-amber-500 { color: #fff; }
+
+/* Header bar: translucent material. */
+.apple header.sticky {
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom-color: color-mix(in srgb, var(--stone-800) 70%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .apple header.sticky { background: var(--stone-900); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Inputs: filled, borderless-looking fields with a blue focus ring. */
+.apple input[type='number'], .apple input[type='text'], .apple input[type='search'], .apple select, .apple textarea {
+  border-radius: var(--radius-md);
+}
+.apple input:focus-visible, .apple select:focus-visible, .apple textarea:focus-visible, .apple button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--apple-blue) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/* Calmer motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .apple button, .apple a { transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.15s ease; }
+  .apple button:active { transform: scale(0.98); }
+}
+
+/* Data labels: SF Pro with tabular figures instead of a monospace face;
+   numeric inputs keep their columns aligned. */
+.apple .font-mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.apple input[type='number'] { font-variant-numeric: tabular-nums; }
+
+/* ---------- Pass 2: fuller Apple-style treatment ---------- */
+
+/* Headlines: SF Display-style tight tracking on large text. */
+.apple h1, .apple h2, .apple h3, .apple .text-2xl, .apple .text-3xl, .apple .text-4xl { letter-spacing: -0.022em; }
+
+/* Segmented control for the main sections. */
+.apple .apple-segmented button { border-radius: 9px; }
+.apple .apple-segmented .apple-segment-active { box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.04); }
+.apple.dark .apple-segmented .apple-segment-active { background: #636366; }
+
+/* Header toolbar: borderless, lightly filled buttons like a macOS toolbar. */
+.apple header button { border-color: transparent !important; box-shadow: none !important; }
+.apple header .ring-1 { --tw-ring-color: transparent; }
+
+/* Cards: in light appearance Apple separates grouped content by fill and a
+   soft shadow, not by outlines. Dark keeps a hairline. */
+:root.apple:not(.dark) main [class*='rounded-xl'][class*='border-stone-8'],
+:root.apple:not(.dark) main [class*='rounded-2xl'][class*='border-stone-8'] {
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.apple.dark main [class*='border-stone-8'] { border-color: rgb(255 255 255 / 0.08); }
+
+/* Chips and pills: fully rounded capsules. */
+.apple main button.rounded-md.text-xs { border-radius: 999px; }
+
+/* Number fields: no spinner arrows (they truncated the values); filled. */
+.apple input[type='number']::-webkit-outer-spin-button,
+.apple input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.apple input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+
+/* Oxide tiles: quiet fill, no outline until hover/focus. */
+.apple main .grid > .rounded-lg.p-2 { border-color: transparent; background: var(--stone-850); }
+.apple.dark main .grid > .rounded-lg.p-2 { background: #2c2c2e; }
+.apple main .grid > .rounded-lg.p-2:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--apple-blue) 55%, transparent); }
+.apple main .grid > .rounded-lg.p-2 input { background: var(--stone-900); border-color: transparent; }
+
+/* Inner panels (rounded-lg with an outline) read as inset grouped rows. */
+:root.apple:not(.dark) main .rounded-lg[class*='border-stone-8']:not(input):not(select):not(button) {
+  border-color: transparent;
+  background-color: var(--stone-950);
+}
+
+/* Dark appearance: fields and inset panels use Apple's tertiary fill, not black. */
+.apple.dark main input[type='text'], .apple.dark main input[type='number'], .apple.dark main input[type='search'], .apple.dark main select, .apple.dark main textarea { background-color: #2c2c2e; border-color: transparent; }
+.apple.dark main .rounded-lg[class*='bg-stone-950']:not(input):not(select):not(button) { background-color: #242426; }
+
+/* Secondary buttons: gray fill, no outline (Apple's "gray" button style). */
+.apple main button[class*='border-stone-7'], .apple main button[class*='border-stone-8'] { border-color: transparent; }
+:root.apple:not(.dark) main [class*='rounded-xl'][class*='border-stone-7'] { border-color: transparent; }
+
+/* Charts: axis and field labels in the system font. */
+.apple svg text { font-family: var(--font-sans); }
+
+/* ---------- Pass 3 ---------- */
+
+/* Diagram accents: the sample point, its halo and the series curves were
+   hard-coded amber in the SVG. CSS outranks SVG presentation attributes. */
+.apple svg [stroke='#f59e0b'], .apple svg [stroke='#fbbf24'] { stroke: var(--apple-blue); }
+.apple svg [fill='#f59e0b'], .apple svg [fill='#fbbf24'] { fill: var(--apple-blue); }
+/* Other samples: systemTeal instead of sky blue, so the sample stands out. */
+.apple svg [fill='#38bdf8'] { fill: #64d2ff; }
+.apple svg [stroke='#38bdf8'] { stroke: #64d2ff; }
+:root.apple:not(.dark) svg [fill='#38bdf8'] { fill: #30b0c7; }
+:root.apple:not(.dark) svg [stroke='#38bdf8'] { stroke: #30b0c7; }
+
+/* Dialogs: Apple sheets have large radii, a dimmed backdrop and no outline. */
+.apple .fixed.inset-0 > div[class*='rounded'] { border-radius: 20px; border-color: transparent; box-shadow: var(--shadow-xl); }
+.apple .fixed.inset-0[class*='bg-black'], .apple .fixed.inset-0[class*='bg-stone-950/'] {
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+
+/* Phones: comfortable 44 px touch targets for the main controls. */
+@media (max-width: 640px) {
+  .apple .apple-segmented button { min-height: 36px; }
+  .apple main input[type='number'], .apple main input[type='text'] { min-height: 36px; font-size: 16px; }
+  .apple header .gap-1 { gap: 2px; }
+}
+
+/* Dark chips and small buttons on cards: tertiary fill, not black. */
+.apple.dark main button.bg-stone-950, .apple.dark main button[class*='bg-stone-950/'] { background-color: #2c2c2e; }
+
+/* Ratings use systemYellow, as in the App Store, not the blue accent. */
+.apple svg.fill-amber-400 { fill: #ffcc00; color: #ffcc00; }
+.apple.dark svg.fill-amber-400 { fill: #ffd60a; color: #ffd60a; }
+
+/* Selected option chips in dialogs: a clean accent ring instead of a tinted outline. */
+.apple .fixed.inset-0 button[class*='border-amber-8'] {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--apple-blue);
+}
+
+/* Dark dialogs: the same tertiary fills as the main page. */
+.apple.dark .fixed.inset-0 input[type='text'], .apple.dark .fixed.inset-0 input[type='email'], .apple.dark .fixed.inset-0 input[type='url'], .apple.dark .fixed.inset-0 select, .apple.dark .fixed.inset-0 textarea { background-color: #2c2c2e; border-color: transparent; }
+.apple.dark .fixed.inset-0 button.bg-stone-950, .apple.dark .fixed.inset-0 button[class*='bg-stone-950/'] { background-color: #2c2c2e; }
+.apple.dark .fixed.inset-0 > div > div[class*='bg-stone-950'] { background-color: #242426; }
+
+/* ---------- Pass 5 ---------- */
+
+/* Empty states: Apple shows them as plain centred text, not a dashed box. */
+.apple main .border-dashed.rounded-2xl { border-color: transparent; background: transparent; box-shadow: none; }
+
+/* Small outlined labels in dialogs become quiet capsules. */
+.apple .fixed.inset-0 span[class*='border-stone-'][class*='rounded'] {
+  border-color: transparent; background: var(--stone-800); border-radius: 999px;
+}
+
+/* Phones: one level of card only, so diagrams get the full width. */
+@media (max-width: 640px) {
+  .apple main > div > [class*='rounded-xl'], .apple main > div > [class*='rounded-2xl'] { padding-left: 12px; padding-right: 12px; }
+  .apple main [class*='rounded-xl'] [class*='rounded-xl'][class*='p-'] {
+    padding-left: 0; padding-right: 0; background: transparent; box-shadow: none; border-color: transparent;
+  }
+}
+
+/* ---------- Pass 6: Settings-style grouped form ---------- */
+
+/* Sample name, input mode, sample type and context as one inset group:
+   label on the left, value on the right, hairline separators. */
+.apple .apple-form {
+  display: block;
+  padding: 0 !important;
+  margin-bottom: 16px;
+  border: 0 !important;
+  border-radius: 12px;
+  background: var(--stone-950);
+  overflow: hidden;
+}
+.apple.dark .apple-form { background: #2c2c2e; }
+.apple .apple-form > div {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 44px;
+  padding: 6px 14px;
+  min-width: 0;
+}
+.apple .apple-form > div + div { border-top: 0.5px solid color-mix(in srgb, var(--stone-500) 35%, transparent); }
+.apple .apple-form > div > label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--stone-100);
+}
+.apple .apple-form > div > input,
+.apple .apple-form > div > select {
+  justify-self: end;
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  background: transparent !important;
+  border-color: transparent !important;
+  text-align: right;
+  text-align-last: right;
+  color: var(--stone-400);
+  font-size: 14px;
+  padding-right: 0;
+}
+.apple .apple-form > div > input { width: 100%; }
+.apple .apple-form > div > input:focus-visible,
+.apple .apple-form > div > select:focus-visible { outline: none; color: var(--stone-100); }
+.apple .apple-form > div > .inline-flex { justify-self: end; }
+.apple .apple-form > div > p { grid-column: 1 / -1; margin: 0 0 4px; text-align: left; }
+.apple .apple-form .inline-flex button { white-space: nowrap; }
+@media (max-width: 640px) {
+  .apple .apple-form > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .apple .apple-form > div > input { width: 55vw; }
+  .apple .apple-form .inline-flex button { padding-left: 10px; padding-right: 10px; }
+}
+
+/* ---------- Pass 7 ---------- */
+/* Top-level cards drawn in the page colour (bg-stone-950 + shadow) read as
+   unboxed on the grouped background: give them the card fill. */
+.apple main .rounded-xl.shadow-sm[class*='bg-stone-950'] { background-color: var(--stone-900); }
+.apple.dark main .rounded-xl.shadow-sm[class*='bg-stone-950'] { background-color: #1c1c1e; }
+
+/* ---------- Pass 8 ---------- */
+/* Every oxide tile (major, minor, element) uses the same quiet fill; the
+   inset-panel rule above outranked it for the minor oxides. */
+.apple main .grid > .rounded-lg.p-2 { background-color: var(--stone-850) !important; border-color: transparent !important; }
+.apple.dark main .grid > .rounded-lg.p-2 { background-color: #2c2c2e !important; }
+.apple main .grid > .rounded-lg.p-2 input { background-color: var(--stone-900) !important; }
+.apple.dark main .grid > .rounded-lg.p-2 input { background-color: #1c1c1e !important; }
+
+/* Bar-chart tracks: a gray fill in dark, not black. */
+.apple.dark main .rounded-full[class*='bg-stone-950'], .apple.dark main .rounded-full[class*='bg-stone-900'] { background-color: #3a3a3c; }
+.apple.dark main [class*='rounded-xl'] [class*='rounded-xl'][class*='bg-stone-950'] { background-color: #242426; }
+
+/* ---------- Pass 9 ---------- */
+/* Small badges never wrap into a two-line blob. */
+.apple main span[class*='rounded'][class*='text-['] { white-space: nowrap; }
+
+/* Segmented controls in dark: tertiary track, not black. */
+.apple.dark main .inline-flex[class*='bg-stone-950'], .apple.dark main .flex[class*='bg-stone-950'][class*='rounded-xl'] { background-color: #2c2c2e; border-color: transparent; }
+
+/* ---------- Pass 10 ---------- */
+
+/* Dark dialogs: grouped cards are raised grey, not black; inner wells stay dialog grey. */
+.apple.dark .fixed.inset-0 div[class*='rounded'][class*='bg-stone-950'] { background-color: #2c2c2e; }
+.apple.dark .fixed.inset-0 div[class*='rounded'][class*='bg-stone-950'] [class*='bg-stone-900'] { border-color: transparent; }
+/* Accent outlines on dialog cards: Apple groups by fill, not coloured borders. */
+.apple .fixed.inset-0 div[class*='rounded'][class*='border-amber-'] { border-color: transparent; }
+
+/* Result tags (TAS, affinity, series): borderless capsules with a quiet fill. */
+.apple main span.rounded.font-mono[class*='border'] { border-color: transparent; border-radius: 999px; padding-left: 9px; padding-right: 9px; }
+.apple.dark main span.rounded.font-mono[class*='bg-stone-950'] { background-color: #2c2c2e; }
+:root.apple:not(.dark) main span.rounded.font-mono[class*='bg-stone-950'] { background-color: var(--stone-950); }
+
+/* Tinted buttons and category pills: Apple tints by fill, never with an accent outline. */
+.apple main button[class*='border-amber-'], .apple main span.rounded-full[class*='border-amber-'] { border-color: transparent; }
+
+/* ---------- Icons ---------- */
+
+/* SF Symbols-like weight: lighter strokes that match the system font's regular weight.
+   (SF Symbols themselves are licensed for Apple platforms only, so the Lucide set is restyled.) */
+.apple svg.lucide { stroke-width: 1.75; }
+.apple svg.lucide.w-3, .apple svg.lucide.w-3\.5 { stroke-width: 2; }
+/* The selected tab's icon takes the accent colour, as in a tab bar. */
+.apple .apple-segment-active svg.lucide { color: var(--apple-blue); }

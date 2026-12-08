@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
+  Palette,
   Database,
   FileSpreadsheet,
   FlaskConical,
@@ -21,6 +22,7 @@ import { MINERALS_DATASET } from '../data/mineralsDataset';
 import { useAuth } from '../context/AuthContext';
 import { ReferenceLibraryBadge } from './ReferenceLibraryBadge';
 import { ThemeToggle } from './ThemeToggle';
+import { useTheme } from '../context/ThemeContext';
 
 export type ActiveTab = 'single' | 'batch' | 'tas' | 'ternary' | 'dataset' | 'collection';
 
@@ -94,6 +96,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       badgeColor: 'bg-amber-600 text-white',
     },
   ];
+
+  const { look, toggleLook } = useTheme();
+  const modern = look === 'modern';
+
+  // Keep the selected section visible in the scrolling tab bar on phones.
+  useEffect(() => {
+    document.getElementById(`nav-tab-${activeTab}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
 
   return (
     <header className="w-full bg-stone-900 border-b border-stone-800 sticky top-0 z-40">
@@ -174,6 +184,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Theme Toggle (Dark / Light Switch) */}
             <ThemeToggle />
+
+            {/* Visual style: modern (default) or the classic amber look */}
+            <button
+              id="look-toggle-btn"
+              type="button"
+              onClick={toggleLook}
+              aria-label={modern ? 'Switch to the classic look' : 'Switch to the modern look'}
+              title={modern ? 'Switch to the classic look' : 'Switch to the modern look'}
+              className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-750 text-stone-300 hover:text-amber-300 border border-stone-700 transition-colors"
+            >
+              <Palette className="w-4 h-4" />
+            </button>
 
             <div className="h-5 w-px bg-stone-800 hidden sm:block" />
 
@@ -320,7 +342,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile / Medium-screen Navigation Tab Bar */}
         {/* The one tab row, under the header at every width: scrollable on phones, never squeezed by the action buttons. */}
         <div className="border-t border-stone-800/80 py-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <nav aria-label="Main sections" className="flex items-center gap-1.5 lg:gap-2 min-w-max px-0.5">
+          <nav aria-label="Main sections" className={modern ? 'apple-segmented inline-flex items-center gap-0.5 min-w-max p-0.5 rounded-xl bg-stone-800/70' : 'flex items-center gap-1.5 lg:gap-2 min-w-max px-0.5'}>
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -330,9 +352,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   id={`nav-tab-${item.id}`}
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all shrink-0 ${
-                    isActive
-                      ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm font-semibold'
-                      : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-transparent'
+                    modern
+                      ? isActive
+                        ? 'apple-segment-active bg-stone-900 text-stone-100 shadow-sm font-semibold'
+                        : 'text-stone-400 hover:text-stone-200'
+                      : isActive
+                        ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40 shadow-sm font-semibold'
+                        : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-transparent'
                   }`}
                 >
                   {item.icon}

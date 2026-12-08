@@ -629,7 +629,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-stone-900 border border-stone-800 rounded-xl p-4">
             {/* Header: Sample Name & Mode Switch */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-stone-800">
+            <div className="apple-form flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-stone-800">
               <div className="flex-1 min-w-[180px]">
                 <label className="block text-[11px] font-medium text-stone-400 mb-1">
                   Sample ID / Name
