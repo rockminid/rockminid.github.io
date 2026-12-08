@@ -239,3 +239,21 @@ svg.fill-amber-400 { fill: #ffcc00; color: #ffcc00; }
 .dark .fixed.inset-0 textarea { background-color: #2c2c2e; border-color: transparent; }
 .dark .fixed.inset-0 button.bg-stone-950, .dark .fixed.inset-0 button[class*='bg-stone-950/'] { background-color: #2c2c2e; }
 .dark .fixed.inset-0 > div > div[class*='bg-stone-950'] { background-color: #242426; }
+
+/* ---------- Pass 5 ---------- */
+
+/* Empty states: Apple shows them as plain centred text, not a dashed box. */
+main .border-dashed.rounded-2xl { border-color: transparent; background: transparent; box-shadow: none; }
+
+/* Small outlined labels in dialogs become quiet capsules. */
+.fixed.inset-0 span[class*='border-stone-'][class*='rounded'] {
+  border-color: transparent; background: var(--stone-800); border-radius: 999px;
+}
+
+/* Phones: one level of card only, so diagrams get the full width. */
+@media (max-width: 640px) {
+  main > div > [class*='rounded-xl'], main > div > [class*='rounded-2xl'] { padding-left: 12px; padding-right: 12px; }
+  main [class*='rounded-xl'] [class*='rounded-xl'][class*='p-'] {
+    padding-left: 0; padding-right: 0; background: transparent; box-shadow: none; border-color: transparent;
+  }
+}
