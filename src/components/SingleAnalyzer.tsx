@@ -1304,7 +1304,14 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-stone-800/80 text-stone-300 border border-stone-700/50"
                   >
                     <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                    {crit}
+                    {/^\S+ within reference range/.test(crit) ? (
+                      <span>
+                        <ChemFormula formula={crit.split(' ')[0]} />
+                        {crit.slice(crit.indexOf(' '))}
+                      </span>
+                    ) : (
+                      crit
+                    )}
                   </span>
                 ))}
               </div>

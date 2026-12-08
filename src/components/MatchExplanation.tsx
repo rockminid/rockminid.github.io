@@ -1,6 +1,7 @@
 import React from 'react';
 import { HelpCircle } from 'lucide-react';
 import { MatchScore } from '../types/geochem';
+import { ChemFormula } from './ChemFormula';
 
 /**
  * "Why this match?" — the per-oxide breakdown behind a similarity score.
@@ -23,15 +24,6 @@ interface Props {
   runnerUpSimilarity?: number;
   runnerUpName?: string;
   className?: string;
-}
-
-/** Subscripts the digits in an oxide formula for display: Al2O3 -> Al₂O₃. */
-function prettyOxide(oxide: string): string {
-  const SUB: Record<string, string> = {
-    '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
-    '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
-  };
-  return oxide.replace(/\d/g, (d) => SUB[d] ?? d);
 }
 
 export const MatchExplanation: React.FC<Props> = ({
@@ -79,7 +71,7 @@ export const MatchExplanation: React.FC<Props> = ({
           return (
             <li key={c.oxide} className="flex items-center gap-2 text-[11px]">
               <span className="w-14 shrink-0 font-mono text-stone-300">
-                {prettyOxide(c.oxide)}
+                <ChemFormula formula={c.oxide} />
               </span>
               <span className="flex-1 h-2 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
                 <span

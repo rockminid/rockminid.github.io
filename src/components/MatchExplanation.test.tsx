@@ -36,7 +36,7 @@ describe('MatchExplanation', () => {
 
   it('shows each contributing oxide with a signed difference', () => {
     render(<MatchExplanation match={makeMatch()} />);
-    expect(screen.getByText('SiO₂')).toBeInTheDocument();
+    expect(screen.getByLabelText('SiO2')).toBeInTheDocument();
     expect(screen.getByText('+2.40')).toBeInTheDocument();
     expect(screen.getByText('-1.10')).toBeInTheDocument();
   });

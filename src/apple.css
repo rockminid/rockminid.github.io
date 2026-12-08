@@ -375,3 +375,13 @@
 
 /* Table tags (ROCK / MINERAL): tinted capsules without an outline. */
 .apple main td span.rounded[class*='uppercase'] { border-color: transparent; border-radius: 999px; }
+
+/* Phones: action rows become an even two-column button grid, like an iOS action group. */
+@media (max-width: 640px) {
+  .apple main div.flex-wrap.justify-between[class*='border-t'] > button {
+    flex: 1 1 calc(50% - 4px); justify-content: center; min-height: 40px;
+  }
+}
+
+/* Matched-criteria chips under the result: quiet capsules, no outline. */
+.apple main span.inline-flex.rounded[class*='text-[11px]'][class*='border-stone'] { border-color: transparent; border-radius: 999px; }
