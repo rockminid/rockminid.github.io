@@ -72,8 +72,8 @@ export default defineConfig(({ mode }) => {
           short_name: 'RockMin ID',
           description:
             'Geochemical classifier and petrological analysis platform: TAS, AFM, QAPF, ternary projections, CIPW norm and mineral identification.',
-          theme_color: '#1c1917',
-          background_color: '#0c0a09',
+          theme_color: '#1c1c1e',
+          background_color: '#000000',
           display: 'standalone',
           orientation: 'any',
           start_url: resolvedBase,

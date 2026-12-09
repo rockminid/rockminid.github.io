@@ -53,11 +53,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.add('light');
       root.style.colorScheme = 'light';
     }
-    // Keep the mobile browser chrome in step with the page.
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#1c1917' : '#fafaf9');
-
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -67,6 +62,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Visual style: the modern (Apple-inspired) skin in apple.css applies under html.apple.
   const [look, setLook] = useState<LookMode>(readLook);
+  // Keep the mobile browser chrome in step with the header of the active look.
+  useEffect(() => {
+    const color = look === 'modern'
+      ? (theme === 'dark' ? '#1c1c1e' : '#ffffff')
+      : (theme === 'dark' ? '#1c1917' : '#fafaf9');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  }, [theme, look]);
   useEffect(() => {
     document.documentElement.classList.toggle('apple', look === 'modern');
     try {
