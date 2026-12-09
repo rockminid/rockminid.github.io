@@ -279,7 +279,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
                   >
                     {isRock ? rock?.category : `${mineral?.group}`}
                   </span>
-                  <h3 className="text-base font-bold text-stone-100 group-hover:text-amber-300 transition-colors mt-1.5 truncate">
+                  <h3 className="text-base font-bold text-stone-100 group-hover:text-amber-300 transition-colors mt-1.5 break-words sm:truncate">
                     {item.name}
                   </h3>
                 </div>

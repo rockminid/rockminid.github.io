@@ -257,7 +257,7 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
         <div className="min-w-0 max-w-full">
           <h3 className="text-sm sm:text-base font-bold text-stone-100 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{system.name}</span>
-            <span title={system.referenceAuthor} className="max-w-full truncate text-[11px] font-normal px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-stone-700 font-mono">
+            <span title={system.referenceAuthor} className="max-w-full break-words sm:truncate text-[11px] font-normal px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-stone-700 font-mono">
               {system.referenceAuthor}
             </span>
           </h3>

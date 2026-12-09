@@ -1031,7 +1031,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.asi}
                 </div>
-                <div className="text-[9px] text-amber-400 truncate mt-0.5">
+                <div className="text-[9px] text-amber-400 break-words sm:truncate mt-0.5">
                   {geochemicalIndices.asiClassification} &middot; A/NK {geochemicalIndices.ank}
                 </div>
               </div>
@@ -1040,14 +1040,14 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.mgNumber}
                 </div>
-                <div className="text-[9px] text-stone-500 truncate mt-0.5" title="100 × molar MgO / (MgO + FeO), with all iron as FeO (FeOT)">100·Mg/(Mg+Fe<sub>T</sub>), molar</div>
+                <div className="text-[9px] text-stone-500 break-words sm:truncate mt-0.5" title="100 × molar MgO / (MgO + FeO), with all iron as FeO (FeOT)">100·Mg/(Mg+Fe<sub>T</sub>), molar</div>
               </div>
               <div className="bg-stone-950/80 border border-stone-800/80 rounded-lg p-2">
                 <div className="text-[10px] text-stone-400 font-medium">Total Alkalis</div>
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.totalAlkalis}%
                 </div>
-                <div className="text-[9px] text-stone-500 truncate mt-0.5">Na₂O + K₂O</div>
+                <div className="text-[9px] text-stone-500 break-words sm:truncate mt-0.5">Na₂O + K₂O</div>
               </div>
             </div>
           </div>
