@@ -234,8 +234,8 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
           {/* Resolution / DPI (for raster) */}
           {format !== 'svg' && (
             <div>
-              <label className="block font-semibold text-stone-300 mb-2 flex items-center justify-between">
-                <span>Output Resolution &amp; DPI</span>
+              <label className="font-semibold text-stone-300 mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="whitespace-nowrap">Output Resolution &amp; DPI</span>
                 <span className="text-[11px] text-amber-400 font-normal">
                   {resolutionScaleMap[resolution].dpi}
                 </span>
