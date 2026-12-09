@@ -150,7 +150,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-stone-100 tracking-tight flex items-center gap-2">
-                <span>RockMin ID Documentation</span>
+                <span>RockMin ID Documentation</span>{' '}
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60 font-medium">
                   v{APP_VERSION}
                 </span>

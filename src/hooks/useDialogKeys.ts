@@ -24,7 +24,15 @@ export function useDialogKeys(active: boolean, onClose: () => void) {
     // Start inside the dialog unless something in it already has focus (e.g. autoFocus).
     requestAnimationFrame(() => {
       const d = top();
-      if (d && !d.contains(document.activeElement)) items()[0]?.focus();
+      if (!d) return;
+      // Name the dialog after its heading unless it already has a working name.
+      const named = d.getAttribute('aria-label') || document.getElementById(d.getAttribute('aria-labelledby') ?? '');
+      const h = d.querySelector<HTMLElement>('h1, h2, h3');
+      if (!named && h) {
+        h.id ||= `dlg-title-${Math.random().toString(36).slice(2, 8)}`;
+        d.setAttribute('aria-labelledby', h.id);
+      }
+      if (!d.contains(document.activeElement)) items()[0]?.focus();
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { close.current(); return; }
