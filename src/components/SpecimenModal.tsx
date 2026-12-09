@@ -44,10 +44,10 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
       {/* Modal Dialog */}
       <div className="relative z-10 w-full max-w-3xl max-h-[90vh] bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-800 bg-stone-900/90">
-          <div className="flex items-center gap-3">
+        <div className="flex items-start sm:items-center justify-between gap-3 px-6 py-4 border-b border-stone-800 bg-stone-900/90">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0">
             <span
-              className={`px-2.5 py-1 text-xs font-semibold tracking-wider uppercase rounded-full border ${
+              className={`self-start sm:self-auto shrink-0 whitespace-nowrap px-2.5 py-1 text-xs font-semibold tracking-wider uppercase rounded-full border ${
                 isRock
                   ? 'bg-amber-950/80 text-amber-300 border-amber-800/60'
                   : 'bg-cyan-950/80 text-cyan-300 border-cyan-800/60'
@@ -55,14 +55,15 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
             >
               {isRock ? rock?.category : `${mineral?.group} Mineral`}
             </span>
-            <h2 className="text-lg sm:text-xl font-bold text-stone-100 truncate">
+            <h2 className="text-lg sm:text-xl font-bold text-stone-100 break-words sm:truncate">
               {enriched.name}
             </h2>
           </div>
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition-colors"
+            aria-label="Close"
+            className="shrink-0 w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -74,12 +75,12 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
           <div className="space-y-4">
             {/* Chemical / Assemblage Formula */}
             <div className="p-4 bg-stone-950/80 border border-stone-800 rounded-xl">
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
                   <FlaskConical className="w-4 h-4" />
                   <span>{isRock ? 'Typical Mineral Assemblage / Rock Formula' : 'Stoichiometric Chemical Formula'}</span>
                 </div>
-                <span className="text-[11px] font-mono text-stone-400">
+                <span className="hidden sm:inline shrink-0 text-[11px] font-mono text-stone-400">
                   {isRock ? (rock?.category || 'Rock') : (mineral?.group || 'Mineral')}
                 </span>
               </div>
