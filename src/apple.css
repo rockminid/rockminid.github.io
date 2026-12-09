@@ -316,8 +316,8 @@
 .apple .apple-form > div > p { grid-column: 1 / -1; margin: 0 0 4px; text-align: left; }
 .apple .apple-form .inline-flex button { white-space: nowrap; }
 @media (max-width: 640px) {
-  .apple .apple-form > div { grid-template-columns: minmax(0, 1fr) auto; }
-  .apple .apple-form > div > input { width: 55vw; }
+  .apple .apple-form > div { grid-template-columns: auto minmax(0, 1fr); }
+  .apple .apple-form > div > label { white-space: nowrap; }
   .apple .apple-form .inline-flex button { padding-left: 10px; padding-right: 10px; }
 }
 

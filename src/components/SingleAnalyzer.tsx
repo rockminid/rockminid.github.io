@@ -1447,10 +1447,10 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                                 <Layers className="w-4 h-4 text-amber-400" />
                               </div>
                               <div className="min-w-0">
-                                <div className="text-xs font-semibold text-stone-200 group-hover:text-amber-300 truncate transition-colors">
+                                <div className="text-xs font-semibold text-stone-200 group-hover:text-amber-300 break-words sm:truncate transition-colors">
                                   {match.reference.name}
                                 </div>
-                                <div className="text-[10px] text-stone-500 font-mono truncate">
+                                <div className="text-[10px] text-stone-500 font-mono break-words sm:truncate">
                                   {(match.reference as any).category}
                                   {(match.reference as any).georoc ? (
                                     <>
