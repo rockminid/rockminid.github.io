@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { submitUserFeedback, getLocalFeedbackHistory, FeedbackSubmission } from '../services/feedbackService';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -56,7 +56,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }
   }, [isOpen]);
 
-  useEscapeKey(isOpen, onClose);
+  useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
   const categories = [

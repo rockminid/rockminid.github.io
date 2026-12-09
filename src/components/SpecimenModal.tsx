@@ -15,7 +15,7 @@ import {
 import { MineralReference, OxideComposition, RockReference } from '../types/geochem';
 import { getEnrichedSpecimen } from '../data/visualDatabase';
 import { DatabaseReferencesCard } from './DatabaseReferencesCard';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 
 interface SpecimenModalProps {
   specimen: RockReference | MineralReference | null;
@@ -28,7 +28,7 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
   onClose,
   onInspect,
 }) => {
-  useEscapeKey(!!specimen, onClose);
+  useDialogKeys(!!specimen, onClose);
   if (!specimen) return null;
 
   const enriched = getEnrichedSpecimen(specimen);

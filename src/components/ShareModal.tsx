@@ -1,4 +1,4 @@
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 import React, { useState } from 'react';
 import {
   Share2,
@@ -31,7 +31,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [copiedSample, setCopiedSample] = useState(false);
   const [showQR, setShowQR] = useState(false);
 
-  useEscapeKey(isOpen, onClose);
+  useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
   const appUrl = typeof window !== 'undefined' ? window.location.origin : 'https://rockminid.github.io';

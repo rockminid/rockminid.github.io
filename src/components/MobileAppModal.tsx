@@ -1,7 +1,7 @@
 import React from 'react';
 import { Download, Smartphone, Monitor, Share2, Sparkles, X, WifiOff } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 
 /**
  * Install RockMin ID as a web app.
@@ -33,7 +33,7 @@ const Steps: React.FC<{ icon: React.ReactNode; title: string; children: React.Re
 export const MobileAppModal: React.FC<MobileAppModalProps> = ({ isOpen, onClose }) => {
   const { isInstallable, isInstalled, install } = usePWAInstall();
 
-  useEscapeKey(isOpen, onClose);
+  useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
   return (

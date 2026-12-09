@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Download, X, Image as ImageIcon, Sparkles, Check, FileCode, Sliders } from 'lucide-react';
 import { matchExportColors } from '../utils/exportColors';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 
 interface DiagramExportModalProps {
   isOpen: boolean;
@@ -30,7 +30,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
 
-  useEscapeKey(isOpen, onClose);
+  useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
   const resolutionScaleMap: Record<ExportResolution, { scale: number; label: string; dpi: string }> = {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, X, Sparkles, MapPin, Layers, Check, Trash2 } from 'lucide-react';
 import { OxideComposition } from '../types/geochem';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 
 export interface CustomPlottedPoint {
   id: string;
@@ -60,7 +60,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
   const [directSio2, setDirectSio2] = useState<string>('54.0');
   const [directAlk, setDirectAlk] = useState<string>('4.5');
 
-  useEscapeKey(isOpen, onClose);
+  useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
