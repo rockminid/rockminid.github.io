@@ -126,3 +126,13 @@
   --color-orange-400: #ea580c;
   --color-lime-400: #65a30d;
 }
+
+/* Respect the system "reduce motion" setting; loading spinners keep turning. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin), *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
