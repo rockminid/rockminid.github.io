@@ -308,6 +308,10 @@
 .apple .apple-form > div > input { width: 100%; }
 .apple .apple-form > div > input:focus-visible,
 .apple .apple-form > div > select:focus-visible { outline: none; color: var(--stone-100); }
+/* Keyboard focus: the borderless field has no ring of its own, so ring the whole row. */
+.apple .apple-form > div:has(> input:focus-visible, > select:focus-visible) {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--apple-blue) 60%, transparent);
+}
 .apple .apple-form > div > .inline-flex { justify-self: end; }
 .apple .apple-form > div > p { grid-column: 1 / -1; margin: 0 0 4px; text-align: left; }
 .apple .apple-form .inline-flex button { white-space: nowrap; }
