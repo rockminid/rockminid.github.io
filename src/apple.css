@@ -448,3 +448,11 @@
 
 /* Tab count badge: white on a deeper blue (4.6:1) in both appearances */
 .apple .bg-cyan-600.text-cyan-100 { background-color: #0071e3; color: #fff; }
+
+/* ---------- Pass 17 ---------- */
+
+/* Filled buttons: white labels need 4.5:1. systemBlue gives 3.7-4.0:1, so use
+   Apple's web button blue (4.7:1) and darken, not lighten, on hover. Same for green. */
+.apple .bg-amber-600, .apple .bg-amber-500 { background-color: #0071e3; }
+.apple .hover\:bg-amber-500:hover, .apple .hover\:bg-amber-600:hover { background-color: #0066cc; }
+.apple .hover\:bg-emerald-500:hover { background-color: #1e7a35; }
