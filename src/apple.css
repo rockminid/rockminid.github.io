@@ -455,4 +455,21 @@
    Apple's web button blue (4.7:1) and darken, not lighten, on hover. Same for green. */
 .apple .bg-amber-600, .apple .bg-amber-500 { background-color: #0071e3; }
 .apple .hover\:bg-amber-500:hover, .apple .hover\:bg-amber-600:hover { background-color: #0066cc; }
-.apple .hover\:bg-emerald-500:hover { background-color: #1e7a35; }
+
+/* Accent and status text reaches 4.5:1 on cards and tinted fills; fills keep the system colours.
+   Dark uses Apple's increased-contrast blue; light uses the deeper web link blue. */
+.apple.dark :is(.text-amber-300, .text-amber-400, .text-amber-400\/90, .text-amber-500) { color: #409cff; }
+:root.apple:not(.dark) :is(.text-amber-400, .text-amber-400\/90, .text-amber-500) { color: #0066cc; }
+:root.apple:not(.dark) :is(.text-emerald-300, .text-emerald-400) { color: #1e7a35; }
+:root.apple:not(.dark) .text-sky-400 { color: #0369a1; }
+:root.apple:not(.dark) :is(.text-cyan-300, .text-cyan-400) { color: #0e7490; }
+:root.apple:not(.dark) .text-red-400 { color: #b91c1c; }
+:root.apple:not(.dark) { --stone-400: #636366; --stone-500: #666669; --amber-300: #004fbb; }
+.apple.dark { --stone-400: #aeaeb2; --stone-500: #98989d; }
+/* Accent text on a raised grey button, and white on the green fill, also clear 4.5:1. */
+.apple.dark .bg-stone-800:is(.text-amber-300, .text-amber-400) { color: #5eacff; }
+.apple .bg-emerald-600 { background-color: #1e7a35; }
+.apple .hover\:bg-emerald-500:hover { background-color: #19692d; }
+/* Accent text sitting on a tinted pill or grey chip: one step further from the fill. */
+.apple.dark [class*='bg-amber-'][class*='/']:is(.text-amber-300, .text-amber-400) { color: #5eacff; }
+:root.apple:not(.dark) .bg-stone-800:is(.text-emerald-300, .text-emerald-400) { color: #19692d; }
