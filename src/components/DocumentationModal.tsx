@@ -257,7 +257,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <span className="font-mono text-[10px] text-amber-400/80 shrink-0">{sec.num}</span>
+                      <span className="font-mono text-[10px] text-amber-400 shrink-0">{sec.num}</span>
                       <span className="truncate">{sec.label}</span>
                     </div>
                     <ChevronRight className="w-3 h-3 opacity-40 shrink-0" />

@@ -99,7 +99,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     {
       name: 'Telegram',
       icon: Send,
-      color: 'bg-sky-500 hover:bg-sky-400 text-white',
+      color: 'bg-sky-600 hover:bg-sky-500 text-white',
       url: `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent(sampleShareText)}`,
     },
     {
