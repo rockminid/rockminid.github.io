@@ -137,11 +137,11 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
               <Bookmark className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <h2 className="text-lg sm:text-xl font-bold text-stone-100">
                   Specimen Collection &amp; Field Archive
                 </h2>
-                <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="whitespace-nowrap px-2 py-0.5 text-xs font-mono font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   {collection.length} {collection.length === 1 ? 'Specimen' : 'Specimens'}
                 </span>
               </div>

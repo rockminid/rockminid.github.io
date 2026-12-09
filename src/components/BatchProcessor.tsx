@@ -709,7 +709,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
           <div className="p-4 border-b border-stone-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
               {/* Search Bar */}
-              <div className="relative flex-1 max-w-xs">
+              <div className="relative flex-1 min-w-[160px] sm:max-w-xs">
                 <Search className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 top-2.5" />
                 <input
                   type="text"

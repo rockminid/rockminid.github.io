@@ -350,12 +350,12 @@ export default function App() {
           {/* Global Footer */}
           <footer className="w-full bg-stone-900 border-t border-stone-800 py-6 text-xs text-stone-500">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
                 <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                 <span className="text-stone-400 font-medium">RockMin ID</span>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <span>Mineral &amp; Rock Geochemical Engine</span>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <span>
                   Created by{' '}
                   <a
@@ -370,58 +370,58 @@ export default function App() {
               </div>
 
               {/* Quick documentation, privacy, feedback, install shortcuts */}
-              <div className="flex flex-wrap items-center gap-3 text-stone-400">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-3 text-stone-400">
                 <LookToggleLink className="hover:text-amber-300 transition-colors font-medium cursor-pointer" />
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => setIsPrivacyModalOpen(true)}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"
                 >
                   Privacy Policy
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => setIsFeedbackModalOpen(true)}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"
                 >
                   Feedback
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => setIsShareModalOpen(true)}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"
                 >
                   Share
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => setIsMobileModalOpen(true)}
                   className="hover:text-emerald-400 transition-colors font-medium cursor-pointer"
                 >
                   Install App
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => openDocumentation('manual')}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"
                 >
                   Manual
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => openDocumentation('glossary')}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"
                 >
                   Glossary
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <button
                   onClick={() => openDocumentation('cite')}
                   className="hover:text-amber-300 transition-colors font-medium cursor-pointer"
                 >
                   How to Cite
                 </button>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <a
                   href={`https://doi.org/${PAPER_DOI}`}
                   target="_blank"
@@ -430,7 +430,7 @@ export default function App() {
                 >
                   Paper
                 </a>
-                <span>&bull;</span>
+                <span className="hidden sm:inline" aria-hidden="true">&bull;</span>
                 <a
                   href={REPO_URL}
                   target="_blank"
