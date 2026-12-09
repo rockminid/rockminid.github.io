@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, X, Image as ImageIcon, Sparkles, Check, FileCode, Sliders } from 'lucide-react';
 import { matchExportColors } from '../utils/exportColors';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface DiagramExportModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
 
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   const resolutionScaleMap: Record<ExportResolution, { scale: number; label: string; dpi: string }> = {
@@ -162,7 +164,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="bg-stone-900 border border-stone-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-6">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-4 border-b border-stone-800">

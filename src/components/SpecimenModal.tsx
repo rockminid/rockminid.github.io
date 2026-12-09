@@ -15,6 +15,7 @@ import {
 import { MineralReference, OxideComposition, RockReference } from '../types/geochem';
 import { getEnrichedSpecimen } from '../data/visualDatabase';
 import { DatabaseReferencesCard } from './DatabaseReferencesCard';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface SpecimenModalProps {
   specimen: RockReference | MineralReference | null;
@@ -27,6 +28,7 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
   onClose,
   onInspect,
 }) => {
+  useEscapeKey(!!specimen, onClose);
   if (!specimen) return null;
 
   const enriched = getEnrichedSpecimen(specimen);
@@ -37,7 +39,7 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
   const oxides = isRock ? rock!.meanOxides : mineral!.idealOxides;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
       {/* Click outside backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 

@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { PETROLOGICAL_GLOSSARY, GlossaryTerm } from '../data/petrologicalGlossary';
 import { generateRockMinManualPDF } from '../utils/pdfManualGenerator';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface DocumentationModalProps {
   isOpen: boolean;
@@ -85,6 +86,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
     });
   }, [glossaryQuery, selectedCategory]);
 
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleCopy = (text: string, id: string) => {

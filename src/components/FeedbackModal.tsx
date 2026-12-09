@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { submitUserFeedback, getLocalFeedbackHistory, FeedbackSubmission } from '../services/feedbackService';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -55,6 +56,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }
   }, [isOpen]);
 
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   const categories = [
@@ -100,7 +102,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="w-full max-w-xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-stone-800 flex items-center justify-between bg-stone-950">

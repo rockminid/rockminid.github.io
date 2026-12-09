@@ -1,3 +1,4 @@
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import React, { useState } from 'react';
 import {
   Share2,
@@ -30,6 +31,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [copiedSample, setCopiedSample] = useState(false);
   const [showQR, setShowQR] = useState(false);
 
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   const appUrl = typeof window !== 'undefined' ? window.location.origin : 'https://rockminid.github.io';
@@ -113,7 +115,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="w-full max-w-lg bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-stone-800 flex items-center justify-between bg-stone-950">

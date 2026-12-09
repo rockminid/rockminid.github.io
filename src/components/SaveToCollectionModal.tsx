@@ -15,6 +15,7 @@ import {
 import { OxideComposition, ElementComposition, DatabaseReferences, SavedSample } from '../types/geochem';
 import { useAuth } from '../context/AuthContext';
 import { saveSampleToCollection } from '../services/collectionService';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface SaveToCollectionModalProps {
   isOpen: boolean;
@@ -64,6 +65,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleToggleTag = (tag: string) => {
@@ -125,7 +127,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
       <div className="fixed inset-0" onClick={onClose} />
 
       <div className="relative z-10 w-full max-w-lg bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto">

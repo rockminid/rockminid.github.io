@@ -1,3 +1,4 @@
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import React from 'react';
 import { APP_VERSION } from '../version';
 import {
@@ -55,6 +56,7 @@ interface PrivacyPolicyModalProps {
 }
 
 export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose }) => {
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
