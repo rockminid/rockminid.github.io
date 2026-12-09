@@ -1010,7 +1010,7 @@ export const ROCKS_DATASET: RockReference[] = [
     name: 'Eclogite (HP/UHP Metabasite)',
     category: 'Metamorphic',
     subCategory: 'High-Pressure Metabasalt',
-    tasField: 'Basalt',
+    tasField: 'Basalt (Eclogite)',
     silicaSaturation: 'Saturated',
     magmaticSeries: 'N/A',
     meanOxides: {
