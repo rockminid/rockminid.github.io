@@ -932,7 +932,7 @@ export const ROCKS_DATASET: RockReference[] = [
     name: 'Pelitic Mica Schist',
     category: 'Metamorphic',
     subCategory: 'Metasedimentary',
-    tasField: 'Dacite',
+    tasField: 'Dacite (Mica Schist)',
     silicaSaturation: 'Oversaturated',
     magmaticSeries: 'N/A',
     meanOxides: {
@@ -958,7 +958,7 @@ export const ROCKS_DATASET: RockReference[] = [
     name: 'Amphibolite (Metabasalt)',
     category: 'Metamorphic',
     subCategory: 'Meta-igneous Mafic',
-    tasField: 'Basalt',
+    tasField: 'Basalt (Amphibolite)',
     silicaSaturation: 'Saturated',
     magmaticSeries: 'N/A',
     meanOxides: {
@@ -984,7 +984,7 @@ export const ROCKS_DATASET: RockReference[] = [
     name: 'Blueschist (Glaucophane Schist)',
     category: 'Metamorphic',
     subCategory: 'High-Pressure Metabasalt',
-    tasField: 'Basalt',
+    tasField: 'Basalt (Blueschist)',
     silicaSaturation: 'Saturated',
     magmaticSeries: 'N/A',
     meanOxides: {
@@ -1036,7 +1036,7 @@ export const ROCKS_DATASET: RockReference[] = [
     name: 'Granulite (Felsic / Charnockite)',
     category: 'Metamorphic',
     subCategory: 'High-Grade Anhydrous Metamorphic',
-    tasField: 'Dacite',
+    tasField: 'Dacite (Granulite)',
     silicaSaturation: 'Oversaturated',
     magmaticSeries: 'N/A',
     meanOxides: {
@@ -1062,7 +1062,7 @@ export const ROCKS_DATASET: RockReference[] = [
     name: 'Serpentinite (Hydrated Mantle)',
     category: 'Metamorphic',
     subCategory: 'Metamorphosed Ultramafic',
-    tasField: 'Picrobasalt',
+    tasField: 'Picrobasalt (Serpentinite)',
     silicaSaturation: 'Undersaturated',
     magmaticSeries: 'N/A',
     meanOxides: {
