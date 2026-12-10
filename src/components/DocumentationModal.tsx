@@ -1039,7 +1039,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   Kishan Tiwari
                   <ExternalLink className="w-3 h-3" />
                 </a>
-                <span className="text-stone-600">&bull;</span>
+                <span className="text-stone-600" aria-hidden="true">&bull;</span>
                 <span className="text-stone-500">Updated: 2026</span>
               </div>
             </div>
@@ -1126,7 +1126,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>RockMin ID Computational Geochemistry Engine</span>
-            <span>&bull;</span>
+            <span aria-hidden="true">&bull;</span>
             <span className="text-stone-500">IUGS Le Maitre Standard</span>
           </div>
 
@@ -1138,7 +1138,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
               <Download className="w-3.5 h-3.5" />
               <span>Download Complete 20-Chapter PDF</span>
             </button>
-            <span className="text-stone-700">|</span>
+            <span className="text-stone-700" aria-hidden="true">|</span>
             <button
               onClick={onClose}
               className="text-stone-300 hover:text-white transition-colors"
