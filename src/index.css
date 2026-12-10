@@ -161,3 +161,12 @@ body > #root footer.w-full { padding-bottom: calc(1.5rem + env(safe-area-inset-b
 }
 @media (min-width: 640px) { .fixed.inset-0.z-50.flex { padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); } }
 .fixed.bottom-4.left-4 { bottom: calc(1rem + env(safe-area-inset-bottom)); left: calc(1rem + env(safe-area-inset-left)); }
+
+/* Printing (or Save as PDF): the result, not the app chrome. Selected filled controls keep their fill
+   so white labels stay legible, and cards are not split across pages where they fit on one. */
+@media print {
+  header.sticky, body > #root footer.w-full { display: none !important; }
+  body { background: #fff !important; }
+  .bg-amber-600, .bg-amber-500, .bg-emerald-600 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main [class*='rounded-xl'], main [class*='rounded-2xl'] { break-inside: avoid; }
+}

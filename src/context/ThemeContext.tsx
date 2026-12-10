@@ -58,6 +58,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // Ignore storage errors
     }
+    // Paper is white: print a dark-theme page in the light palette, then switch back.
+    if (theme !== 'dark') return;
+    const swap = (to: 'light' | 'dark') => () => {
+      root.classList.remove(to === 'light' ? 'dark' : 'light');
+      root.classList.add(to);
+      root.style.colorScheme = to;
+    };
+    const toLight = swap('light'), toDark = swap('dark');
+    window.addEventListener('beforeprint', toLight);
+    window.addEventListener('afterprint', toDark);
+    return () => { window.removeEventListener('beforeprint', toLight); window.removeEventListener('afterprint', toDark); };
   }, [theme]);
 
   // Visual style: the modern (Apple-inspired) skin in apple.css applies under html.apple.
