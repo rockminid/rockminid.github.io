@@ -738,9 +738,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
               <div className="space-y-3">
                 {/* 8 Core Rock-Forming Oxides */}
                 <div>
-                  <div className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-                    <span>Essential Major Oxides</span>
-                    <label className="text-[10px] text-stone-500 font-normal normal-case tracking-normal flex items-center gap-1">
+                  <div className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                    <span className="whitespace-nowrap">Essential Major Oxides</span>
+                    <label className="text-[10px] text-stone-500 font-normal normal-case tracking-normal flex items-center gap-1 whitespace-nowrap">
                       Iron as
                       <select
                         value={ironInUse}
@@ -775,7 +775,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                           </div>
                           <div className="relative">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               step="0.01"
                               min="0"
                               max="100"
@@ -839,7 +839,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                             </div>
                             <div className="relative">
                               <input
-                                type="number"
+                                type="number" inputMode="decimal"
                                 step="0.01"
                                 min="0"
                                 max="100"
@@ -881,7 +881,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                           </div>
                           <div className="relative">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               step="0.01"
                               min="0"
                               max="100"
@@ -936,7 +936,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                             </div>
                             <div className="relative">
                               <input
-                                type="number"
+                                type="number" inputMode="decimal"
                                 step="0.01"
                                 min="0"
                                 max="100"

@@ -212,7 +212,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">SiO₂</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={sio2}
                     onChange={(e) => setSio2(e.target.value)}
@@ -222,7 +222,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">TiO₂</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={tio2}
                     onChange={(e) => setTio2(e.target.value)}
@@ -232,7 +232,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">Al₂O₃</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={al2o3}
                     onChange={(e) => setAl2o3(e.target.value)}
@@ -242,7 +242,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">FeO*</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={feot}
                     onChange={(e) => setFeot(e.target.value)}
@@ -252,7 +252,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">MgO</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={mgo}
                     onChange={(e) => setMgo(e.target.value)}
@@ -262,7 +262,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">CaO</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={cao}
                     onChange={(e) => setCao(e.target.value)}
@@ -272,7 +272,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">Na₂O</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={na2o}
                     onChange={(e) => setNa2o(e.target.value)}
@@ -282,7 +282,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 <div>
                   <label className="text-[10px] text-stone-400 block">K₂O</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="any"
                     value={k2o}
                     onChange={(e) => setK2o(e.target.value)}
@@ -302,7 +302,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     <div>
                       <label className="text-[10px] text-stone-400 block">Apex A (Top %)</label>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="any"
                         value={coordA}
                         onChange={(e) => setCoordA(e.target.value)}
@@ -312,7 +312,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     <div>
                       <label className="text-[10px] text-stone-400 block">Apex B (Bottom-Left %)</label>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="any"
                         value={coordB}
                         onChange={(e) => setCoordB(e.target.value)}
@@ -322,7 +322,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     <div>
                       <label className="text-[10px] text-stone-400 block">Apex C (Bottom-Right %)</label>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="any"
                         value={coordC}
                         onChange={(e) => setCoordC(e.target.value)}
@@ -340,7 +340,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     <div>
                       <label className="text-[10px] text-stone-400 block">SiO₂ (wt%)</label>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="any"
                         value={directSio2}
                         onChange={(e) => setDirectSio2(e.target.value)}
@@ -350,7 +350,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     <div>
                       <label className="text-[10px] text-stone-400 block">Na₂O + K₂O (wt%)</label>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="any"
                         value={directAlk}
                         onChange={(e) => setDirectAlk(e.target.value)}

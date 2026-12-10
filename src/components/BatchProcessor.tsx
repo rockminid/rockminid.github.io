@@ -888,14 +888,14 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Min"
                       value={minSiO2}
                       onChange={(e) => setMinSiO2(e.target.value)}
                       className="w-full bg-stone-950 border border-stone-800 rounded px-1.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
                     />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Max"
                       value={maxSiO2}
                       onChange={(e) => setMaxSiO2(e.target.value)}
@@ -912,14 +912,14 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Min"
                       value={minMgO}
                       onChange={(e) => setMinMgO(e.target.value)}
                       className="w-full bg-stone-950 border border-stone-800 rounded px-1.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
                     />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Max"
                       value={maxMgO}
                       onChange={(e) => setMaxMgO(e.target.value)}
@@ -936,14 +936,14 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Min"
                       value={minAl2O3}
                       onChange={(e) => setMinAl2O3(e.target.value)}
                       className="w-full bg-stone-950 border border-stone-800 rounded px-1.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
                     />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Max"
                       value={maxAl2O3}
                       onChange={(e) => setMaxAl2O3(e.target.value)}
@@ -960,14 +960,14 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Min"
                       value={minCaO}
                       onChange={(e) => setMinCaO(e.target.value)}
                       className="w-full bg-stone-950 border border-stone-800 rounded px-1.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
                     />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Max"
                       value={maxCaO}
                       onChange={(e) => setMaxCaO(e.target.value)}
@@ -984,14 +984,14 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Min"
                       value={minAlkalis}
                       onChange={(e) => setMinAlkalis(e.target.value)}
                       className="w-full bg-stone-950 border border-stone-800 rounded px-1.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
                     />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Max"
                       value={maxAlkalis}
                       onChange={(e) => setMaxAlkalis(e.target.value)}
@@ -1008,14 +1008,14 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Min"
                       value={minFeOT}
                       onChange={(e) => setMinFeOT(e.target.value)}
                       className="w-full bg-stone-950 border border-stone-800 rounded px-1.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
                     />
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       placeholder="Max"
                       value={maxFeOT}
                       onChange={(e) => setMaxFeOT(e.target.value)}
@@ -1266,7 +1266,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                     <div key={ox} className="bg-stone-950 p-2 rounded-lg border border-stone-800">
                       <div className="text-[10px] font-mono text-stone-400 mb-1"><ChemFormula formula={ox} /></div>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={editOxides[ox] || ''}
                         onChange={(e) =>
