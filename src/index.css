@@ -170,3 +170,16 @@ body > #root footer.w-full { padding-bottom: calc(1.5rem + env(safe-area-inset-b
   .bg-amber-600, .bg-amber-500, .bg-emerald-600 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   main [class*='rounded-xl'], main [class*='rounded-2xl'] { break-inside: avoid; }
 }
+
+/* Windows High Contrast / forced colors: backgrounds are dropped, so the
+   selected tab or toggle would look like the rest. Mark it with the system
+   highlight colours instead. */
+@media (forced-colors: active) {
+  [aria-pressed='true'],
+  [aria-current='page'] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+  }
+}

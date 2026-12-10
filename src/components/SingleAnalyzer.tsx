@@ -651,6 +651,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <div className="inline-flex rounded-md bg-stone-950 p-0.5 border border-stone-700">
                   <button
                     onClick={() => setInputMode('oxide')}
+                    aria-pressed={inputMode === 'oxide'}
                     className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
                       inputMode === 'oxide'
                         ? 'bg-amber-600 text-white shadow'
@@ -661,6 +662,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                   </button>
                   <button
                     onClick={() => setInputMode('element')}
+                    aria-pressed={inputMode === 'element'}
                     className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
                       inputMode === 'element'
                         ? 'bg-amber-600 text-white shadow'
@@ -1331,6 +1333,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
               <button
                 type="button"
                 onClick={() => setActiveSection('candidates')}
+                aria-pressed={activeSection === 'candidates'}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeSection === 'candidates'
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -1344,6 +1347,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
               <button
                 type="button"
                 onClick={() => setActiveSection('diagrams')}
+                aria-pressed={activeSection === 'diagrams'}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeSection === 'diagrams'
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -1357,6 +1361,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
               <button
                 type="button"
                 onClick={() => setActiveSection('norm')}
+                aria-pressed={activeSection === 'norm'}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeSection === 'norm'
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -1373,6 +1378,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
               <button
                 type="button"
                 onClick={() => setActiveSection('research')}
+                aria-pressed={activeSection === 'research'}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                   activeSection === 'research'
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -1582,6 +1588,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                   <div className="flex items-center gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800 text-xs">
                     <button
                       onClick={() => setActiveDiagramTab('tas')}
+                      aria-pressed={activeDiagramTab === 'tas'}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         activeDiagramTab === 'tas'
                           ? 'bg-amber-600 text-white shadow-sm'
@@ -1592,6 +1599,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                     </button>
                     <button
                       onClick={() => setActiveDiagramTab('afm')}
+                      aria-pressed={activeDiagramTab === 'afm'}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         activeDiagramTab === 'afm'
                           ? 'bg-amber-600 text-white shadow-sm'
@@ -1602,6 +1610,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                     </button>
                     <button
                       onClick={() => setActiveDiagramTab('qapf')}
+                      aria-pressed={activeDiagramTab === 'qapf'}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         activeDiagramTab === 'qapf'
                           ? 'bg-amber-600 text-white shadow-sm'
@@ -1612,6 +1621,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                     </button>
                     <button
                       onClick={() => setActiveDiagramTab('pyroxene')}
+                      aria-pressed={activeDiagramTab === 'pyroxene'}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         activeDiagramTab === 'pyroxene'
                           ? 'bg-amber-600 text-white shadow-sm'

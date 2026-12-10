@@ -566,6 +566,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
           <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-1 max-w-full">
           <button
             onClick={() => setSelectedSystemId('afm-igneous')}
+            aria-pressed={selectedSystemId === 'afm-igneous'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'afm-igneous'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -578,6 +579,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('afm-metamorphic')}
+            aria-pressed={selectedSystemId === 'afm-metamorphic'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'afm-metamorphic'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -590,6 +592,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('qapf-plutonic')}
+            aria-pressed={selectedSystemId === 'qapf-plutonic'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'qapf-plutonic'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -602,6 +605,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('qapf-volcanic')}
+            aria-pressed={selectedSystemId === 'qapf-volcanic'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'qapf-volcanic'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -614,6 +618,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('apf-plutonic')}
+            aria-pressed={selectedSystemId === 'apf-plutonic'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'apf-plutonic'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -626,6 +631,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('apf-volcanic')}
+            aria-pressed={selectedSystemId === 'apf-volcanic'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'apf-volcanic'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -638,6 +644,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('basalt-tetrahedron')}
+            aria-pressed={selectedSystemId === 'basalt-tetrahedron'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'basalt-tetrahedron'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -650,6 +657,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('pyroxene-quad')}
+            aria-pressed={selectedSystemId === 'pyroxene-quad'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'pyroxene-quad'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -662,6 +670,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('feldspar')}
+            aria-pressed={selectedSystemId === 'feldspar'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'feldspar'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -674,6 +683,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('ultramafic')}
+            aria-pressed={selectedSystemId === 'ultramafic'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'ultramafic'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -686,6 +696,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           <button
             onClick={() => setSelectedSystemId('acf')}
+            aria-pressed={selectedSystemId === 'acf'}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
               selectedSystemId === 'acf'
                 ? 'bg-amber-600 text-white shadow-md'
@@ -1133,6 +1144,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               <button
                 onClick={() => setTableCategoryFilter('all')}
+                aria-pressed={tableCategoryFilter === 'all'}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                   tableCategoryFilter === 'all'
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -1143,6 +1155,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
               </button>
               <button
                 onClick={() => setTableCategoryFilter('active')}
+                aria-pressed={tableCategoryFilter === 'active'}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                   tableCategoryFilter === 'active'
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -1154,6 +1167,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
               {batchResults.length > 0 && (
                 <button
                   onClick={() => setTableCategoryFilter('batch')}
+                  aria-pressed={tableCategoryFilter === 'batch'}
                   className={`px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                     tableCategoryFilter === 'batch'
                       ? 'bg-amber-600 text-white shadow-sm'
@@ -1166,6 +1180,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
               {referencePoints.length > 0 && (
                 <button
                   onClick={() => setTableCategoryFilter('references')}
+                  aria-pressed={tableCategoryFilter === 'references'}
                   className={`px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                     tableCategoryFilter === 'references'
                       ? 'bg-amber-600 text-white shadow-sm'
@@ -1178,6 +1193,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
               {customPoints.length > 0 && (
                 <button
                   onClick={() => setTableCategoryFilter('custom')}
+                  aria-pressed={tableCategoryFilter === 'custom'}
                   className={`px-2.5 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                     tableCategoryFilter === 'custom'
                       ? 'bg-amber-600 text-white shadow-sm'

@@ -194,6 +194,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormat('png')}
+                aria-pressed={format === 'png'}
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   format === 'png'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
@@ -209,6 +210,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                   setFormat('jpeg');
                   if (background === 'transparent') setBackground('white');
                 }}
+                aria-pressed={format === 'jpeg'}
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   format === 'jpeg'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
@@ -221,6 +223,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormat('svg')}
+                aria-pressed={format === 'svg'}
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   format === 'svg'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
@@ -248,6 +251,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                     key={res}
                     type="button"
                     onClick={() => setResolution(res)}
+                    aria-pressed={resolution === res}
                     className={`py-2 px-2.5 rounded-lg border text-center font-medium transition-all ${
                       resolution === res
                         ? 'bg-amber-600 text-white border-amber-500 shadow'
@@ -269,6 +273,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setBackground('white')}
+                aria-pressed={background === 'white'}
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   background === 'white'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
@@ -281,6 +286,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setBackground('dark')}
+                aria-pressed={background === 'dark'}
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   background === 'dark'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'

@@ -240,6 +240,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
                   key={t}
                   type="button"
                   onClick={() => setSampleType(t)}
+                  aria-pressed={sampleType === t}
                   className={`py-1.5 px-3 rounded-lg border text-center font-medium capitalize transition-colors ${
                     sampleType === t
                       ? 'bg-amber-600/20 border-amber-500 text-amber-300'
@@ -284,6 +285,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => handleToggleTag(tag)}
+                    aria-pressed={isSelected}
                     className={`px-2 py-0.5 rounded-md text-[11px] border transition-colors ${
                       isSelected
                         ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'

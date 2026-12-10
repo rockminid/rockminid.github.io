@@ -122,6 +122,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setShowHistory(!showHistory)}
+              aria-pressed={showHistory}
               className={`px-2.5 py-1 text-xs rounded-lg flex items-center gap-1 transition-colors ${
                 showHistory
                   ? 'bg-amber-600 text-stone-950 font-semibold'

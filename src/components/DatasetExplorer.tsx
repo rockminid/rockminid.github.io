@@ -139,6 +139,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
                 setActiveTab('rocks');
                 setSelectedCategory('all');
               }}
+              aria-pressed={activeTab === 'rocks'}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-all ${
                 activeTab === 'rocks'
                   ? 'bg-amber-600 text-white shadow-md'
@@ -153,6 +154,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
                 setActiveTab('minerals');
                 setSelectedCategory('all');
               }}
+              aria-pressed={activeTab === 'minerals'}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-all ${
                 activeTab === 'minerals'
                   ? 'bg-cyan-600 text-white shadow-md'

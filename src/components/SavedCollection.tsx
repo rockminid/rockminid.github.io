@@ -216,6 +216,7 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
               <button
                 key={filter}
                 onClick={() => setSelectedFilter(filter)}
+                aria-pressed={selectedFilter === filter}
                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors capitalize whitespace-nowrap ${
                   selectedFilter === filter
                     ? 'bg-amber-600 text-white shadow-sm'
@@ -249,6 +250,7 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
               <button
                 key={tag}
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                aria-pressed={selectedTag === tag}
                 className={`px-2 py-0.5 rounded text-[11px] border transition-colors shrink-0 ${
                   selectedTag === tag
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-semibold'

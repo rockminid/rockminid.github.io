@@ -739,6 +739,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
               {/* TAS Plot Toggle */}
               <button
                 onClick={() => setShowTasPlot(!showTasPlot)}
+                aria-pressed={showTasPlot}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors flex items-center gap-1.5 ${
                   showTasPlot
                     ? 'bg-amber-600/30 text-amber-300 border-amber-500/50'
@@ -752,6 +753,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
               {/* Global Oxide Range Filters Toggle */}
               <button
                 onClick={() => setShowOxideFilters(!showOxideFilters)}
+                aria-pressed={showOxideFilters || activeOxideFiltersCount > 0}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors flex items-center gap-1.5 ${
                   showOxideFilters || activeOxideFiltersCount > 0
                     ? 'bg-amber-600 text-white border-amber-500 shadow-sm'

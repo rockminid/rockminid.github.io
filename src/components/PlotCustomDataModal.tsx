@@ -181,6 +181,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
             <button
               type="button"
               onClick={() => setEntryMode('oxides')}
+              aria-pressed={entryMode === 'oxides'}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
                 entryMode === 'oxides'
                   ? 'bg-amber-600 text-white'
@@ -192,6 +193,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
             <button
               type="button"
               onClick={() => setEntryMode('direct')}
+              aria-pressed={entryMode === 'direct'}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
                 entryMode === 'direct'
                   ? 'bg-amber-600 text-white'

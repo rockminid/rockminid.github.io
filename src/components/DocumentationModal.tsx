@@ -252,6 +252,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                       setActiveManualSection(sec.id);
                       document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth' });
                     }}
+                    aria-pressed={activeManualSection === sec.id}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between ${
                       activeManualSection === sec.id
                         ? 'bg-amber-600/20 text-amber-300 font-semibold border border-amber-600/40'
@@ -789,6 +790,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
+                    aria-pressed={selectedCategory === cat}
                     className={`px-2.5 py-1 text-xs rounded-lg transition-colors shrink-0 ${
                       selectedCategory === cat
                         ? 'bg-amber-600 text-stone-950 font-bold shadow-sm'
