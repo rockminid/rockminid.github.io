@@ -222,7 +222,7 @@ export default function App() {
           />
 
           {/* Publication and source, one quiet line under the navigation */}
-          <div className="w-full bg-stone-900/60 border-b border-stone-800 text-xs text-stone-400">
+          <div className="edge-bleed w-full bg-stone-900/60 border-b border-stone-800 text-xs text-stone-400">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
                 Published in{' '}

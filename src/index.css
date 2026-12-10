@@ -141,3 +141,23 @@
 @media (pointer: coarse) {
   input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
 }
+
+/* viewport-fit=cover draws under the notch, status bar and home indicator (installed app, landscape):
+   keep content inside the safe area. env() is 0 everywhere else, so nothing changes on desktop. */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+header.sticky { padding-top: env(safe-area-inset-top); }
+/* Header and footer backgrounds still reach the screen edges; only their content is inset. */
+header.sticky, body > #root footer.w-full, .edge-bleed {
+  margin-left: calc(-1 * env(safe-area-inset-left)); margin-right: calc(-1 * env(safe-area-inset-right));
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+  width: auto;
+}
+body > #root footer.w-full { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+.fixed.inset-0.z-50.flex {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+@media (min-width: 640px) { .fixed.inset-0.z-50.flex { padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); } }
+.fixed.bottom-4.left-4 { bottom: calc(1rem + env(safe-area-inset-bottom)); left: calc(1rem + env(safe-area-inset-left)); }
