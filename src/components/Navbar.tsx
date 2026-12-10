@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               height={40}
               className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow-md ring-1 ring-stone-700/60 shrink-0 bg-stone-950 object-contain"
             />
-            <div className="min-w-0">
+            <div className="min-w-0 max-[359px]:sr-only">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <h1 className="text-sm sm:text-base font-bold text-stone-100 tracking-tight whitespace-nowrap">
                   RockMin ID

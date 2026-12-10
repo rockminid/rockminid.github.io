@@ -507,3 +507,20 @@
     mask-image: linear-gradient(to right, transparent, #000 var(--nav-fl), #000 calc(100% - var(--nav-fr)), transparent);
   }
 }
+
+/* ---------- Pass 19: very narrow phones (320 px, or 400 % zoom) ---------- */
+/* Label and control share a row while they fit; otherwise the control drops
+   to its own line, right-aligned, instead of covering the label. */
+@media (max-width: 380px) {
+  .apple .apple-form > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 4px;
+    padding-block: 8px;
+  }
+  .apple .apple-form > div > input { flex: 1 1 140px; width: auto; }
+  .apple .apple-form > div > select,
+  .apple .apple-form > div > .inline-flex { margin-left: auto; max-width: 100%; }
+  .apple .apple-form > div > p { flex-basis: 100%; }
+}

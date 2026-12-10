@@ -1585,7 +1585,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                   </div>
 
                   {/* Diagram Sub-Tabs */}
-                  <div className="flex items-center gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800 text-xs">
+                  <div className="flex flex-wrap items-center gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800 text-xs">
                     <button
                       onClick={() => setActiveDiagramTab('tas')}
                       aria-pressed={activeDiagramTab === 'tas'}

@@ -243,7 +243,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
 
         {/* Plagioclase Anorthite (An#) */}
         <div className="bg-stone-950 p-3 rounded-lg border border-stone-800">
-          <div className="text-[11px] font-medium text-stone-400 flex items-center justify-between">
+          <div className="text-[11px] font-medium text-stone-400 flex flex-wrap items-center justify-between gap-x-2">
             <span>Plagioclase An#</span>
             <span className="text-[10px] text-stone-400 font-mono">An/(Ab+An)</span>
           </div>
