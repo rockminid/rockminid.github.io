@@ -767,7 +767,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   type="text"
                   value={glossaryQuery}
                   onChange={(e) => setGlossaryQuery(e.target.value)}
-                  placeholder="Search petrological terms, acronyms (e.g., TAS, CIPW, An#, EPMA, AFM), formulas, or definitions..."
+                  placeholder="Search terms, acronyms, formulas…"
                   className="w-full pl-10 pr-4 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 transition-colors"
                 />
                 {glossaryQuery && (

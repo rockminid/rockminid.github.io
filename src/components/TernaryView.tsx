@@ -1116,7 +1116,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                 type="text"
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
-                placeholder="Search sample name, field, or rock type..."
+                placeholder="Search sample, field, rock type…"
                 className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-stone-200 placeholder-stone-500 text-xs focus:outline-none focus:border-amber-500"
               />
               {tableSearch && (

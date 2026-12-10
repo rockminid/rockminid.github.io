@@ -713,7 +713,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                 <Search className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 top-2.5" />
                 <input
                   type="text"
-                  placeholder="Search by ID, Rock, Mineral, TAS..."
+                  placeholder="Search ID, rock, mineral…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500"

@@ -205,7 +205,7 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, identified rock, notes or tags..."
+              placeholder="Search name, rock, notes, tags…"
               className="w-full bg-stone-950 border border-stone-700 rounded-lg pl-9 pr-3 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
             />
           </div>

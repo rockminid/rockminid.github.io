@@ -489,3 +489,21 @@
   .apple select { min-height: 28px; }
   .apple footer [class*='gap-y-2'] { row-gap: 14px; } /* footer link rows: hit areas don't overlap */
 }
+
+/* Tab strip on narrow screens: edges fade only where more tabs are hidden, driven by the scroll position. */
+@property --nav-fl { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --nav-fr { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes apple-nav-fade {
+  0% { --nav-fl: 0px; --nav-fr: 28px; }
+  10%, 90% { --nav-fl: 28px; --nav-fr: 28px; }
+  100% { --nav-fl: 28px; --nav-fr: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .apple header .overflow-x-auto {
+    animation: apple-nav-fade linear both !important;
+    animation-duration: auto !important;
+    animation-timeline: scroll(self inline) !important;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--nav-fl), #000 calc(100% - var(--nav-fr)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--nav-fl), #000 calc(100% - var(--nav-fr)), transparent);
+  }
+}
