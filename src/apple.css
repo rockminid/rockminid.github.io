@@ -474,3 +474,18 @@
 .apple.dark [class*='bg-amber-'][class*='/']:is(.text-amber-300, .text-amber-400) { color: #5eacff; }
 :root.apple:not(.dark) .bg-stone-800:is(.text-emerald-300, .text-emerald-400) { color: #19692d; }
 :root.apple:not(.dark) [class*='bg-amber-'][class*='/']:is(.text-amber-300, .text-amber-400) { color: #004fbb; }
+
+/* ---------- Pass 18 ---------- */
+
+/* Touch screens: text-only links and buttons get a 28px-tall hit area (WCAG 2.5.8),
+   padding cancelled by negative margin so nothing moves. Checkboxes grow to 20px. */
+@media (pointer: coarse) {
+  .apple :is(a[href], button):not([class^='p-'], [class*=' p-'], [class^='py-'], [class*=' py-'], [class*=' h-'], [class^='h-'], [class*='min-h']) {
+    padding-block: 6px; margin-block: -6px;
+  }
+  .apple main a[href][class*='py-0'], .apple main a[href][class*='py-1'] { position: relative; }
+  .apple main a[href][class*='py-0']::after, .apple main a[href][class*='py-1']::after { content: ''; position: absolute; inset: -4px 0; }
+  .apple input[type='checkbox'], .apple input[type='radio'] { width: 20px; height: 20px; }
+  .apple select { min-height: 28px; }
+  .apple footer [class*='gap-y-2'] { row-gap: 14px; } /* footer link rows: hit areas don't overlap */
+}
