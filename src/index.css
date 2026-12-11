@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --breakpoint-xs: 30rem;
   --color-stone-50: var(--stone-50);
   --color-stone-100: var(--stone-100);
   --color-stone-200: var(--stone-200);
