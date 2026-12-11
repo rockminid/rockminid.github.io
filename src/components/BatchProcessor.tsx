@@ -764,7 +764,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Oxide Ranges</span>
                 {activeOxideFiltersCount > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-stone-950 text-amber-300 text-[10px] font-bold">
+                  <span className="ml-0.5 px-1.5 py-px rounded-full bg-stone-950 text-amber-300 text-[10px] font-bold">
                     {activeOxideFiltersCount}
                   </span>
                 )}
@@ -1138,7 +1138,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                                 <span className="font-semibold text-stone-200">{row.primaryName}</span>
                               )}
                               <span
-                                className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${
+                                className={`px-1.5 py-px rounded text-[10px] font-mono font-bold ${
                                   row.primaryConfidence >= 85
                                     ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50'
                                     : row.primaryConfidence >= 65

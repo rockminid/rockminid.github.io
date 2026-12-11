@@ -142,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-nav-share"
               onClick={onOpenShare}
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-750 text-stone-200 hover:text-amber-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 hover:text-amber-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
               title="Share RockMin ID with colleagues or field team"
             >
               <Share2 className="w-3.5 h-3.5 text-amber-400" />
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-nav-feedback"
               onClick={onOpenFeedback}
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-750 text-stone-200 hover:text-amber-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 hover:text-amber-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
               title="Submit feedback, bug reports, or rock/mineral suggestions"
             >
               <MessageSquarePlus className="w-3.5 h-3.5 text-amber-400" />
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-nav-install"
               onClick={onOpenMobileApp}
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-750 text-stone-200 hover:text-emerald-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 hover:text-emerald-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
               title="Install RockMin ID as a web app"
             >
               <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
@@ -175,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="btn-documentation-modal"
               onClick={() => onOpenDocumentation?.('manual')}
-              className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-750 text-stone-200 hover:text-amber-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
+              className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 hover:text-amber-300 border border-stone-700 text-xs font-medium transition-colors shadow-sm"
               title="Open Petrological Glossary & User Manual (Downloadable PDF)"
             >
               <BookOpen className="w-3.5 h-3.5 text-amber-400" />
@@ -192,7 +192,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={toggleLook}
               aria-label={modern ? 'Switch to the classic look' : 'Switch to the modern look'}
               title={modern ? 'Switch to the classic look' : 'Switch to the modern look'}
-              className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-750 text-stone-300 hover:text-amber-300 border border-stone-700 transition-colors"
+              className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-amber-300 border border-stone-700 transition-colors"
             >
               <Palette className="w-4 h-4" />
             </button>
@@ -366,7 +366,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {item.badge !== undefined && (
                     <span
                       title={`${item.badge} ${item.badgeLabel ?? ''}`.trim()}
-                      className={`ml-1 px-1.5 py-0.2 text-[9px] rounded-full font-mono font-bold ${
+                      className={`ml-1 px-1.5 py-px text-[9px] rounded-full font-mono font-bold ${
                         item.badgeColor || 'bg-stone-800 text-stone-300'
                       }`}
                     >

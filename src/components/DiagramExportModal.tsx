@@ -198,7 +198,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   format === 'png'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
-                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                 }`}
               >
                 <div className="font-bold">PNG</div>
@@ -214,7 +214,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   format === 'jpeg'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
-                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                 }`}
               >
                 <div className="font-bold">JPEG</div>
@@ -227,7 +227,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   format === 'svg'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
-                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                 }`}
               >
                 <div className="font-bold">SVG</div>
@@ -255,7 +255,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                     className={`py-2 px-2.5 rounded-lg border text-center font-medium transition-all ${
                       resolution === res
                         ? 'bg-amber-600 text-white border-amber-500 shadow'
-                        : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                        : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                     }`}
                   >
                     <div className="font-bold">{res}</div>
@@ -277,7 +277,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   background === 'white'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
-                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                 }`}
               >
                 <div className="font-bold">White Paper</div>
@@ -290,7 +290,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                 className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
                   background === 'dark'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
-                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                 }`}
               >
                 <div className="font-bold">Dark Canvas</div>
@@ -305,7 +305,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                     ? 'opacity-40 cursor-not-allowed bg-stone-900 border-stone-800 text-stone-600'
                     : background === 'transparent'
                     ? 'bg-amber-600 text-white border-amber-500 shadow'
-                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-750'
+                    : 'bg-stone-800 text-stone-300 border-stone-700 hover:bg-stone-700'
                 }`}
               >
                 <div className="font-bold">Transparent</div>

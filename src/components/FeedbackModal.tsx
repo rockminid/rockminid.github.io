@@ -131,7 +131,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               title="View your submitted feedback history"
             >
               <History className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">History ({historyItems.length})</span>
+              <span className="hidden xs:inline whitespace-nowrap">History ({historyItems.length})</span>
             </button>
             <button
               onClick={onClose}

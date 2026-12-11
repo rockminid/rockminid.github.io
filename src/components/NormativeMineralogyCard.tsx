@@ -163,7 +163,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
             <h3 className="text-sm sm:text-base font-bold text-stone-100">
               CIPW Normative Mineralogy
             </h3>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-850 text-stone-300 border border-stone-750">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-850 text-stone-300 border border-stone-700">
               {sampleName}
             </span>
           </div>
@@ -328,7 +328,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-stone-200 flex flex-wrap items-center gap-1">
                         <span>{m.name}</span>
-                        <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-stone-800 text-amber-300">
+                        <span className="text-[10px] font-mono px-1 py-px rounded bg-stone-800 text-amber-300">
                           {m.symbol}
                         </span>
                       </div>
@@ -378,7 +378,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-stone-200 flex flex-wrap items-center gap-1">
                         <span>{m.name}</span>
-                        <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-stone-800 text-emerald-400">
+                        <span className="text-[10px] font-mono px-1 py-px rounded bg-stone-800 text-emerald-400">
                           {m.symbol}
                         </span>
                       </div>

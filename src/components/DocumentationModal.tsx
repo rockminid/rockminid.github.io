@@ -217,7 +217,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
           >
             <BookOpen className="w-4 h-4" />
             <span>Petrological Glossary</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-stone-800 text-stone-300">
+            <span className="text-[10px] font-mono px-1.5 py-px rounded-full bg-stone-800 text-stone-300">
               {PETROLOGICAL_GLOSSARY.length}
             </span>
           </button>
@@ -285,7 +285,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
               <div className="p-5 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xl sm:text-2xl font-black text-amber-400">RockMin ID</h3>
-                  <span className="text-xs font-mono px-2.5 py-1 rounded bg-stone-850 text-stone-300 border border-stone-750">
+                  <span className="text-xs font-mono px-2.5 py-1 rounded bg-stone-850 text-stone-300 border border-stone-700">
                     Version {APP_VERSION} • Technical Reference
                   </span>
                 </div>
@@ -888,7 +888,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                         <span
                           key={tag}
                           onClick={() => setGlossaryQuery(tag)}
-                          className="px-2 py-0.5 text-[10px] rounded bg-stone-900 text-stone-400 hover:text-amber-300 hover:bg-stone-850 cursor-pointer transition-colors border border-stone-855"
+                          className="px-2 py-0.5 text-[10px] rounded bg-stone-900 text-stone-400 hover:text-amber-300 hover:bg-stone-850 cursor-pointer transition-colors border border-stone-800"
                         >
                           #{tag}
                         </span>

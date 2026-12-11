@@ -184,3 +184,12 @@ body > #root footer.w-full { padding-bottom: calc(1.5rem + env(safe-area-inset-b
     border-color: Highlight !important;
   }
 }
+
+/* Entry fade for dialogs and menus. The markup uses tailwindcss-animate
+   class names (animate-in fade-in, animate-fadeIn); that plugin is not
+   installed, so define the one effect actually used. */
+@keyframes rm-fade-in { from { opacity: 0; } }
+.animate-in, .animate-fadeIn { animation: rm-fade-in 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .animate-fadeIn { animation: none; }
+}

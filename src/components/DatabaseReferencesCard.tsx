@@ -107,7 +107,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
                 Mindat.org
               </span>
               {databaseRefs?.mindatId && (
-                <span className="px-1.5 py-0.2 bg-blue-950 text-blue-300 text-[10px] rounded font-mono border border-blue-800/50">
+                <span className="px-1.5 py-px bg-blue-950 text-blue-300 text-[10px] rounded font-mono border border-blue-800/50">
                   ID: #{databaseRefs.mindatId}
                 </span>
               )}
@@ -214,7 +214,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
                   RRUFF Project
                 </span>
                 {databaseRefs?.rruffId && (
-                  <span className="px-1.5 py-0.2 bg-purple-950 text-purple-300 text-[10px] rounded font-mono border border-purple-800/50">
+                  <span className="px-1.5 py-px bg-purple-950 text-purple-300 text-[10px] rounded font-mono border border-purple-800/50">
                     Sample: {databaseRefs.rruffId}
                   </span>
                 )}

@@ -552,7 +552,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
           <button
             type="button"
             onClick={() => setShowAllPresets(!showAllPresets)}
-            className="px-2.5 py-1 text-xs rounded-lg bg-stone-850 hover:bg-stone-800 text-amber-300 border border-stone-750 transition-colors flex items-center gap-1.5"
+            className="px-2.5 py-1 text-xs rounded-lg bg-stone-850 hover:bg-stone-800 text-amber-300 border border-stone-700 transition-colors flex items-center gap-1.5"
           >
             <span>{showAllPresets ? 'Hide Full Suites' : 'Browse All Suites (15)'}</span>
             {showAllPresets ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -610,7 +610,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                     <button
                       key={`preset-${gIdx}-${idx}`}
                       onClick={() => handleLoadPreset(preset)}
-                      className="px-2 py-1 text-xs rounded bg-stone-850 hover:bg-stone-700/80 text-stone-300 hover:text-white border border-stone-750/70 transition-colors"
+                      className="px-2 py-1 text-xs rounded bg-stone-850 hover:bg-stone-700/80 text-stone-300 hover:text-white border border-stone-700/70 transition-colors"
                       title={`Load ${preset.name}`}
                     >
                       {preset.shortLabel || preset.name}
@@ -807,7 +807,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                       <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
                       <span>Minor Oxides &amp; Volatiles (TiO₂, MnO, P₂O₅, LOI...)</span>
                       {activeMinorCount > 0 && (
-                        <span className="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span className="px-1.5 py-px rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30">
                           {activeMinorCount} active
                         </span>
                       )}
