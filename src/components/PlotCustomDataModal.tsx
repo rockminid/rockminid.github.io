@@ -149,7 +149,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-stone-300 mb-1">Sample ID / Label</label>
-              <input
+              <input aria-label="Sample ID / Label"
                 type="text"
                 required
                 value={sampleName}
@@ -213,7 +213,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
               <div className="grid grid-cols-4 gap-2">
                 <div>
                   <label className="text-[10px] text-stone-400 block">SiO₂</label>
-                  <input
+                  <input aria-label="SiO₂"
                     type="number" inputMode="decimal"
                     step="any"
                     value={sio2}
@@ -223,7 +223,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">TiO₂</label>
-                  <input
+                  <input aria-label="TiO₂"
                     type="number" inputMode="decimal"
                     step="any"
                     value={tio2}
@@ -233,7 +233,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">Al₂O₃</label>
-                  <input
+                  <input aria-label="Al₂O₃"
                     type="number" inputMode="decimal"
                     step="any"
                     value={al2o3}
@@ -243,7 +243,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">FeO*</label>
-                  <input
+                  <input aria-label="FeO* (total iron)"
                     type="number" inputMode="decimal"
                     step="any"
                     value={feot}
@@ -253,7 +253,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">MgO</label>
-                  <input
+                  <input aria-label="MgO"
                     type="number" inputMode="decimal"
                     step="any"
                     value={mgo}
@@ -263,7 +263,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">CaO</label>
-                  <input
+                  <input aria-label="CaO"
                     type="number" inputMode="decimal"
                     step="any"
                     value={cao}
@@ -273,7 +273,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">Na₂O</label>
-                  <input
+                  <input aria-label="Na₂O"
                     type="number" inputMode="decimal"
                     step="any"
                     value={na2o}
@@ -283,7 +283,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                 </div>
                 <div>
                   <label className="text-[10px] text-stone-400 block">K₂O</label>
-                  <input
+                  <input aria-label="K₂O"
                     type="number" inputMode="decimal"
                     step="any"
                     value={k2o}
@@ -303,7 +303,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="text-[10px] text-stone-400 block">Apex A (Top %)</label>
-                      <input
+                      <input aria-label="Apex A (Top %)"
                         type="number" inputMode="decimal"
                         step="any"
                         value={coordA}
@@ -313,7 +313,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     </div>
                     <div>
                       <label className="text-[10px] text-stone-400 block">Apex B (Bottom-Left %)</label>
-                      <input
+                      <input aria-label="Apex B (Bottom-Left %)"
                         type="number" inputMode="decimal"
                         step="any"
                         value={coordB}
@@ -323,7 +323,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     </div>
                     <div>
                       <label className="text-[10px] text-stone-400 block">Apex C (Bottom-Right %)</label>
-                      <input
+                      <input aria-label="Apex C (Bottom-Right %)"
                         type="number" inputMode="decimal"
                         step="any"
                         value={coordC}
@@ -341,7 +341,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-[10px] text-stone-400 block">SiO₂ (wt%)</label>
-                      <input
+                      <input aria-label="SiO₂ (wt%)"
                         type="number" inputMode="decimal"
                         step="any"
                         value={directSio2}
@@ -351,7 +351,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                     </div>
                     <div>
                       <label className="text-[10px] text-stone-400 block">Na₂O + K₂O (wt%)</label>
-                      <input
+                      <input aria-label="Na₂O + K₂O (wt%)"
                         type="number" inputMode="decimal"
                         step="any"
                         value={directAlk}

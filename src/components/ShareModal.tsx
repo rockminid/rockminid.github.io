@@ -157,7 +157,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <div className="space-y-1.5">
             <label className="block font-semibold text-stone-200">Platform Link</label>
             <div className="flex items-center gap-2">
-              <input
+              <input aria-label="Platform link"
                 type="text"
                 readOnly
                 value={appUrl}

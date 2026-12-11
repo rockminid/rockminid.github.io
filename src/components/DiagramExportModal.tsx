@@ -321,7 +321,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                 <span className="font-semibold text-stone-200 block">Include Figure Header Banner</span>
                 <span className="text-[11px] text-stone-400">Embeds diagram title, author citation, and timestamp</span>
               </div>
-              <input
+              <input aria-label="Include figure header banner"
                 type="checkbox"
                 checked={includeHeader}
                 onChange={(e) => setIncludeHeader(e.target.checked)}
@@ -334,7 +334,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
           <div>
             <label className="block font-semibold text-stone-300 mb-1">File Name</label>
             <div className="flex items-center bg-stone-950 border border-stone-800 rounded-lg px-3 py-1.5 focus-within:border-amber-500">
-              <input
+              <input aria-label="File name"
                 type="text"
                 value={customFilename}
                 onChange={(e) => setCustomFilename(e.target.value)}

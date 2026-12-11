@@ -714,6 +714,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                 <input
                   type="text"
                   placeholder="Search ID, rock, mineral…"
+                  aria-label="Search results"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
@@ -725,6 +726,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                 <Filter className="w-3.5 h-3.5 text-stone-500" />
                 <select
                   value={filterType}
+                  aria-label="Filter results"
                   onChange={(e) => setFilterType(e.target.value)}
                   className="min-w-0 flex-1 bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1.5 text-xs text-stone-300 focus:outline-none focus:border-amber-500"
                 >

@@ -198,7 +198,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
             <label className="block text-xs font-semibold text-stone-300 mb-1">
               Sample Name / Field ID *
             </label>
-            <input
+            <input aria-label="Sample name / field ID"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -262,7 +262,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
               </span>
               <span className="text-[10px] text-stone-500 font-normal">Optional</span>
             </label>
-            <textarea
+            <textarea aria-label="Petrographic notes and locality"
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -301,7 +301,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
 
             {/* Custom Tag input */}
             <div className="flex gap-1.5">
-              <input
+              <input aria-label="Add custom tag"
                 type="text"
                 value={customTag}
                 onChange={(e) => setCustomTag(e.target.value)}

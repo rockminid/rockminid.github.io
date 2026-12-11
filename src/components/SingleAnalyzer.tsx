@@ -634,7 +634,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <label className="block text-[11px] font-medium text-stone-400 mb-1">
                   Sample ID / Name
                 </label>
-                <input
+                <input aria-label="Sample ID / Name"
                   type="text"
                   value={sampleName}
                   onChange={(e) => setSampleName(e.target.value)}
@@ -777,7 +777,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                           </div>
                           <div className="relative">
                             <input
-                              type="number" inputMode="decimal"
+                              type="number" inputMode="decimal" aria-label={`${ox} wt%`}
                               step="0.01"
                               min="0"
                               max="100"
@@ -841,7 +841,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                             </div>
                             <div className="relative">
                               <input
-                                type="number" inputMode="decimal"
+                                type="number" inputMode="decimal" aria-label={`${ox} wt%`}
                                 step="0.01"
                                 min="0"
                                 max="100"
@@ -883,7 +883,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                           </div>
                           <div className="relative">
                             <input
-                              type="number" inputMode="decimal"
+                              type="number" inputMode="decimal" aria-label={`${el} wt%`}
                               step="0.01"
                               min="0"
                               max="100"
@@ -938,7 +938,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                             </div>
                             <div className="relative">
                               <input
-                                type="number" inputMode="decimal"
+                                type="number" inputMode="decimal" aria-label={`${el} wt%`}
                                 step="0.01"
                                 min="0"
                                 max="100"
