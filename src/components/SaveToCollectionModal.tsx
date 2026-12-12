@@ -127,7 +127,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-labelledby="save-dialog-title" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
       <div className="fixed inset-0" onClick={onClose} />
 
       <div className="relative z-10 w-full max-w-lg bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto">
@@ -138,7 +138,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
               <Bookmark className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-stone-100">Save Specimen to Collection</h3>
+              <h2 id="save-dialog-title" className="text-base font-bold text-stone-100">Save Specimen to Collection</h2>
               <p className="text-[11px] text-stone-400">
                 Persist custom composition, petrographic notes &amp; database links
               </p>

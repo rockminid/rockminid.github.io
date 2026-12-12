@@ -102,7 +102,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div role="dialog" aria-labelledby="feedback-dialog-title" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="w-full max-w-xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-stone-800 flex items-center justify-between bg-stone-950">
@@ -111,7 +111,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               <MessageSquarePlus className="w-5 h-5 font-bold" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
+              <h2 id="feedback-dialog-title" className="text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
                 User Feedback &amp; Suggestions
               </h2>
               <p className="text-xs text-stone-400">

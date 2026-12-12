@@ -115,7 +115,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   ];
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div role="dialog" aria-labelledby="share-dialog-title" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="w-full max-w-lg bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-stone-800 flex items-center justify-between bg-stone-950">
@@ -124,7 +124,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               <Share2 className="w-5 h-5 font-bold" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
+              <h2 id="share-dialog-title" className="text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
                 Share RockMin ID
               </h2>
               <p className="text-xs text-stone-400">

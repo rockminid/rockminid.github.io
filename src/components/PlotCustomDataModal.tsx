@@ -122,7 +122,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div role="dialog" aria-labelledby="plot-dialog-title" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="bg-stone-900 border border-stone-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-800">
@@ -131,7 +131,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
               <MapPin className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-stone-100">Plot Custom Data on Diagram</h3>
+              <h2 id="plot-dialog-title" className="text-sm font-bold text-stone-100">Plot Custom Data on Diagram</h2>
               <p className="text-xs text-stone-400">Target Diagram: {activeDiagramName}</p>
             </div>
           </div>

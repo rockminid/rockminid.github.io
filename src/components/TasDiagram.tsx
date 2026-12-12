@@ -119,9 +119,9 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
       <div className="w-full flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-stone-800">
         <div className="flex items-center gap-2">
           <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <h4 className="text-sm font-semibold tracking-wide text-stone-200">
+          <h3 className="text-sm font-semibold tracking-wide text-stone-200">
             TAS Diagram (Le Bas et al., 1986 / IUGS)
-          </h4>
+          </h3>
         </div>
 
         <div className="flex items-center gap-2">

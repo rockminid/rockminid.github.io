@@ -39,7 +39,7 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
   const oxides = isRock ? rock!.meanOxides : mineral!.idealOxides;
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-labelledby="specimen-dialog-title" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md animate-fadeIn">
       {/* Click outside backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
@@ -57,7 +57,7 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
             >
               {isRock ? rock?.category : `${mineral?.group} Mineral`}
             </span>
-            <h2 className="text-lg sm:text-xl font-bold text-stone-100 break-words sm:truncate">
+            <h2 id="specimen-dialog-title" className="text-lg sm:text-xl font-bold text-stone-100 break-words sm:truncate">
               {enriched.name}
             </h2>
           </div>

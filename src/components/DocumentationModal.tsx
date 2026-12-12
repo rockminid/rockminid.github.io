@@ -139,7 +139,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className="relative w-full max-w-6xl h-[94vh] bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-stone-100"
-        role="dialog"
+        role="dialog" aria-labelledby="docs-dialog-title"
         aria-modal="true"
       >
         {/* Modal Top Header */}
@@ -149,7 +149,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
               <BookOpen className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-stone-100 tracking-tight flex items-center gap-2">
+              <h2 id="docs-dialog-title" className="text-base sm:text-lg font-bold text-stone-100 tracking-tight flex items-center gap-2">
                 <span>RockMin ID Documentation</span>{' '}
                 <span className="hidden sm:inline text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60 font-medium">
                   v{APP_VERSION}
