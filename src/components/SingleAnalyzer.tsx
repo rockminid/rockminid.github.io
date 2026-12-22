@@ -63,6 +63,7 @@ import { generateInterpretation } from '../services/interpretationService';
 
 interface SingleAnalyzerProps {
   initialOxides?: OxideComposition;
+  initialTrace?: Record<string, number>;
   sampleName?: string;
   /** Bumped when the GEOROC library loads, so matches are recomputed. */
   libraryVersion?: number;
@@ -223,7 +224,7 @@ function tasBadge(category: string | undefined, field: string | undefined) {
   return null;
 }
 
-export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, sampleName: propSampleName, libraryVersion, onSampleChange }) => {
+export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, initialTrace, sampleName: propSampleName, libraryVersion, onSampleChange }) => {
   const [sampleName, setSampleName] = useState<string>(propSampleName || 'Sample-X1');
   const [inputMode, setInputMode] = useState<InputMode>('oxide');
   // 'unknown' lets the engine infer rock-versus-mineral from the structural
@@ -258,7 +259,8 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
   const [viewMode, setViewMode] = useState<'tabs' | 'all'>('tabs');
   const [showAllPresets, setShowAllPresets] = useState<boolean>(false);
 
-  const [aiInterpretation, setAiInterpretation] = useState<string | null>(null);
+  // Kept with the classification it describes, so it disappears once that changes.
+  const [aiReport, setAiReport] = useState<{ text: string; of: unknown } | null>(null);
   const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [activeModalSpecimen, setActiveModalSpecimen] = useState<RockReference | MineralReference | null>(null);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState<boolean>(false);
@@ -309,6 +311,8 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
 
   // Element boxes keep what is being typed until the field loses focus, so
   // the formatted value does not overwrite "1." mid-entry.
+  // Another sample starts with empty trace elements.
+  const [traceKey, setTraceKey] = useState(0);
   const [elementDrafts, setElementDrafts] = useState<Record<string, string>>({});
   const clearDraft = (el: string) =>
     setElementDrafts((d) => {
@@ -326,9 +330,6 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
     // libraryVersion: the GEOROC references are read inside the engine.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oxides, sampleName, inputMode, sampleType, rockContext, libraryVersion]);
-
-  // A report describes the composition it was written for.
-  useEffect(() => setAiInterpretation(null), [oxides, sampleType, rockContext]);
 
   useEffect(() => {
     onSampleChange?.(oxides, sampleName);
@@ -388,6 +389,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
   const handleReset = () => {
     setOxides({});
     setElementDrafts({});
+    setTraceKey((k) => k + 1);
     setShowMineralsForRock(false);
   };
 
@@ -411,12 +413,15 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
     setSampleName(preset.name);
     setOxides({ ...preset.oxides });
     setElementDrafts({});
+    setTraceKey((k) => k + 1);
     setShowMineralsForRock(false);
     const hasMinors = MINOR_OXIDES.some(
       (ox) => preset.oxides[ox as keyof OxideComposition] !== undefined
     );
     if (hasMinors) setShowMinorOxides(true);
   };
+
+  const aiInterpretation = aiReport?.of === classificationReport ? aiReport.text : null;
 
   // Petrological interpretation. Uses a configured AI backend when present,
   // otherwise a deterministic rule-based summary so that static and offline
@@ -425,11 +430,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
     setIsAiLoading(true);
     try {
       const result = await generateInterpretation(classificationReport, inputMode);
-      setAiInterpretation(result.interpretation);
+      setAiReport({ text: result.interpretation, of: classificationReport });
     } catch (err: any) {
-      setAiInterpretation(
-        `Interpretation failed: ${err?.message || 'unknown error'}`
-      );
+      setAiReport({ text: `Interpretation failed: ${err?.message || 'unknown error'}`, of: classificationReport });
     } finally {
       setIsAiLoading(false);
     }
@@ -520,6 +523,8 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
         onClose={() => setActiveModalSpecimen(null)}
         onInspect={(newOx, newName) => {
           setOxides(newOx);
+          setElementDrafts({});
+          setTraceKey((k) => k + 1);
           setSampleName(newName);
         }}
       />
@@ -1580,10 +1585,15 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
               </div>
             )}
 
-            {/* Optional trace elements and spider diagrams */}
-            {(viewMode === 'all' || activeSection === 'diagrams') && classificationReport.sampleType !== 'mineral' && (
-              <TraceElementsPanel oxides={oxides} sampleName={sampleName} />
-            )}
+            {/* Optional trace elements and spider diagrams. Hidden, not unmounted, so typed values stay. */}
+            <div hidden={!(viewMode === 'all' || activeSection === 'diagrams') || classificationReport.sampleType === 'mineral'}>
+              <TraceElementsPanel
+                key={traceKey}
+                oxides={oxides}
+                sampleName={sampleName}
+                initial={traceKey === 0 ? initialTrace : undefined}
+              />
+            </div>
 
             {/* Section: Geochemical Classification Diagrams */}
             {(viewMode === 'all' || activeSection === 'diagrams') && (

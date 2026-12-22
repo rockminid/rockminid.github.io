@@ -53,7 +53,7 @@ import { SortableTh } from './SortableTh';
 const EDIT_FIELDS = ['SiO2', 'TiO2', 'Al2O3', 'Fe2O3', 'FeO', 'MnO', 'MgO', 'CaO', 'Na2O', 'K2O', 'P2O5', 'Cr2O3', 'NiO', 'LOI'];
 
 interface BatchProcessorProps {
-  onInspectSample: (oxides: OxideComposition, sampleName: string) => void;
+  onInspectSample: (oxides: OxideComposition, sampleName: string, trace?: Record<string, number>) => void;
   batchResults: BatchRowResult[];
   setBatchResults: React.Dispatch<React.SetStateAction<BatchRowResult[]>>;
 }
@@ -135,8 +135,7 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
     });
 
     // Keep the below-detection note, except for values just typed in.
-    const belowDetection = (editingRow.notes.match(/below detection \(treated as missing\): (.*)$/)?.[1].split(', ') ?? [])
-      .filter((k) => parsedOxides[k] === undefined);
+    const belowDetection = editingRow.belowDetection?.filter((k) => parsedOxides[k] === undefined);
     const updatedRow = classifyBatchRow(
       editingRow.rowNumber,
       editSampleId.trim() || editingRow.sampleId,
@@ -1123,7 +1122,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              onInspectSample(row.rawOxides, row.sampleId);
+                              onInspectSample(row.rawOxides, row.sampleId, row.traceElements);
                             }}
                             className="px-2 py-1 text-[11px] font-medium bg-stone-800 hover:bg-amber-600 text-stone-300 hover:text-white rounded border border-stone-700 hover:border-amber-600 transition-colors inline-flex items-center gap-1"
                             title="Inspect sample in Single Workbench"

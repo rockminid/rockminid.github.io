@@ -353,6 +353,8 @@ export interface BatchRowResult {
   alkaliAffinity?: string;
   /** Trace elements read from the file, ppm. */
   traceElements?: Record<string, number>;
+  /** Oxides reported below detection and treated as missing. */
+  belowDetection?: string[];
 }
 
 export interface SavedSample {
@@ -373,6 +375,8 @@ export interface SavedSample {
   databaseRefs?: DatabaseReferences;
   isSynced?: boolean;
   syncedToCloud?: boolean;
+  /** Local only: the server has confirmed holding this sample. Never uploaded. */
+  seenInCloud?: boolean;
   createdAt?: string;
   savedAt?: string;
   updatedAt?: string;

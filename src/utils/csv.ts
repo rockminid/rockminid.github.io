@@ -260,6 +260,7 @@ export function classifyBatchRow(
     stoichiometry: report.stoichiometry,
     alkaliAffinity: report.alkaliAffinity,
     traceElements: trace && Object.keys(trace).length ? trace : undefined,
+    belowDetection,
   };
 }
 

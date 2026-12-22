@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { Activity, useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { PAPER_DOI, REPO_URL } from './version';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { SingleAnalyzer } from './components/SingleAnalyzer';
@@ -45,15 +45,19 @@ const ViewFallback: React.FC = () => (
   </div>
 );
 import { BatchRowResult, OxideComposition } from './types/geochem';
-import { SAMPLE_BENCHMARK_CSVS, parseCSV, processBatchCSV } from './utils/csv';
+import { SAMPLE_BENCHMARK_CSVS, classifyBatchRow, parseCSV, processBatchCSV } from './utils/csv';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LookToggleLink } from './components/ThemeToggle';
 import { getSavedCollection, COLLECTION_CHANGED_EVENT } from './services/collectionService';
 import { loadGeorocLibrary, subscribeToLibrary } from './data/georocReference';
 
+const VIEWS: ActiveTab[] = ['single', 'batch', 'tas', 'ternary', 'dataset', 'collection'];
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('single');
+  const [visited, setVisited] = useState<ReadonlySet<ActiveTab>>(new Set<ActiveTab>(['single']));
+  if (!visited.has(activeTab)) setVisited(new Set([...visited, activeTab]));
   const [collectionCount, setCollectionCount] = useState<number>(0);
 
   // Browser tab, history and bookmarks name the view; Single Sample keeps the
@@ -93,9 +97,19 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     const run = () => {
-      const { rows } = parseCSV(SAMPLE_BENCHMARK_CSVS.georocVolcanicSuite);
-      const processed = processBatchCSV(rows);
-      if (!cancelled) setBatchResults(processed);
+      if (cancelled) return;
+      // The library can finish loading after the user has uploaded a file: classify
+      // whatever is there again, and fall back to the demo suite only when empty.
+      setBatchResults((prev) =>
+        prev.length
+          ? prev.map((r) =>
+              classifyBatchRow(r.rowNumber, r.sampleId, r.rawOxides, {
+                trace: r.traceElements,
+                belowDetection: r.belowDetection,
+              })
+            )
+          : processBatchCSV(parseCSV(SAMPLE_BENCHMARK_CSVS.georocVolcanicSuite).rows)
+      );
     };
     const id =
       typeof window.requestIdleCallback === 'function'
@@ -202,7 +216,9 @@ export default function App() {
   });
 
   // Handler to inspect a sample from batch, dataset, or collection in the Single Analyzer
-  const handleInspectSample = (oxides: OxideComposition, sampleName: string) => {
+  const [activeTrace, setActiveTrace] = useState<Record<string, number> | undefined>();
+  const handleInspectSample = (oxides: OxideComposition, sampleName: string, trace?: Record<string, number>) => {
+    setActiveTrace(trace);
     setActiveOxides(oxides);
     setActiveSampleName(sampleName);
     setAnalyzerKey((k) => k + 1);
@@ -274,51 +290,49 @@ export default function App() {
 
           {/* Main Content Area */}
           <main id="main" tabIndex={-1} className="flex-1 outline-none max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            {activeTab === 'single' && (
-              <SingleAnalyzer
-                key={analyzerKey}
-                initialOxides={activeOxides}
-                sampleName={activeSampleName}
-                libraryVersion={libraryVersion}
-                onSampleChange={handleAnalyzerChange}
-              />
-            )}
-
-            <Suspense fallback={<ViewFallback />}>
-              {activeTab === 'batch' && (
-                <BatchProcessor
-                  batchResults={batchResults}
-                  setBatchResults={setBatchResults}
-                  onInspectSample={handleInspectSample}
-                />
-              )}
-
-              {activeTab === 'tas' && (
-                <TasView
-                  batchResults={batchResults}
-                  activeSampleOxides={activeOxides}
-                  activeSampleName={activeSampleName}
-                  onSelectSample={handleInspectSample}
-                />
-              )}
-
-              {activeTab === 'ternary' && (
-                <TernaryView
-                  batchResults={batchResults}
-                  activeSampleOxides={activeOxides}
-                  activeSampleName={activeSampleName}
-                  onSelectSample={handleInspectSample}
-                />
-              )}
-
-              {activeTab === 'dataset' && (
-                <DatasetExplorer onSelectComposition={handleInspectSample} />
-              )}
-
-              {activeTab === 'collection' && (
-                <SavedCollection onLoadSampleToAnalyzer={handleInspectSample} />
-              )}
-            </Suspense>
+            {/* Visited views stay mounted but hidden, so switching tabs never discards
+                typed trace elements, plotted points, column mappings or undo history. */}
+            {VIEWS.filter((v) => visited.has(v)).map((view) => (
+              <Activity key={view} mode={view === activeTab ? 'visible' : 'hidden'}>
+                <Suspense fallback={<ViewFallback />}>
+                  {view === 'single' && (
+                    <SingleAnalyzer
+                      key={analyzerKey}
+                      initialOxides={activeOxides}
+                      initialTrace={activeTrace}
+                      sampleName={activeSampleName}
+                      libraryVersion={libraryVersion}
+                      onSampleChange={handleAnalyzerChange}
+                    />
+                  )}
+                  {view === 'batch' && (
+                    <BatchProcessor
+                      batchResults={batchResults}
+                      setBatchResults={setBatchResults}
+                      onInspectSample={handleInspectSample}
+                    />
+                  )}
+                  {view === 'tas' && (
+                    <TasView
+                      batchResults={batchResults}
+                      activeSampleOxides={activeOxides}
+                      activeSampleName={activeSampleName}
+                      onSelectSample={handleInspectSample}
+                    />
+                  )}
+                  {view === 'ternary' && (
+                    <TernaryView
+                      batchResults={batchResults}
+                      activeSampleOxides={activeOxides}
+                      activeSampleName={activeSampleName}
+                      onSelectSample={handleInspectSample}
+                    />
+                  )}
+                  {view === 'dataset' && <DatasetExplorer onSelectComposition={handleInspectSample} />}
+                  {view === 'collection' && <SavedCollection onLoadSampleToAnalyzer={handleInspectSample} />}
+                </Suspense>
+              </Activity>
+            ))}
           </main>
 
           {/* Modals are mounted only while open, so their chunks (and jsPDF,

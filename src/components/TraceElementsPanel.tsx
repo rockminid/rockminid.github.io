@@ -21,12 +21,20 @@ const SOURCE = 'Sun & McDonough (1989), doi:10.1144/GSL.SP.1989.042.01.19';
  * primitive-mantle-normalized multi-element diagrams. Trace elements do not
  * enter the classification; they are plotted alongside it.
  */
-export const TraceElementsPanel: React.FC<{ oxides: OxideComposition; sampleName: string }> = ({
+export const TraceElementsPanel: React.FC<{
+  oxides: OxideComposition;
+  sampleName: string;
+  /** Values read from a CSV row, ppm. */
+  initial?: Record<string, number>;
+}> = ({
   oxides,
   sampleName,
+  initial,
 }) => {
-  const [open, setOpen] = useState(false);
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState(!!initial);
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(initial ?? {}).map(([k, v]) => [k, String(v)]))
+  );
   const [plot, setPlot] = useState<'ree' | 'pm'>('ree');
 
   const trace: TraceElements = useMemo(() => {
@@ -106,6 +114,7 @@ export const TraceElementsPanel: React.FC<{ oxides: OxideComposition; sampleName
                 key={id}
                 type="button"
                 onClick={() => setPlot(id)}
+                aria-pressed={plot === id}
                 className={`px-2.5 py-1 rounded-md font-medium ${
                   plot === id ? 'bg-amber-600 text-white' : 'text-stone-400 hover:text-stone-200'
                 }`}
