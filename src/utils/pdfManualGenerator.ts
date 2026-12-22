@@ -728,7 +728,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['iron-split-estimated', 'info', 'Only total iron was reported; Fe2O3/FeO was estimated from silica content (Middlemost 1989) for the norm.'],
       ['iron-missing', 'warning', 'No iron reported in any field. The norm, Mg# and the AFM projection will be unreliable.'],
       ['sparse-analysis', 'warning', 'Fewer than 8 of the 14 tracked major oxides were reported, so matching rests on fewer discriminating analytes.'],
-      ['high-loi', 'warning', 'LOI above 3 wt%. Alteration may have mobilized alkalis, affecting TAS and the norm.'],
+      ['high-loi', 'warning', 'LOI above 3 wt%. Alteration may have mobilized alkalis, affecting TAS and the norm. The iron-missing, iron-split, sparse-analysis and high-loi flags are not raised on single minerals.'],
       ['sample-type-mineral', 'info', 'The sample is a single mineral analysis, so whole-rock diagrams and the CIPW norm are not defined for it.']
     ],
     [38, 26, 110]
@@ -1212,12 +1212,12 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('12.5 Volatile-Free Comparison and the Analytical Total');
   renderParagraph(
-    'The sample is compared with each mineral on the same volatile-free basis. A microprobe does not measure water or CO2, so a carbonate, sulfate or hydrous mineral analysed by EPMA totals well below 100 wt%: calcite about 56, gypsum 33, anhydrite 100 with its SO3, kaolinite 86. Once both sides are volatile-free, that total is often the only thing separating magnesite from periclase, calcite from lime or kaolinite from an anhydrous aluminosilicate. The mineral score is therefore multiplied by the agreement between the analysis total (without H2O and CO2, but with SO3, S and halogens, which are measured) and the mineral total: 1 within 8 wt%, falling off as a Gaussian beyond. Enter carbonate and hydrous-mineral analyses as measured, not normalized to 100%. Analcime and jadeite, and lawsonite and anorthite, are identical once water is removed and differ in total by less than this tolerance, so they cannot be separated by major elements.'
+    'The sample is compared with each rock and each mineral on the same volatile-free basis. A microprobe does not measure water or CO2, so a carbonate, sulfate or hydrous mineral analysed by EPMA totals well below 100 wt%: calcite about 56, gypsum 33, anhydrite 100 with its SO3, kaolinite 86. Once both sides are volatile-free, that total is often the only thing separating magnesite from periclase, calcite from lime or kaolinite from an anhydrous aluminosilicate. The mineral score is therefore multiplied by the agreement between the analysis total (without H2O and CO2, but with SO3, S and halogens, which are measured) and the mineral total: 1 within 8 wt%, falling off as a Gaussian beyond. Enter carbonate and hydrous-mineral analyses as measured, not normalized to 100%. Analcime and jadeite, and lawsonite and anorthite, are identical once water is removed and differ in total by less than this tolerance, so they cannot be separated by major elements.'
   );
 
   renderSubheader('12.6 Rock or Mineral? How the Engine Decides');
   renderParagraph(
-    'When the user declares the sample type, that decides. Otherwise the STRUCTURAL test decides, which is exactly what it is good for: a single mineral normalizes cleanly to its formula while a whole rock normalizes to no mineral formula at all. Compositional similarity cannot make this call, because a pure olivine analysis is compositionally almost identical to a dunite. The engine treats a sample as a mineral grain when the best mineral candidate has a structural fit of at least 0.75 and scores at least as high as the best rock candidate, and it reports that the type was inferred rather than declared.'
+    'When the user declares the sample type, that decides. Otherwise the STRUCTURAL test decides, which is exactly what it is good for: a single mineral normalizes cleanly to its formula while a whole rock normalizes to no mineral formula at all. Compositional similarity cannot make this call, because a pure olivine analysis is compositionally almost identical to a dunite. The engine treats a sample as a mineral grain when the best mineral candidate has a structural fit of at least 0.75 and scores at least as high as the best rock candidate. It also does so when the best mineral scores 60 or more while no rock reaches 30, which covers minerals without a formula test, such as pyrite, barite and gypsum. In both cases it reports that the type was inferred rather than declared.'
   );
 
   // ==================== SECTION 13: GEOROC LIBRARY ====================

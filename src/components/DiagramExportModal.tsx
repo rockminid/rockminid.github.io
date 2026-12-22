@@ -35,10 +35,10 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   if (!isOpen) return null;
 
   const resolutionScaleMap: Record<ExportResolution, { scale: number; label: string; dpi: string }> = {
-    '1x': { scale: 1, label: 'Standard Web (1x)', dpi: '72 DPI (~800×700 px)' },
-    '2x': { scale: 2, label: 'High Resolution (2x)', dpi: '150 DPI (~1600×1400 px)' },
-    '3x': { scale: 3, label: 'Publication Quality (3x)', dpi: '300 DPI (~2400×2100 px - Recommended for Papers)' },
-    '4x': { scale: 4, label: 'Archival Ultra-HD (4x)', dpi: '600 DPI (~3200×2800 px)' },
+    '1x': { scale: 1, label: 'Standard Web (1x)', dpi: '72 DPI (800 px wide)' },
+    '2x': { scale: 2, label: 'High Resolution (2x)', dpi: '150 DPI (1600 px wide)' },
+    '3x': { scale: 3, label: 'Publication Quality (3x)', dpi: '300 DPI (2400 px wide - Recommended for Papers)' },
+    '4x': { scale: 4, label: 'Archival Ultra-HD (4x)', dpi: '600 DPI (3200 px wide)' },
   };
 
   const handleExport = async () => {

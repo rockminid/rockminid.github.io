@@ -571,7 +571,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   </p>
                   <div className="font-bold text-stone-200 pt-1">Carbonates, sulfates and hydrous minerals</div>
                   <p className="text-stone-400">
-                    Minerals are compared volatile-free, and the analytical total (without H<sub>2</sub>O and CO<sub>2</sub>) is
+                    Rocks and minerals are compared volatile-free, and for minerals the analytical total (without H<sub>2</sub>O and CO<sub>2</sub>) is
                     matched against the mineral&apos;s: a microprobe calcite totals about 56 wt%. Enter such analyses as
                     measured, not normalized to 100%.
                   </p>
@@ -585,7 +585,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <h3>08. CIPW Normative Mineralogy</h3>
                 </div>
                 <p className="text-xs">
-                  The normative panel calculates an idealized anhydrous mineral assemblage: Quartz (Q), Orthoclase (Or), Albite (Ab), Anorthite (An), Nepheline (Ne), Diopside (Di), Hypersthene (Hy), Olivine (Ol), Magnetite (Mt), Ilmenite (Il) and Apatite (Ap).
+                  The normative panel calculates an idealized anhydrous mineral assemblage: Quartz (Q), Orthoclase (Or), Albite (Ab), Anorthite (An), Nepheline (Ne), Diopside (Di), Hypersthene (Hy), Olivine (Ol), Magnetite (Mt), Ilmenite (Il) and Apatite (Ap), with rarer phases such as Leucite, Kalsilite, Acmite and Larnite when the composition calls for them.
                 </p>
                 <div className="p-3 bg-stone-950 rounded-xl border border-stone-800 text-xs space-y-1">
                   <div className="font-bold text-stone-200">Interpretation Guidelines:</div>
