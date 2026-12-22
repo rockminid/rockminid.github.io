@@ -70,6 +70,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     unit: 'mm',
     format: 'a4',
   });
+  doc.setProperties({ author: 'kishan tiwari' });
 
   // jsPDF's built-in Helvetica only encodes the WinAnsi (cp1252) character
   // set. Anything outside it, such as the Unicode subscripts in "Al₂O₃", the
@@ -116,7 +117,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   // Render a major section header block with accent bar
   const renderSectionHeader = (secNum: string, title: string, subtitle?: string): void => {
-    checkPageBreak(subtitle ? 24 : 18);
+    checkPageBreak(58); // header plus the start of its text
 
     // Section number badge + title
     doc.setFillColor(41, 37, 36); // stone-800
@@ -149,10 +150,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   // Render subsection header (H3)
   const renderSubheader = (title: string): void => {
-    checkPageBreak(12);
+    // Tables and callouts end flush, so the heading brings its own gap.
+    cursorY += 3;
+    checkPageBreak(38); // heading plus the start of its text
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
-    doc.setTextColor(67, 56, 202); // indigo-700 / slate
     doc.setTextColor(41, 37, 36);
     doc.text(title, margin, cursorY);
     cursorY += 5;
