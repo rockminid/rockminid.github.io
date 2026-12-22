@@ -137,6 +137,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-1.5 text-stone-400 hover:text-white rounded-lg hover:bg-stone-800 transition-colors"
           >
             <X className="w-4 h-4" />

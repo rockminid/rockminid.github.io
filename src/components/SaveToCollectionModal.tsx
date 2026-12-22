@@ -146,6 +146,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />

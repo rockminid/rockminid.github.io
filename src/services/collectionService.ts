@@ -37,12 +37,15 @@ export const getSavedCollection = getLocalCollection;
 /** Fired on window after the local collection changes; 'storage' only reaches other tabs. */
 export const COLLECTION_CHANGED_EVENT = 'rockmin-collection-changed';
 
-export function saveLocalCollection(items: SavedSample[]): void {
+/** Returns false when the browser refuses the write (storage full or blocked). */
+export function saveLocalCollection(items: SavedSample[]): boolean {
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
     window.dispatchEvent(new Event(COLLECTION_CHANGED_EVENT));
+    return true;
   } catch (err) {
     console.error('Error saving local sample collection:', err);
+    return false;
   }
 }
 
@@ -74,10 +77,13 @@ export async function saveSampleToCollection(
   const existing = getLocalCollection();
   const filtered = existing.filter((item) => item.id !== id);
   const updatedList = [fullSample, ...filtered];
-  saveLocalCollection(updatedList);
+  const storedLocally = saveLocalCollection(updatedList);
 
   // If signed in and cloud is configured, mirror to Firestore.
   const fb = user ? await loadFirebase() : null;
+  if (!storedLocally && !fb) {
+    throw new Error('Not saved: this browser refused the write (storage is full or blocked). Export your collection as CSV, then delete some samples or allow site data.');
+  }
   if (user && fb) {
     const path = `users/${user.uid}/savedSamples`;
     try {

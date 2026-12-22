@@ -181,6 +181,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-1.5 text-stone-400 hover:text-white rounded-lg hover:bg-stone-800 transition-colors"
           >
             <X className="w-4 h-4" />
@@ -261,7 +262,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
                     }`}
                   >
                     <div className="font-bold">{res}</div>
-                    <div className="text-[9px] opacity-80">{res === '3x' ? 'Publication' : res === '4x' ? 'Archival' : res === '2x' ? 'High-DPI' : 'Standard'}</div>
+                    <div className="text-[10px] opacity-80">{res === '3x' ? 'Publication' : res === '4x' ? 'Archival' : res === '2x' ? 'High-DPI' : 'Standard'}</div>
                   </button>
                 ))}
               </div>

@@ -885,13 +885,14 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
 
                     <div className="flex flex-wrap gap-1 pt-1">
                       {item.tags.map((tag) => (
-                        <span
+                        <button
+                          type="button"
                           key={tag}
                           onClick={() => setGlossaryQuery(tag)}
                           className="px-2 py-0.5 text-[10px] rounded bg-stone-900 text-stone-400 hover:text-amber-300 hover:bg-stone-850 cursor-pointer transition-colors border border-stone-800"
                         >
                           #{tag}
-                        </span>
+                        </button>
                       ))}
                     </div>
                   </div>

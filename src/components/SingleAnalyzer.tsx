@@ -552,6 +552,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
           <button
             type="button"
             onClick={() => setShowAllPresets(!showAllPresets)}
+            aria-expanded={showAllPresets}
             className="px-2.5 py-1 text-xs rounded-lg bg-stone-850 hover:bg-stone-800 text-amber-300 border border-stone-700 transition-colors flex items-center gap-1.5"
           >
             <span>{showAllPresets ? 'Hide Full Suites' : 'Browse All Suites (15)'}</span>
@@ -801,6 +802,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                   <button
                     type="button"
                     onClick={() => setShowMinorOxides(!showMinorOxides)}
+                    aria-expanded={showMinorOxides}
                     className="w-full px-3 py-2 text-xs font-medium text-stone-300 hover:text-white flex items-center justify-between transition-colors"
                   >
                     <div className="flex items-center gap-2">
@@ -910,6 +912,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                   <button
                     type="button"
                     onClick={() => setShowMinorOxides(!showMinorOxides)}
+                    aria-expanded={showMinorOxides}
                     className="w-full px-3 py-2 text-xs font-medium text-stone-300 hover:text-white flex items-center justify-between transition-colors"
                   >
                     <div className="flex items-center gap-2">
@@ -1033,7 +1036,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.asi}
                 </div>
-                <div className="text-[9px] text-amber-400 break-words mt-0.5">
+                <div className="text-[10px] text-amber-400 break-words mt-0.5">
                   {geochemicalIndices.asiClassification} &middot; A/NK {geochemicalIndices.ank}
                 </div>
               </div>
@@ -1042,14 +1045,14 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.mgNumber}
                 </div>
-                <div className="text-[9px] text-stone-500 break-words mt-0.5" title="100 × molar MgO / (MgO + FeO), with all iron as FeO (FeOT)">100·Mg/(Mg+Fe<sub>T</sub>), molar</div>
+                <div className="text-[10px] text-stone-500 break-words mt-0.5" title="100 × molar MgO / (MgO + FeO), with all iron as FeO (FeOT)">100·Mg/(Mg+Fe<sub>T</sub>), molar</div>
               </div>
               <div className="bg-stone-950/80 border border-stone-800/80 rounded-lg p-2">
                 <div className="text-[10px] text-stone-400 font-medium">Total Alkalis</div>
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.totalAlkalis}%
                 </div>
-                <div className="text-[9px] text-stone-500 break-words mt-0.5">Na₂O + K₂O</div>
+                <div className="text-[10px] text-stone-500 break-words mt-0.5">Na₂O + K₂O</div>
               </div>
             </div>
           </div>
@@ -1147,15 +1150,15 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                   {bestMatch.similarity}
                   <span className="text-sm text-stone-500">/100</span>
                 </span>
-                <span className="text-[9px] text-stone-400 uppercase tracking-wider font-semibold">
+                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
                   Similarity
                 </span>
-                <span className="text-[9px] text-stone-500 font-mono mt-0.5">
+                <span className="text-[10px] text-stone-500 font-mono mt-0.5">
                   d={bestMatch.distance} &bull; n={bestMatch.analytesUsed ?? 0}
                 </span>
                 {classificationReport.scoreSeparation !== undefined && (
                   <span
-                    className={`text-[9px] font-mono mt-0.5 ${
+                    className={`text-[10px] font-mono mt-0.5 ${
                       classificationReport.scoreSeparation < 3 ? 'text-amber-400' : 'text-stone-500'
                     }`}
                   >
@@ -1458,9 +1461,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                                 <Layers className="w-4 h-4 text-amber-400" />
                               </div>
                               <div className="min-w-0">
-                                <div className="text-xs font-semibold text-stone-200 group-hover:text-amber-300 break-words transition-colors">
+                                <button type="button" title="Open specimen dossier" className="block max-w-full text-left text-xs font-semibold text-stone-200 group-hover:text-amber-300 break-words transition-colors">
                                   {match.reference.name}
-                                </div>
+                                </button>
                                 <div className="text-[10px] text-stone-500 font-mono break-words">
                                   {(match.reference as any).category}
                                   {(match.reference as any).georoc ? (
@@ -1481,7 +1484,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                                 {match.similarity}
                                 <span className="text-stone-500">/100</span>
                               </div>
-                              <div className="text-[9px] font-mono text-stone-500">
+                              <div className="text-[10px] font-mono text-stone-500">
                                 d={match.distance}
                               </div>
                             </div>
@@ -1533,9 +1536,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                                 <Sparkles className="w-4 h-4 text-cyan-400" />
                               </div>
                               <div className="min-w-0">
-                                <div className="text-xs font-semibold text-stone-200 group-hover:text-cyan-300 truncate transition-colors">
+                                <button type="button" title="Open specimen dossier" className="block max-w-full text-left text-xs font-semibold text-stone-200 group-hover:text-cyan-300 truncate transition-colors">
                                   {match.reference.name}
-                                </div>
+                                </button>
                                 <div className="text-[10px] text-stone-500 font-mono truncate">
                                   {(match.reference as any).georoc ? (
                                     <span className="text-emerald-500/90">
@@ -1552,7 +1555,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                                 {match.similarity}
                                 <span className="text-stone-500">/100</span>
                               </div>
-                              <div className="text-[9px] font-mono text-stone-500">
+                              <div className="text-[10px] font-mono text-stone-500">
                                 d={match.distance}
                               </div>
                             </div>

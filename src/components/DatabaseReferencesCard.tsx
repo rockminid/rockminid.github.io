@@ -229,7 +229,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
                 </div>
               )}
               {databaseRefs?.rruffCellParameters && (
-                <div className="text-[10px] text-stone-400 font-mono text-[9px] text-stone-300 mb-1 truncate">
+                <div className="text-[10px] text-stone-400 font-mono text-[10px] text-stone-300 mb-1 truncate">
                   {databaseRefs.rruffCellParameters}
                 </div>
               )}

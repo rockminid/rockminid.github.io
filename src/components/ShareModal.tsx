@@ -134,6 +134,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-1.5 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -224,6 +225,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <div className="pt-2 border-t border-stone-800">
             <button
               onClick={() => setShowQR(!showQR)}
+              aria-expanded={showQR}
               className="w-full py-2 px-3 rounded-xl bg-stone-950 hover:bg-stone-850 border border-stone-800 text-stone-300 flex items-center justify-between transition-colors"
             >
               <div className="flex items-center gap-2">

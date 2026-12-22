@@ -18,6 +18,9 @@ import {
   LogIn,
   Check,
 } from 'lucide-react';
+import { ChemFormula } from './ChemFormula';
+import { exportCollectionToCSV } from '../utils/csv';
+import { downloadCSV } from '../utils/download';
 import { SavedSample, OxideComposition } from '../types/geochem';
 import {
   getSavedCollection,
@@ -95,36 +98,10 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
   const handleExportCSV = () => {
     if (collection.length === 0) return;
 
-    const headers = ['Name', 'Type', 'IdentifiedAs', 'Similarity', 'SiO2', 'TiO2', 'Al2O3', 'FeO', 'Fe2O3', 'MnO', 'MgO', 'CaO', 'Na2O', 'K2O', 'P2O5', 'LOI', 'Notes', 'SavedAt'];
-    const rows = collection.map((item) => [
-      `"${item.name.replace(/"/g, '""')}"`,
-      item.type || item.sampleType || 'custom',
-      `"${(item.identifiedAs || item.identifiedName || '').replace(/"/g, '""')}"`,
-      item.confidence || 0,
-      item.oxides.SiO2 || 0,
-      item.oxides.TiO2 || 0,
-      item.oxides.Al2O3 || 0,
-      item.oxides.FeO || 0,
-      item.oxides.Fe2O3 || 0,
-      item.oxides.MnO || 0,
-      item.oxides.MgO || 0,
-      item.oxides.CaO || 0,
-      item.oxides.Na2O || 0,
-      item.oxides.K2O || 0,
-      item.oxides.P2O5 || 0,
-      item.oxides.LOI || 0,
-      `"${(item.notes || '').replace(/"/g, '""')}"`,
-      item.savedAt || item.createdAt || '',
-    ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `geochem_specimens_collection_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCSV(
+      exportCollectionToCSV(collection),
+      `geochem_specimens_collection_${new Date().toISOString().split('T')[0]}.csv`
+    );
   };
 
   return (
@@ -335,6 +312,7 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
                         Yes
                       </button>
                       <button
+                        autoFocus
                         onClick={() => setDeleteConfirmId(null)}
                         className="px-2 py-0.5 text-xs bg-stone-800 hover:bg-stone-700 text-stone-300 rounded"
                       >
@@ -346,6 +324,7 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
                       onClick={() => setDeleteConfirmId(sample.id)}
                       className="w-7 h-7 rounded-md bg-stone-950 hover:bg-stone-800 text-stone-500 hover:text-rose-400 flex items-center justify-center transition-colors"
                       title="Delete saved sample"
+                      aria-label={`Delete ${sample.name}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -366,12 +345,11 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
                     Major Oxides (wt%)
                   </span>
                   <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 text-center">
-                    {(['SiO2', 'TiO2', 'Al2O3', 'FeO', 'MgO', 'CaO', 'Na2O', 'K2O'] as const)
+                    {(['SiO2', 'TiO2', 'Al2O3', 'Fe2O3', 'FeO', 'FeOT', 'Fe2O3T', 'MgO', 'CaO', 'Na2O', 'K2O'] as const)
                       .filter((ox) => sample.oxides[ox] !== undefined && sample.oxides[ox]! > 0)
-                      .slice(0, 6)
                       .map((ox) => (
                         <div key={ox} className="bg-stone-900/90 rounded p-1 border border-stone-800">
-                          <span className="text-[9px] text-stone-400 block font-semibold">{ox}</span>
+                          <span className="text-[10px] text-stone-400 block font-semibold"><ChemFormula formula={ox} /></span>
                           <span className="text-[11px] font-mono text-amber-300 font-bold">
                             {Number(sample.oxides[ox]).toFixed(1)}%
                           </span>

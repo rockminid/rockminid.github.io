@@ -1,5 +1,5 @@
 import { mapHeaderToTrace } from './traceElements';
-import { BatchRowResult, OxideComposition } from '../types/geochem';
+import { BatchRowResult, OxideComposition, SavedSample } from '../types/geochem';
 import { elementsToOxides } from '../data/stoichiometry';
 import { identifyGeochemicalSample } from './geochemEngine';
 import { CIPW_PHASE_ORDER } from './cipw';
@@ -322,7 +322,7 @@ export function processBatchCSV(
 const escapeCSV = (val: any) => {
   if (val === undefined || val === null) return '';
   const str = String(val);
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -531,6 +531,27 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
   });
 
   return [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+}
+
+/**
+ * My Collection as CSV. Every oxide gets a column (total iron included) and one
+ * that was not measured stays blank, so the file loads back through Bulk CSV unchanged.
+ */
+export function exportCollectionToCSV(samples: SavedSample[]): string {
+  const headers = ['Name', 'Type', 'IdentifiedAs', 'Similarity', ...MAPPABLE_OXIDES, 'Tags', 'Notes', 'SavedAt'];
+  const rows = samples.map((s) =>
+    [
+      s.name,
+      s.type || s.sampleType || 'custom',
+      s.identifiedAs || s.identifiedName,
+      s.confidence,
+      ...MAPPABLE_OXIDES.map((ox) => s.oxides[ox]),
+      s.tags?.join('; '),
+      s.notes,
+      s.savedAt || s.createdAt,
+    ].map(escapeCSV).join(',')
+  );
+  return [headers.join(','), ...rows].join('\n');
 }
 
 /**

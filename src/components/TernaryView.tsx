@@ -19,9 +19,10 @@ import {
   Table,
   Download,
   Search,
-  ArrowUpDown,
   Check,
 } from 'lucide-react';
+import { SortableTh } from './SortableTh';
+import { downloadCSV } from '../utils/download';
 import { TernaryDiagram } from './TernaryDiagram';
 import {
   TernarySystemId,
@@ -399,6 +400,12 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
       });
   }, [allPoints, tableSearch, tableCategoryFilter, tableSortField, tableSortAsc]);
 
+  // A new column starts in its natural order (names up, percentages down); the same one flips.
+  const sortTableBy = (field: typeof tableSortField) => () => {
+    setTableSortAsc(field === tableSortField ? !tableSortAsc : field === 'name' || field === 'field');
+    setTableSortField(field);
+  };
+
   // Export ternary data table to CSV
   const handleExportTernaryCSV = () => {
     if (tablePoints.length === 0) return;
@@ -441,18 +448,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
     });
 
     const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute(
-      'download',
-      `ternary_${selectedSystemId}_data_${new Date().toISOString().slice(0, 10)}.csv`
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadCSV(csvContent, `ternary_${selectedSystemId}_data_${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   // Selected sample metadata
@@ -1133,6 +1129,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
               {tableSearch && (
                 <button
                   onClick={() => setTableSearch('')}
+                  aria-label="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-300 text-xs"
                 >
                   ×
@@ -1208,88 +1205,28 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
           {/* Table Container */}
           <div className="overflow-x-auto rounded-lg border border-stone-800 bg-stone-950/60 shadow-inner max-h-[500px] overflow-y-auto">
-            <table className="w-full text-left text-xs text-stone-300">
+            <table aria-label={`Samples plotted in ${currentSystem.name}`} className="w-full text-left text-xs text-stone-300">
               <thead className="bg-stone-950 text-stone-400 text-[11px] uppercase tracking-wider font-semibold border-b border-stone-800 sticky top-0 z-10 select-none">
                 <tr>
-                  <th className="py-3 px-3 w-10 text-center">#</th>
-                  <th
-                    onClick={() => {
-                      if (tableSortField === 'name') setTableSortAsc(!tableSortAsc);
-                      else {
-                        setTableSortField('name');
-                        setTableSortAsc(true);
-                      }
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
-                    <div className="flex items-center gap-1">
-                      <span>Sample / Specimen</span>
-                      <ArrowUpDown className="w-3 h-3 text-stone-500" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => {
-                      if (tableSortField === 'field') setTableSortAsc(!tableSortAsc);
-                      else {
-                        setTableSortField('field');
-                        setTableSortAsc(true);
-                      }
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
-                    <div className="flex items-center gap-1">
-                      <span>Stability Field</span>
-                      <ArrowUpDown className="w-3 h-3 text-stone-500" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => {
-                      if (tableSortField === 'a') setTableSortAsc(!tableSortAsc);
-                      else {
-                        setTableSortField('a');
-                        setTableSortAsc(false);
-                      }
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
-                    <div className="flex items-center gap-1">
-                      <span className="text-amber-400">{currentSystem.apices.top.id} %</span>
-                      <ArrowUpDown className="w-3 h-3 text-stone-500" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => {
-                      if (tableSortField === 'b') setTableSortAsc(!tableSortAsc);
-                      else {
-                        setTableSortField('b');
-                        setTableSortAsc(false);
-                      }
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
-                    <div className="flex items-center gap-1">
-                      <span className="text-emerald-400">{currentSystem.apices.bottomLeft.id} %</span>
-                      <ArrowUpDown className="w-3 h-3 text-stone-500" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => {
-                      if (tableSortField === 'c') setTableSortAsc(!tableSortAsc);
-                      else {
-                        setTableSortField('c');
-                        setTableSortAsc(false);
-                      }
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
-                    <div className="flex items-center gap-1">
-                      <span className="text-red-400">{currentSystem.apices.bottomRight.id} %</span>
-                      <ArrowUpDown className="w-3 h-3 text-stone-500" />
-                    </div>
-                  </th>
-                  <th className="py-3 px-3 min-w-[120px]">Proportion Bar</th>
-                  <th className="py-3 px-3 text-stone-400">Key Oxides</th>
-                  <th className="py-3 px-3 text-right">Actions</th>
+                  <th scope="col" className="py-3 px-3 w-10 text-center">#</th>
+                  <SortableTh active={tableSortField === 'name'} asc={tableSortAsc} onSort={sortTableBy('name')}>
+                    <span>Sample / Specimen</span>
+                  </SortableTh>
+                  <SortableTh active={tableSortField === 'field'} asc={tableSortAsc} onSort={sortTableBy('field')}>
+                    <span>Stability Field</span>
+                  </SortableTh>
+                  <SortableTh active={tableSortField === 'a'} asc={tableSortAsc} onSort={sortTableBy('a')}>
+                    <span className="text-amber-400">{currentSystem.apices.top.id} %</span>
+                  </SortableTh>
+                  <SortableTh active={tableSortField === 'b'} asc={tableSortAsc} onSort={sortTableBy('b')}>
+                    <span className="text-emerald-400">{currentSystem.apices.bottomLeft.id} %</span>
+                  </SortableTh>
+                  <SortableTh active={tableSortField === 'c'} asc={tableSortAsc} onSort={sortTableBy('c')}>
+                    <span className="text-red-400">{currentSystem.apices.bottomRight.id} %</span>
+                  </SortableTh>
+                  <th scope="col" className="py-3 px-3 min-w-[120px]">Proportion Bar</th>
+                  <th scope="col" className="py-3 px-3 text-stone-400">Key Oxides</th>
+                  <th scope="col" className="py-3 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-800/60 font-sans">
@@ -1330,7 +1267,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                               <div className="font-semibold text-stone-100 flex items-center gap-1.5">
                                 <span>{pt.name}</span>
                                 {isPrimary && (
-                                  <span className="px-1.5 py-px rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                  <span className="px-1.5 py-px rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                                     ACTIVE
                                   </span>
                                 )}
@@ -1404,6 +1341,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                                 }}
                                 className="px-2 py-1 text-[10px] font-medium rounded bg-stone-800 hover:bg-amber-600 text-stone-300 hover:text-white transition-colors border border-stone-700"
                                 title="Set as Active Sample in Single Workbench"
+                                aria-label={`Set ${pt.name} as the active sample`}
                               >
                                 Set Active
                               </button>

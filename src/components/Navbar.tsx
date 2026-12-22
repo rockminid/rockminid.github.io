@@ -366,7 +366,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {item.badge !== undefined && (
                     <span
                       title={`${item.badge} ${item.badgeLabel ?? ''}`.trim()}
-                      className={`ml-1 px-1.5 py-px text-[9px] rounded-full font-mono font-bold ${
+                      className={`ml-1 px-1.5 py-px text-[10px] rounded-full font-mono font-bold ${
                         item.badgeColor || 'bg-stone-800 text-stone-300'
                       }`}
                     >

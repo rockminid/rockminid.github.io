@@ -135,6 +135,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </button>
             <button
               onClick={onClose}
+              aria-label="Close"
               className="p-1.5 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800 transition-colors"
             >
               <X className="w-5 h-5" />

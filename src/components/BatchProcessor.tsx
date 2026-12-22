@@ -5,7 +5,6 @@ import {
   Download,
   Search,
   Filter,
-  ArrowUpDown,
   CheckCircle2,
   AlertTriangle,
   Layers,
@@ -45,22 +44,13 @@ import { MINERALS_DATASET } from '../data/mineralsDataset';
 import { getEnrichedRock, getEnrichedMineral } from '../data/visualDatabase';
 import { getGeorocMinerals, getGeorocRocks } from '../data/georocReference';
 import { resolveIron } from '../utils/iron';
+import { downloadCSV } from '../utils/download';
+import { useDialogKeys } from '../hooks/useDialogKeys';
+import { SortableTh } from './SortableTh';
 
 /** Fields shown in the edit dialog; any other field the row carries (FeOT,
  *  Fe2O3T, CO2, H2O...) is added, so saving never drops it. */
 const EDIT_FIELDS = ['SiO2', 'TiO2', 'Al2O3', 'Fe2O3', 'FeO', 'MnO', 'MgO', 'CaO', 'Na2O', 'K2O', 'P2O5', 'Cr2O3', 'NiO', 'LOI'];
-
-/** Saves a Blob as a download and releases its object URL afterwards. */
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
 
 interface BatchProcessorProps {
   onInspectSample: (oxides: OxideComposition, sampleName: string) => void;
@@ -77,6 +67,11 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
   const [filterType, setFilterType] = useState<string>('all');
   const [sortField, setSortField] = useState<'row' | 'id' | 'confidence' | 'total'>('row');
   const [sortAsc, setSortAsc] = useState<boolean>(true);
+  // A new column starts in its natural order (names up, scores down); the same one flips.
+  const sortBy = (field: typeof sortField) => () => {
+    setSortAsc(field === sortField ? !sortAsc : field === 'row' || field === 'id');
+    setSortField(field);
+  };
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [showTasPlot, setShowTasPlot] = useState<boolean>(false);
   const [selectedRowId, setSelectedRowId] = useState<string | undefined>(undefined);
@@ -108,6 +103,7 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
 
   // Edit row state
   const [editingRow, setEditingRow] = useState<BatchRowResult | null>(null);
+  useDialogKeys(!!editingRow, () => setEditingRow(null));
   const [editSampleId, setEditSampleId] = useState<string>('');
   const [editOxides, setEditOxides] = useState<Record<string, string>>({});
   const [editFields, setEditFields] = useState<string[]>(EDIT_FIELDS);
@@ -285,6 +281,11 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
 
   // Parse and process CSV text
   const handleProcessCSVText = (csvText: string) => {
+    // .xlsx is a zip archive ("PK"), old .xls an OLE file: neither is text.
+    if (/^(PK\x03\x04|\ufffd\ufffd\x11)/.test(csvText)) {
+      setUploadNotice('This looks like an Excel workbook. In Excel, use Save As and choose CSV, then upload that file.');
+      return;
+    }
     const { headers, rows } = parseCSV(csvText);
     setUploadNotice(null);
     if (rows.length === 0) {
@@ -307,18 +308,18 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
   };
 
   // File Upload Handler
+  const readFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => handleProcessCSVText(String(reader.result ?? ''));
+    reader.onerror = () => setUploadNotice(`Could not read ${file.name}. Close it in other programs and try again.`);
+    reader.readAsText(file);
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      if (content) {
-        handleProcessCSVText(content);
-      }
-    };
-    reader.readAsText(file);
+    readFile(file);
     // reset input
     e.target.value = '';
   };
@@ -339,14 +340,7 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
-      if (content) {
-        handleProcessCSVText(content);
-      }
-    };
-    reader.readAsText(file);
+    readFile(file);
   };
 
   // Benchmark suite loaders
@@ -361,24 +355,21 @@ SAMPLE_01,49.80,1.40,15.60,2.10,8.20,0.18,7.90,11.20,2.60,0.25,0.15,0.04,0.02,0.
 SAMPLE_02,72.40,0.28,14.20,0.80,1.40,0.05,0.45,1.20,3.80,4.60,0.06,0.00,0.00,0.70
 SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.00`;
 
-    const blob = new Blob([templateContent], { type: 'text/csv;charset=utf-8;' });
-    downloadBlob(blob, 'geochem_input_template.csv');
+    downloadCSV(templateContent, 'geochem_input_template.csv');
   };
 
   // Export comprehensive results to CSV (including calculated stoichiometry, CIPW norms, and classifications)
   const handleExportComprehensiveCSV = () => {
     if (batchResults.length === 0) return;
     const csvStr = exportBatchComprehensiveCSV(batchResults);
-    const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
-    downloadBlob(blob, `comprehensive_geochem_stoichiometry_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCSV(csvStr, `comprehensive_geochem_stoichiometry_${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   // Export summary processed results to CSV
   const handleExportCSV = () => {
     if (batchResults.length === 0) return;
     const csvStr = exportBatchToCSV(batchResults);
-    const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
-    downloadBlob(blob, `classified_geochem_summary_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCSV(csvStr, `classified_geochem_summary_${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   // Filtered & Sorted results
@@ -559,9 +550,10 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
             <div className="w-12 h-12 rounded-full bg-stone-800 flex items-center justify-center text-amber-400 shadow-inner">
               <UploadCloud className="w-6 h-6" />
             </div>
-            <div className="text-sm font-semibold text-stone-200">
+            {/* A real button for the keyboard; its click bubbles to the zone's handler. */}
+            <button type="button" className="text-sm font-semibold text-stone-200">
               Click to select or drag and drop your CSV file here
-            </div>
+            </button>
             <p className="text-xs text-stone-500 max-w-md">
               Supports up to {BATCH_LIMIT.toLocaleString()} samples per CSV with standard column headers (e.g. SiO2, TiO2, Al2O3, FeOT, MgO, CaO, Na2O, K2O, LOI or elemental Si, Ti, Al, Fe, Mg, Ca)
             </p>
@@ -850,6 +842,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   )}
                   <button
                     onClick={() => setShowOxideFilters(false)}
+                    aria-label="Close oxide filters"
                     className="text-stone-500 hover:text-stone-300 transition-colors"
                   >
                     <X className="w-4 h-4" />
@@ -1055,49 +1048,25 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-stone-300">
+            <table aria-label="Classified samples" className="w-full text-left text-xs text-stone-300">
               <thead className="bg-stone-950 text-stone-400 text-[11px] uppercase tracking-wider font-semibold border-b border-stone-800 select-none">
                 <tr>
-                  <th
-                    onClick={() => {
-                      setSortField('row');
-                      setSortAsc(!sortAsc);
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200 w-12"
-                  >
+                  <SortableTh active={sortField === 'row'} asc={sortAsc} onSort={sortBy('row')} className="w-12">
                     #
-                  </th>
-                  <th
-                    onClick={() => {
-                      setSortField('id');
-                      setSortAsc(!sortAsc);
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
+                  </SortableTh>
+                  <SortableTh active={sortField === 'id'} asc={sortAsc} onSort={sortBy('id')}>
                     Sample ID
-                  </th>
-                  <th className="py-3 px-3">Type</th>
-                  <th
-                    onClick={() => {
-                      setSortField('confidence');
-                      setSortAsc(!sortAsc);
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200"
-                  >
+                  </SortableTh>
+                  <th scope="col" className="py-3 px-3">Type</th>
+                  <SortableTh active={sortField === 'confidence'} asc={sortAsc} onSort={sortBy('confidence')}>
                     Primary Classification
-                  </th>
-                  <th className="py-3 px-3">Secondary Match</th>
-                  <th className="py-3 px-3">TAS Field</th>
-                  <th
-                    onClick={() => {
-                      setSortField('total');
-                      setSortAsc(!sortAsc);
-                    }}
-                    className="py-3 px-3 cursor-pointer hover:text-stone-200 text-right"
-                  >
+                  </SortableTh>
+                  <th scope="col" className="py-3 px-3">Secondary Match</th>
+                  <th scope="col" className="py-3 px-3">TAS Field</th>
+                  <SortableTh active={sortField === 'total'} asc={sortAsc} onSort={sortBy('total')} className="text-right">
                     Total wt%
-                  </th>
-                  <th className="py-3 px-3 text-right">Actions</th>
+                  </SortableTh>
+                  <th scope="col" className="py-3 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-800/60 font-sans">
@@ -1195,6 +1164,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                             }}
                             className="px-2 py-1 text-[11px] font-medium bg-stone-800 hover:bg-amber-600 text-stone-300 hover:text-white rounded border border-stone-700 hover:border-amber-600 transition-colors inline-flex items-center gap-1"
                             title="Inspect sample in Single Workbench"
+                            aria-label={`Inspect ${row.sampleId}`}
                           >
                             <span>Inspect</span>
                             <ChevronRight className="w-3 h-3" />
@@ -1207,6 +1177,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                             }}
                             className="p-1 text-stone-400 hover:text-amber-300 hover:bg-stone-800 rounded border border-transparent hover:border-stone-700 transition-colors"
                             title="Edit row data"
+                            aria-label={`Edit ${row.sampleId}`}
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -1218,6 +1189,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                             }}
                             className="p-1 text-stone-500 hover:text-rose-400 hover:bg-stone-800 rounded border border-transparent hover:border-stone-700 transition-colors"
                             title="Remove row from dataset (Undo available)"
+                            aria-label={`Remove ${row.sampleId}`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1234,24 +1206,25 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
             <span>
               Showing {filteredResults.length} of {batchResults.length} samples
             </span>
-            <span>Click any row or "Inspect" to open in Single Sample workbench</span>
+            <span>Click a row to highlight it on the TAS plot; Inspect opens it in Single Sample</span>
           </div>
         </div>
       )}
 
       {/* Edit Row Modal */}
       {editingRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+        <div role="dialog" aria-modal="true" aria-labelledby="edit-row-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="bg-stone-900 border border-stone-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-stone-800">
               <div className="flex items-center gap-2">
                 <Edit3 className="w-5 h-5 text-amber-400" />
-                <h3 className="text-base font-bold text-stone-100">
+                <h2 id="edit-row-title" className="text-base font-bold text-stone-100">
                   Edit Sample: {editingRow.sampleId}
-                </h3>
+                </h2>
               </div>
               <button
                 onClick={() => setEditingRow(null)}
+                aria-label="Close"
                 className="text-stone-500 hover:text-stone-300 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
@@ -1265,6 +1238,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                 </label>
                 <input
                   type="text"
+                  aria-label="Sample identifier"
                   value={editSampleId}
                   onChange={(e) => setEditSampleId(e.target.value)}
                   className="w-full bg-stone-950 border border-stone-800 rounded-lg px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-amber-500 font-mono"
@@ -1282,6 +1256,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                       <input
                         type="number" inputMode="decimal"
                         step="0.01"
+                        aria-label={`${ox} wt%`}
                         value={editOxides[ox] || ''}
                         onChange={(e) =>
                           setEditOxides((prev) => ({ ...prev, [ox]: e.target.value }))

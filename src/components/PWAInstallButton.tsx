@@ -57,6 +57,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ onOpenMobile
                 </div>
                 <button
                   onClick={() => setShowIOSModal(false)}
+                  aria-label="Close"
                   className="text-stone-400 hover:text-stone-200"
                 >
                   <X className="w-4 h-4" />
