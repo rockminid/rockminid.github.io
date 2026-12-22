@@ -23,6 +23,7 @@ import { exportCollectionToCSV } from '../utils/csv';
 import { downloadCSV } from '../utils/download';
 import { SavedSample, OxideComposition } from '../types/geochem';
 import {
+  COLLECTION_CHANGED_EVENT,
   getSavedCollection,
   deleteSampleFromCollection,
   syncLocalCollectionToCloud,
@@ -50,6 +51,13 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
 
   useEffect(() => {
     loadCollection();
+    // Saves from this tab and updates arriving from the user's other devices.
+    window.addEventListener(COLLECTION_CHANGED_EVENT, loadCollection);
+    window.addEventListener('storage', loadCollection);
+    return () => {
+      window.removeEventListener(COLLECTION_CHANGED_EVENT, loadCollection);
+      window.removeEventListener('storage', loadCollection);
+    };
   }, [user]);
 
   const handleSync = async () => {
@@ -69,18 +77,24 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
   };
 
   const handleDelete = async (id: string) => {
-    await deleteSampleFromCollection(id, user);
     setDeleteConfirmId(null);
+    try {
+      await deleteSampleFromCollection(id, user);
+    } catch (e) {
+      console.warn('Cloud copy not deleted:', e); // the next update from the cloud restores it
+    }
     loadCollection();
   };
 
   // Collect all unique tags
   const allTags = Array.from(new Set(collection.flatMap((item) => item.tags || [])));
+  // Deleting the last sample with the chosen tag must not leave the list filtered by it.
+  const activeTag = selectedTag && allTags.includes(selectedTag) ? selectedTag : null;
 
   // Filter collection
   const filteredCollection = collection.filter((item) => {
-    if (selectedFilter !== 'all' && item.type !== selectedFilter) return false;
-    if (selectedTag && (!item.tags || !item.tags.includes(selectedTag))) return false;
+    if (selectedFilter !== 'all' && (item.type || item.sampleType) !== selectedFilter) return false;
+    if (activeTag && !item.tags?.includes(activeTag)) return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -254,8 +268,21 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
           <p className="text-xs text-stone-400 leading-relaxed max-w-md mx-auto mb-5">
             {collection.length === 0
               ? 'Analyze any sample in the Single Sample tab and click "Save to Collection" to archive your custom rock or mineral compositions, petrographic observations, and external database links.'
-              : 'Try clearing your search query or tag filters to view all saved items.'}
+              : 'Nothing matches the current search and filters.'}
           </p>
+          {collection.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedFilter('all');
+                setSelectedTag(null);
+              }}
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-colors"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

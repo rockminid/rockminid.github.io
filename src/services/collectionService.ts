@@ -12,7 +12,7 @@
  */
 
 import type { User } from 'firebase/auth';
-import { loadFirebase, handleFirestoreError, OperationType } from '../lib/firebase';
+import { loadFirebase } from '../lib/firebase';
 import { SavedSample } from '../types/geochem';
 
 const LOCAL_STORAGE_KEY = 'geochem_saved_collection_v1';
@@ -49,6 +49,26 @@ export function saveLocalCollection(items: SavedSample[]): boolean {
   }
 }
 
+/** A sample as uploaded: no undefined values, and without the local-only marker. */
+function cloudCopy(sample: SavedSample, userId: string): SavedSample {
+  const { seenInCloud: _local, ...rest } = sample;
+  return JSON.parse(JSON.stringify({ ...rest, userId, isSynced: true, syncedToCloud: true }));
+}
+
+/**
+ * The local list after a cloud update. A sample missing from the cloud is dropped only
+ * when the server once confirmed it and now, from the server, no longer has it: it was
+ * deleted on another device. Anything else is a save that has not been uploaded, so it stays.
+ */
+export function mergeCloudSamples(local: SavedSample[], cloud: SavedSample[], fromServer: boolean): SavedSample[] {
+  const ids = new Set(cloud.map((s) => s.id));
+  const kept = local
+    .filter((s) => !ids.has(s.id) && !(fromServer && s.seenInCloud))
+    .map((s) => (s.seenInCloud ? s : { ...s, isSynced: false, syncedToCloud: false }));
+  const time = (s: SavedSample) => new Date(s.createdAt || s.savedAt || 0).getTime();
+  return [...kept, ...cloud].sort((a, b) => time(b) - time(a));
+}
+
 // Save or create a sample in collection
 export async function saveSampleToCollection(
   sample: Omit<SavedSample, 'id' | 'createdAt'> & { id?: string },
@@ -66,8 +86,9 @@ export async function saveSampleToCollection(
     type: sampleTypeVal,
     identifiedAs: sample.identifiedAs || sample.identifiedName,
     identifiedName: sample.identifiedName || sample.identifiedAs,
-    isSynced: !!user,
-    syncedToCloud: !!user,
+    // Marked as synced only once the server has it.
+    isSynced: false,
+    syncedToCloud: false,
     createdAt: now,
     savedAt: now,
     updatedAt: now,
@@ -85,19 +106,21 @@ export async function saveSampleToCollection(
     throw new Error('Not saved: this browser refused the write (storage is full or blocked). Export your collection as CSV, then delete some samples or allow site data.');
   }
   if (user && fb) {
-    const path = `users/${user.uid}/savedSamples`;
+    const { doc, setDoc } = await import('firebase/firestore');
+    const write = setDoc(doc(fb.db, `users/${user.uid}/savedSamples`, id), cloudCopy(fullSample, user.uid)).then(
+      () => {
+        fullSample.isSynced = fullSample.syncedToCloud = true;
+        saveLocalCollection(getLocalCollection().map((s) => (s.id === id ? { ...s, isSynced: true, syncedToCloud: true } : s)));
+      }
+    );
     try {
-      const { doc, setDoc } = await import('firebase/firestore');
-      const docRef = doc(fb.db, path, id);
-      // Clean undefined values for Firestore compatibility
-      const firestorePayload = JSON.parse(JSON.stringify({
-        ...fullSample,
-        userId: user.uid,
-      }));
-
-      await setDoc(docRef, firestorePayload);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `${path}/${id}`);
+      // Offline, the write stays queued and the promise does not settle, so do not wait for it.
+      if (navigator.onLine || !storedLocally) await write;
+      else write.catch((err) => console.warn('Cloud save failed:', err));
+    } catch (err) {
+      // Safe on this device; the next sync uploads it.
+      if (!storedLocally) throw err;
+      console.warn('Cloud save failed, kept on this device:', err);
     }
   }
 
@@ -117,14 +140,10 @@ export async function deleteSampleFromCollection(
   // If signed in and cloud is configured, delete the mirrored copy too.
   const fb = user ? await loadFirebase() : null;
   if (user && fb) {
-    const path = `users/${user.uid}/savedSamples`;
-    try {
-      const { doc, deleteDoc } = await import('firebase/firestore');
-      const docRef = doc(fb.db, path, sampleId);
-      await deleteDoc(docRef);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `${path}/${sampleId}`);
-    }
+    const { doc, deleteDoc } = await import('firebase/firestore');
+    const gone = deleteDoc(doc(fb.db, `users/${user.uid}/savedSamples`, sampleId));
+    if (navigator.onLine) await gone;
+    else gone.catch((err) => console.warn('Cloud delete failed:', err));
   }
 }
 
@@ -141,15 +160,11 @@ export async function syncLocalCollectionToCloud(user: User): Promise<void> {
 
   const path = `users/${user.uid}/savedSamples`;
   for (const item of localItems) {
-    if (!item.isSynced || item.userId !== user.uid) {
+    // Confirmed in the cloud already: this account's, or another account's on a shared computer.
+    if (!item.seenInCloud) {
       try {
         const docRef = doc(fb.db, path, item.id);
-        const syncedItem: SavedSample = {
-          ...item,
-          userId: user.uid,
-          isSynced: true,
-        };
-        await setDoc(docRef, JSON.parse(JSON.stringify(syncedItem)));
+        await setDoc(docRef, cloudCopy(item, user.uid));
       } catch (err) {
         console.warn('Failed to sync item to cloud:', item.id, err);
       }
@@ -157,15 +172,8 @@ export async function syncLocalCollectionToCloud(user: User): Promise<void> {
   }
 }
 
-// Real-time subscription to user collection
-export function subscribeToUserCollection(
-  user: User,
-  onUpdate: (samples: SavedSample[]) => void
-): () => void {
-  // Serve what is already on the device immediately, so the list is never
-  // empty while the SDK loads, and so a local-only deployment still works.
-  onUpdate(getLocalCollection());
-
+/** Keeps the local collection up to date with the signed-in user's other devices. */
+export function subscribeToUserCollection(user: User): () => void {
   let cancelled = false;
   let detach: (() => void) | null = null;
 
@@ -175,37 +183,27 @@ export function subscribeToUserCollection(
     const { collection, onSnapshot } = await import('firebase/firestore');
     if (cancelled) return;
 
-    const path = `users/${user.uid}/savedSamples`;
-    const colRef = collection(fb.db, path);
-
     detach = onSnapshot(
-    colRef,
-    (snapshot) => {
-      const cloudSamples: SavedSample[] = [];
-      snapshot.forEach((docSnap) => {
-        cloudSamples.push(docSnap.data() as SavedSample);
-      });
-
-      // Sort by creation date descending
-      cloudSamples.sort((a, b) => new Date(b.createdAt || b.savedAt || 0).getTime() - new Date(a.createdAt || a.savedAt || 0).getTime());
-
-      // Mirror the cloud locally, keeping samples saved offline that have
-      // not been uploaded yet, so a snapshot that arrives before the sync
-      // finishes cannot wipe them.
-      const cloudIds = new Set(cloudSamples.map((s) => s.id));
-      const pending = getLocalCollection().filter((s) => !s.isSynced && !cloudIds.has(s.id));
-      const merged = [...pending, ...cloudSamples];
-      saveLocalCollection(merged);
-      onUpdate(merged);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
+      collection(fb.db, `users/${user.uid}/savedSamples`),
+      { includeMetadataChanges: true }, // reports when a queued write reaches the server
+      (snapshot) => {
+        const cloud = snapshot.docs
+          .map((d) => {
+            const onServer = !d.metadata.hasPendingWrites;
+            return { ...(d.data() as SavedSample), isSynced: onServer, syncedToCloud: onServer, seenInCloud: onServer };
+          })
+          // TetraScope shares this account's store; its entries may carry no analysis.
+          .filter((s) => Object.keys(s.oxides ?? {}).length > 0);
+        const local = getLocalCollection();
+        const merged = mergeCloudSamples(local, cloud, !snapshot.metadata.fromCache);
+        if (JSON.stringify(merged) !== JSON.stringify(local)) saveLocalCollection(merged);
+      },
+      (err) => console.warn('Collection sync stopped:', err)
     );
-  })();
+  })().catch((err) => console.warn('Collection sync unavailable:', err));
 
   return () => {
     cancelled = true;
-    if (detach) detach();
+    detach?.();
   };
 }

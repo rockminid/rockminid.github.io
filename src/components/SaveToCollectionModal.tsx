@@ -79,7 +79,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
   const handleAddCustomTag = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = customTag.trim();
-    if (clean && !tags.includes(clean)) {
+    if (clean && !tags.includes(clean) && tags.length < 15) {
       setTags([...tags, clean]);
       setCustomTag('');
     }
@@ -202,6 +202,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
             <input aria-label="Sample name / field ID"
               type="text"
               value={name}
+              maxLength={120}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. MORB-PAC-04 or My Peridotite"
               className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-amber-500 font-medium"
@@ -266,6 +267,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
             <textarea aria-label="Petrographic notes and locality"
               rows={3}
               value={notes}
+              maxLength={2000}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Fine-grained basalt collected from pillow lava margin; phenocrysts of olivine and plagioclase..."
               className="w-full bg-stone-950 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500 leading-relaxed"

@@ -7,7 +7,7 @@ import {
   isCloudEnabled,
   loadFirebase,
 } from '../lib/firebase';
-import { syncLocalCollectionToCloud } from '../services/collectionService';
+import { subscribeToUserCollection, syncLocalCollectionToCloud } from '../services/collectionService';
 
 interface AuthContextType {
   user: User | null;
@@ -51,7 +51,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // gates the sign-in button, so delaying this leaves a dead button on
     // screen, and a returning user would see "Sign In" flip to their avatar.
     // Saving a little more bandwidth is not worth either.
+    let stopSync = () => {};
     const unsubscribe = onAuthStateChanged(async (currentUser) => {
+      stopSync();
+      stopSync = currentUser ? subscribeToUserCollection(currentUser) : () => {};
       setUser(currentUser);
       setLoading(false);
 
@@ -98,7 +101,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      stopSync();
+      unsubscribe();
+    };
   }, []);
 
   const signIn = async () => {
