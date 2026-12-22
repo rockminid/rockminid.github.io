@@ -11,6 +11,13 @@ const BAKED = [
   'paint-order',
 ];
 
+/** Mixed colours are reported as color(srgb 0.2 0.4 0.6 / 0.5), which drawing programs cannot read. */
+export const plainColor = (value: string) =>
+  value.replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/g, (_, r, g, b, a) => {
+    const rgb = [r, g, b].map((c) => Math.round(Number(c) * 255)).join(', ');
+    return a === undefined ? `rgb(${rgb})` : `rgba(${rgb}, ${a})`;
+  });
+
 /**
  * A diagram as a standalone SVG file. On the page its colours and fonts come from
  * theme variables and classes, which do not exist outside it: exported as they are,
@@ -38,7 +45,7 @@ export function figureSvg(svg: SVGSVGElement, background: FigureBackground, widt
       const cs = getComputedStyle(el);
       to[i].removeAttribute('class');
       to[i].removeAttribute('style');
-      for (const p of BAKED) to[i].setAttribute(p, cs.getPropertyValue(p));
+      for (const p of BAKED) to[i].setAttribute(p, plainColor(cs.getPropertyValue(p)));
     });
   } finally {
     root.classList.toggle('dark', wasDark);

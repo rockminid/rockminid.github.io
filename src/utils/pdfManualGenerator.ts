@@ -1077,7 +1077,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['QAPF Volcanic', 'Q, A, P from the CIPW norm', 'Streckeisen (1978, 1979); Le Maitre (2002)'],
       ['APF Plutonic', 'F = feldspathoids, A = alkali feldspar, P = plagioclase', 'Streckeisen (1974, 1976); Le Maitre (2002)'],
       ['APF Volcanic', 'F, A, P from the CIPW norm', 'Le Maitre (2002); Le Bas & Streckeisen (1991)'],
-      ['Basalt Tetrahedron', 'Di, Ol, silica-saturation index', 'Yoder & Tilley (1962); Morse (1980)'],
+      ['Basalt Tetrahedron (schematic)', 'Di, Ol, silica-saturation index', 'Yoder & Tilley (1962); Morse (1980)'],
       ['Pyroxene Quadrilateral', 'Wo, En, Fs cations', 'Morimoto et al. (1988) / IMA'],
       ['Feldspar Ternary', 'Or, Ab, An', 'Deer, Howie & Zussman (1992)'],
       ['Ultramafic', 'Ol, Opx, Cpx', 'IUGS Subcommission (1973)']
@@ -1094,11 +1094,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['ACF', 'Molar proportions. A = Al2O3 + Fe2O3 - Na2O - K2O removes the Al held in albite, K-feldspar and muscovite; Fe3+ joins A because it replaces Al in epidote and garnet. C = CaO - 10/3 P2O5 - CO2 removes the Ca in apatite and calcite. CO2 left over after calcite is given to MgO (dolomite, magnesite) and then FeO (siderite) before F = FeO + MgO + MnO is formed. Measured FeO and Fe2O3 are used as given; a reported total is carried as FeO, which moves the point toward F. A negative A (alkalis exceed Al) is set to zero and the point is flagged as outside the diagram.'],
       ['QAPF Plutonic', 'Q, Or, Ab and An are taken from the shared CIPW norm. The IUGS rule that plagioclase more sodic than An05 counts as alkali feldspar is applied by splitting albite on the normative anorthite content: if 100 An/(An+Ab) < 5 the albite goes to A, otherwise to P.'],
       ['QAPF Volcanic', 'Same normative source and the same IUGS An05 rule as the plutonic diagram: albite counts as alkali feldspar when normative An/(An + Ab) < 5%, otherwise as plagioclase.'],
-      ['APF Plutonic / Volcanic', 'F = Ne + Lc from the norm; A and P from Or, Ab and An with the IUGS An05 rule. In the volcanic variant normative olivine above 10% distinguishes basanitic from tephritic names.'],
+      ['APF Plutonic / Volcanic', 'F = Ne + Lc + Kp from the norm; A and P from Or, Ab and An with the IUGS An05 rule. In the volcanic variant normative olivine above 10% distinguishes basanitic from tephritic names.'],
       ['Pyroxene Quadrilateral', 'Ca = CaO/56.08, Mg = MgO/40.30, Fe = total iron as FeO/71.84 + MnO/70.94, with iron from the shared resolver so FeOT and Fe2O3T analyses are read. Wo = min(50, 100 Ca/(Ca+Mg+Fe)); the remainder is split between En and Fs by Mg/(Mg+Fe).'],
       ['Feldspar Ternary', 'Or, Ab and An from CATION moles: Or = 2 K2O/94.196, Ab = 2 Na2O/61.979, An = CaO/56.077, rescaled to 100. The factor of two on the alkalis is required because one mole of K2O or Na2O yields two moles of KAlSi3O8 or NaAlSi3O8 while one mole of CaO yields one mole of CaAl2Si2O8; an equimolar Ab-An plagioclase therefore plots at An50. The plagioclase name is taken from An/(Ab+An).'],
       ['Basalt Tetrahedron', 'Di and Ol from the norm against a composite silica-saturation index built from Q, Ne, Hy and Ab. This is a visualization proxy for the Yoder & Tilley tetrahedron, not a strict projection of it.'],
-      ['Ultramafic', 'Normative Ol, Opx (= Hy) and Cpx (= Di) from the shared CIPW norm, which handles every iron form; the field is read from the diagram polygons (dunite above 90% olivine, then harzburgite, lherzolite, wehrlite and the pyroxenites). Modal data should be preferred where available.'],
+      ['Ultramafic', 'Normative Ol, Opx (= Hy) and Cpx (= Di) from the shared CIPW norm, which handles every iron form; dunite above 90% olivine, then harzburgite, lherzolite and wehrlite down to 40%, then the olivine pyroxenites, orthopyroxenite, websterite and clinopyroxenite. Modal data should be preferred where available.'],
     ],
     [36, 138]
   );
@@ -1110,7 +1110,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
   );
 
   renderSubheader('11.2 Field Divisions Used');
-  renderBullet('QAPF plutonic', 'Streckeisen (1976) p.10 limits: felsic ratio P/(A+P) at 10, 35, 65 and 90; quartz at 5, 20 and 60.');
+  renderBullet('QAPF plutonic', 'Streckeisen (1976) p.10 limits: felsic ratio P/(A+P) at 10, 35, 65 and 90; quartz at 5, 20, 60 and 90.');
+  renderBullet('QAPF volcanic', 'P/(A+P) at 10 and 65 for rhyolites and dacite, and at 10, 35 and 65 below 20% quartz. Fields 9 and 10 are shared by andesite and basalt.');
+  renderBullet('APF, both variants', 'Foids at 10 and 60 (and 90 for volcanic foidite); P/(A+P) at 10, 50 and 90 above 10% foids. Volcanic names change from tephrite to basanite when normative olivine exceeds 10%.');
+  renderBullet('Ultramafic', 'Olivine at 90 and 40, and a constant 5% for the minor pyroxene and for olivine in the pyroxenites, after Streckeisen (1973).');
+  renderBullet('Source and consistency', 'Field numbers and limits follow Gillespie and Styles (1999), Figs 11, 12, 16 and 19. The drawn fields and the assigned names come from one table. A sample with normative foids gets its APF name on the QAPF diagram too, because quartz and foids exclude each other.');
   renderBullet('Pyroxene quadrilateral', 'Wo >= 45 diopside or hedenbergite by Mg/(Mg+Fe); Wo 20-45 augite; Wo 15-20 subcalcic augite; Wo 5-15 pigeonite; Wo < 5 orthopyroxene, named enstatite through ferrosilite by Mg ratio.');
   renderBullet('Feldspar', 'Or > 50 alkali feldspar; otherwise the plagioclase series by An content: albite An0-10, oligoclase An10-30, andesine An30-50, labradorite An50-70, bytownite An70-90, anorthite An90-100.');
   renderBullet('Ultramafic', 'Dunite above 90% olivine, then harzburgite, lherzolite and wehrlite, passing into the pyroxenites.');
@@ -1581,6 +1585,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Sun, S.-s., & McDonough, W. F. (1989). Chemical and isotopic systematics of oceanic basalts: implications for mantle composition and processes. Geological Society, London, Special Publications, 42, 313-345. https://doi.org/10.1144/GSL.SP.1989.042.01.19 [Spider diagram normalization]',
     'Spear, F. S. (1993). Metamorphic Phase Equilibria and Pressure-Temperature-Time Paths. Mineralogical Society of America.',
     'Streckeisen, A. (1974). Classification and nomenclature of plutonic rocks. Geologische Rundschau, 63(2), 773-786.',
+    'Gillespie, M. R., & Styles, M. T. (1999). BGS Rock Classification Scheme, Volume 1: Classification of igneous rocks. British Geological Survey Research Report RR 99-06. https://nora.nerc.ac.uk/id/eprint/3223/',
     'Streckeisen, A. (1976). To each plutonic rock its proper name. Earth-Science Reviews, 12(1), 1-33. [QAPF field limits, p.10]',
     'Streckeisen, A. (1978). IUGS Subcommission: Classification and nomenclature of volcanic rocks. Neues Jahrbuch fur Mineralogie, 134, 1-14.',
     'Thompson, J. B. (1957). The graphical analysis of mineral assemblages in pelitic schists. American Mineralogist, 42(11-12), 842-858. [Metamorphic AFM]',

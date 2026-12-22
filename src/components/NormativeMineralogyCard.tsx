@@ -138,10 +138,10 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
   const felsicMinerals = activeMinerals.filter((m) => m.category === 'felsic');
   const maficMinerals = activeMinerals.filter((m) => m.category === 'mafic' || m.category === 'accessory');
 
-  // Interpret Color Index
+  // Limits 35, 65 and 90 (IUGS; Gillespie & Styles 1999, section 7.3).
   let colorIndexClass = 'Mesocratic';
-  if (colorIndex < 30) colorIndexClass = 'Leucocratic (Light-colored)';
-  else if (colorIndex > 60 && colorIndex <= 90) colorIndexClass = 'Melanocratic (Dark-colored)';
+  if (colorIndex < 35) colorIndexClass = 'Leucocratic (Light-colored)';
+  else if (colorIndex > 65 && colorIndex <= 90) colorIndexClass = 'Melanocratic (Dark-colored)';
   else if (colorIndex > 90) colorIndexClass = 'Ultramafic (Dense / Mantle)';
 
   // Interpret Plagioclase

@@ -378,7 +378,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                       <tr><td className="p-2.5 font-bold text-amber-300">Single</td><td className="p-2.5 text-stone-300">Single Sample Analyzer</td><td className="p-2.5">Detailed analysis of one composition with dual rock/mineral ranking</td></tr>
                       <tr><td className="p-2.5 font-bold text-amber-300">Batch</td><td className="p-2.5 text-stone-300">Bulk CSV Processor</td><td className="p-2.5">Process up to 1,000 imported analyses with global oxide range filters</td></tr>
                       <tr><td className="p-2.5 font-bold text-amber-300">TAS</td><td className="p-2.5 text-stone-300">Total Alkali–Silica Projection</td><td className="p-2.5">Volcanic classification, rock comparison and alkaline/subalkaline dividers</td></tr>
-                      <tr><td className="p-2.5 font-bold text-amber-300">Ternary</td><td className="p-2.5 text-stone-300">Ten Compositional Systems</td><td className="p-2.5">AFM, QAPF, feldspar, pyroxene, and ultramafic Ol-Opx-Cpx projections</td></tr>
+                      <tr><td className="p-2.5 font-bold text-amber-300">Ternary</td><td className="p-2.5 text-stone-300">Eleven Compositional Systems</td><td className="p-2.5">AFM, QAPF, feldspar, pyroxene, and ultramafic Ol-Opx-Cpx projections</td></tr>
                       <tr><td className="p-2.5 font-bold text-amber-300">Dataset</td><td className="p-2.5 text-stone-300">Reference Mineral &amp; Rock Database</td><td className="p-2.5">Explore benchmark records, petrogenesis facts and external database links</td></tr>
                       <tr><td className="p-2.5 font-bold text-amber-300">Collection</td><td className="p-2.5 text-stone-300">Saved Specimen Archive</td><td className="p-2.5">Search, tag, export and reload analyses with optional cloud sync</td></tr>
                       <tr><td className="p-2.5 font-bold text-amber-300">Documentation</td><td className="p-2.5 text-stone-300">Manual / Glossary / Citation</td><td className="p-2.5">Reference manual, searchable petrological glossary and PDF export</td></tr>
@@ -530,7 +530,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     { name: '4. QAPF (Volcanic)', comps: 'Q, A, P from CIPW norm', desc: 'Volcanic normative screening' },
                     { name: '5. APF (Plutonic)', comps: 'F, A, P', desc: 'Foid-bearing plutonic rocks' },
                     { name: '6. APF (Volcanic)', comps: 'F, A, P', desc: 'Foid-bearing volcanic rocks' },
-                    { name: '7. Basalt Tetrahedron', comps: 'Di, Ol, silica proxy', desc: 'Basaltic evolutionary relations' },
+                    { name: '7. Basalt Tetrahedron (schematic)', comps: 'Di, Ol, silica proxy', desc: 'Basaltic evolutionary relations' },
                     { name: '8. Pyroxene Quad', comps: 'Wo, En, Fs', desc: 'Pyroxene solid solutions' },
                     { name: '9. Feldspar Ternary', comps: 'Or, Ab, An', desc: 'Feldspar solvus compositions' },
                     { name: '10. Ultramafic Ol-Opx-Cpx', comps: 'Ol, Opx, Cpx', desc: 'Peridotite & pyroxenite' },

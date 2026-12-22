@@ -950,9 +950,9 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                 )}
                 {selectedSystemId === 'basalt-tetrahedron' && (
                   <span>
-                    The Yoder &amp; Tilley (1962) Basalt Tetrahedron visualizes the critical planes of silica saturation and undersaturation.
-                    Projects mafic magmas based on normative Nepheline (Ne), Diopside (Di), Olivine (Ol), and Quartz (Qz). Separates silica-saturated
-                    tholeiites (containing normative hypersthene and quartz) from silica-undersaturated alkali basalts (containing normative olivine and nepheline).
+                    Schematic view after the basalt tetrahedron of Yoder &amp; Tilley (1962). Quartz and nepheline share one apex, so this is
+                    not a true projection and the drawn fields overlap. The name given to a sample comes from its CIPW norm: normative quartz
+                    gives quartz tholeiite, hypersthene with olivine gives olivine tholeiite, and nepheline gives alkali basalt to basanite.
                   </span>
                 )}
                 {selectedSystemId === 'pyroxene-quad' && (

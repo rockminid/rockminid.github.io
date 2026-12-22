@@ -107,7 +107,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
       'The sum of all mafic (dark-colored) normative minerals: pyroxenes, olivines, and iron-titanium accessory oxides.',
     formula: "M' = Di + Hy + Ol + Mt + Il + Hm (normative wt%)",
     significance:
-      'Classifies rocks into Leucocratic (<30% mafic), Mesocratic (30–60%), Melanocratic (60–90%), and Ultramafic (>90%). Dictates physical properties such as rock density and magnetic susceptibility.',
+      'Classifies rocks into Leucocratic (<35% mafic), Mesocratic (35–65%), Melanocratic (65–90%), and Ultramafic (>90%). Dictates physical properties such as rock density and magnetic susceptibility.',
     reference: 'IUGS Systematics; Streckeisen (1976)',
     tags: ['Leucocratic', 'Melanocratic', 'Pyroxene', 'Olivine', 'Density'],
   },

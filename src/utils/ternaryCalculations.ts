@@ -336,6 +336,130 @@ function feldsparAP(or: number, ab: number, an: number): { a: number; p: number 
 }
 
 // =============================================================
+// IUGS QAPF double triangle. Limits and field numbers from Streckeisen (1976, 1978) as
+// drawn in Gillespie & Styles (1999), BGS Rock Classification Scheme vol. 1, Figs 11, 12, 19.
+// The drawn polygons and the assigned names both come from these rows, so they cannot disagree.
+// =============================================================
+interface IugsRow {
+  /** Range of Q (or F) in Q+A+P (or F+A+P), %. */
+  from: number;
+  to: number;
+  /** Limits of 100 P/(A+P) between the fields, left to right. */
+  cuts: number[];
+  /** [field number, name, name when normative olivine exceeds 10%] */
+  fields: Array<[string, string, string?]>;
+}
+
+const IUGS_ROWS: Record<'plutonic' | 'volcanic', { Q: IugsRow[]; F: IugsRow[] }> = {
+  plutonic: {
+    Q: [
+      { from: 90, to: 100, cuts: [], fields: [['1a', 'Quartzolite']] },
+      { from: 60, to: 90, cuts: [], fields: [['1b', 'Quartz-rich Granitoid']] },
+      { from: 20, to: 60, cuts: [10, 35, 65, 90], fields: [
+        ['2', 'Alkali-feldspar Granite'], ['3a', 'Syenogranite'], ['3b', 'Monzogranite'], ['4', 'Granodiorite'], ['5', 'Tonalite']] },
+      { from: 5, to: 20, cuts: [10, 35, 65, 90], fields: [
+        ['6*', 'Quartz Alkali-feldspar Syenite'], ['7*', 'Quartz Syenite'], ['8*', 'Quartz Monzonite'],
+        ['9*', 'Quartz Monzodiorite / Monzogabbro'], ['10*', 'Quartz Diorite / Gabbro / Anorthosite']] },
+      { from: 0, to: 5, cuts: [10, 35, 65, 90], fields: [
+        ['6', 'Alkali-feldspar Syenite'], ['7', 'Syenite'], ['8', 'Monzonite'],
+        ['9', 'Monzodiorite / Monzogabbro'], ['10', 'Diorite / Gabbro / Anorthosite']] },
+    ],
+    F: [
+      { from: 60, to: 100, cuts: [], fields: [['15', 'Foidolite']] },
+      { from: 10, to: 60, cuts: [10, 50, 90], fields: [
+        ['11', 'Foid Syenite'], ['12', 'Foid Monzosyenite'], ['13', 'Foid Monzodiorite / Monzogabbro'], ['14', 'Foid Diorite / Gabbro']] },
+      { from: 0, to: 10, cuts: [10, 35, 65, 90], fields: [
+        ["6'", 'Foid-bearing Alkali-feldspar Syenite'], ["7'", 'Foid-bearing Syenite'], ["8'", 'Foid-bearing Monzonite'],
+        ["9'", 'Foid-bearing Monzodiorite / Monzogabbro'], ["10'", 'Foid-bearing Diorite / Gabbro / Anorthosite']] },
+    ],
+  },
+  volcanic: {
+    Q: [
+      { from: 60, to: 100, cuts: [], fields: [['1', 'Quartz-rich (no IUGS volcanic name)']] },
+      { from: 20, to: 60, cuts: [10, 65], fields: [['2', 'Alkali-feldspar Rhyolite'], ['3', 'Rhyolite'], ['4, 5', 'Dacite']] },
+      { from: 5, to: 20, cuts: [10, 35, 65], fields: [
+        ['6*', 'Quartz Alkali-feldspar Trachyte'], ['7*', 'Quartz Trachyte'], ['8*', 'Quartz Latite'], ['9*, 10*', 'Andesite / Basalt']] },
+      { from: 0, to: 5, cuts: [10, 35, 65], fields: [
+        ['6', 'Alkali-feldspar Trachyte'], ['7', 'Trachyte'], ['8', 'Latite'], ['9, 10', 'Andesite / Basalt']] },
+    ],
+    F: [
+      { from: 90, to: 100, cuts: [], fields: [['15c', 'Foidite']] },
+      { from: 60, to: 90, cuts: [50], fields: [['15a', 'Phonolitic Foidite'], ['15b', 'Tephritic Foidite', 'Basanitic Foidite']] },
+      { from: 10, to: 60, cuts: [10, 50, 90], fields: [
+        ['11', 'Phonolite'], ['12', 'Tephritic Phonolite'], ['13', 'Phonolitic Tephrite', 'Phonolitic Basanite'], ['14', 'Tephrite', 'Basanite']] },
+      { from: 0, to: 10, cuts: [10, 35, 65], fields: [
+        ["6'", 'Foid-bearing Alkali-feldspar Trachyte'], ["7'", 'Foid-bearing Trachyte'], ["8'", 'Foid-bearing Latite'], ["9', 10'", 'Andesite / Basalt']] },
+    ],
+  },
+};
+
+/** Field colours, spread from the A side to the P side. */
+const IUGS_COLORS = ['#ca8a04', '#f97316', '#ec4899', '#8b5cf6', '#0284c7'];
+
+function iugsPolygons(kind: 'plutonic' | 'volcanic', apex: 'Q' | 'F'): TernaryFieldPolygon[] {
+  const at = (top: number, p: number): [number, number, number] => [top, ((100 - top) * (100 - p)) / 100, ((100 - top) * p) / 100];
+  return IUGS_ROWS[kind][apex].flatMap(({ from, to, cuts, fields }) => {
+    const edges = [0, ...cuts, 100];
+    return fields.map(([code, name, olivineName], i): TernaryFieldPolygon => {
+      const [p0, p1] = [edges[i], edges[i + 1]];
+      const color = fields.length === 1 ? '#64748b' : IUGS_COLORS[Math.min(4, Math.round((p0 + p1) / 2 / 25))];
+      return {
+        id: `${kind}-${code}`,
+        name: olivineName ? `${name} / ${olivineName}` : name,
+        code,
+        color,
+        fillColor: `${color}1f`,
+        textColor: `color-mix(in srgb, ${color} 55%, white)`,
+        vertices: [...(to === 100 ? [at(100, 0)] : [at(to, p0), at(to, p1)]), at(from, p1), at(from, p0)],
+        labelPosition: at(to === 100 ? from + (100 - from) / 3 : (from + to) / 2, (p0 + p1) / 2),
+        description:
+          `${apex} ${from}–${to}%` +
+          (fields.length > 1 ? `, P/(A+P) ${p0}–${p1}%` : '') +
+          (olivineName ? `; ${olivineName} when olivine exceeds 10%` : ''),
+      };
+    });
+  });
+}
+
+/**
+ * IUGS name from normative (or modal) quartz, foids and feldspars. Quartz and foids exclude
+ * each other, so a sample belongs to one half of the double triangle whichever half is drawn.
+ */
+export function iugsName(
+  kind: 'plutonic' | 'volcanic',
+  { q = 0, f = 0, a = 0, p = 0, ol = 0 }: { q?: number; f?: number; a?: number; p?: number; ol?: number }
+): string {
+  const apex = f > q ? 'F' : 'Q';
+  const top = Math.max(q, f);
+  const sum = top + a + p;
+  if (sum <= 0.01) return 'Undetermined';
+  const t = (100 * top) / sum;
+  const ratio = a + p > 0 ? (100 * p) / (a + p) : 0;
+  const row = IUGS_ROWS[kind][apex].find((r) => t >= r.from)!;
+  const [, name, olivineName] = row.fields[row.cuts.filter((c) => ratio >= c).length];
+  return olivineName && ol > 10 ? olivineName : name;
+}
+
+function projectIugs(kind: 'plutonic' | 'volcanic', apex: 'Q' | 'F') {
+  return (oxides: OxideComposition) => {
+    const norm = calculateCIPWNorm(oxides);
+    const n = (key: string) => (norm[key] as number) || 0;
+    const { a, p } = feldsparAP(n('Or'), n('Ab'), n('An'));
+    const q = n('Q');
+    const f = n('Ne') + n('Lc') + n('Kp');
+    const top = apex === 'Q' ? q : f;
+    const sum = top + a + p;
+    if (sum <= 0.01) return { a: 33.3, b: 33.3, c: 33.4, fieldName: 'Undetermined' };
+    return {
+      a: (100 * top) / sum,
+      b: (100 * a) / sum,
+      c: (100 * p) / sum,
+      fieldName: iugsName(kind, { q, f, a, p, ol: n('Ol') }),
+    };
+  };
+}
+
+// =============================================================
 // SYSTEM 2: Metamorphic AFM Diagram (Al2O3 - FeO - MgO)
 // Thompson (1957) Pelitic Metamorphic Projections
 // =============================================================
@@ -518,288 +642,8 @@ export const QAPF_PLUTONIC_CONFIG: TernarySystemConfig = {
       oxideFormula: 'CaAl2Si2O8 + NaAlSi3O8',
     },
   },
-  fields: [
-    {
-      id: 'quartzolite',
-      name: 'Quartzolite (Silexite)',
-      code: '1',
-      color: '#cbd5e1',
-      fillColor: 'rgba(203, 213, 225, 0.12)',
-      textColor: '#f8fafc',
-      vertices: [
-        [100, 0, 0],
-        [90, 10, 0],
-        [90, 0, 10],
-      ],
-      labelPosition: [94, 3, 3],
-      description: 'Extremely quartz-rich plutonic rock (>90% modal quartz).',
-    },
-    {
-      id: 'quartz-rich-granitoid',
-      name: 'Quartz-rich Granitoid',
-      code: '2',
-      color: '#94a3b8',
-      fillColor: 'rgba(148, 163, 184, 0.12)',
-      textColor: '#e2e8f0',
-      vertices: [
-        [90, 10, 0],
-        [90, 0, 10],
-        [60, 0, 40],
-        [60, 40, 0],
-      ],
-      labelPosition: [75, 12, 13],
-      description: 'High-silica granitic rock with 60–90% quartz.',
-    },
-    {
-      id: 'alkali-granite',
-      name: 'Alkali-feldspar Granite',
-      code: '3a',
-      color: '#f59e0b',
-      fillColor: 'rgba(245, 158, 11, 0.12)',
-      textColor: '#fde68a',
-      vertices: [
-        [60, 40, 0],
-        [60, 36, 4],
-        [20, 72, 8],
-        [20, 80, 0],
-      ],
-      labelPosition: [40, 56, 4],
-      description: 'Plagioclase constitutes <10% of total feldspars.',
-    },
-    {
-      id: 'syenogranite',
-      name: 'Syenogranite',
-      code: '3b',
-      color: '#f97316',
-      fillColor: 'rgba(249, 115, 22, 0.12)',
-      textColor: '#fdba74',
-      vertices: [
-        [60, 36, 4],
-        [60, 26, 14],
-        [20, 52, 28],
-        [20, 72, 8],
-      ],
-      labelPosition: [40, 43, 17],
-      description: 'Classic true granite with dominant K-feldspar over plagioclase.',
-    },
-    {
-      id: 'monzogranite',
-      name: 'Monzogranite',
-      code: '3c',
-      color: '#ec4899',
-      fillColor: 'rgba(236, 72, 153, 0.12)',
-      textColor: '#fbcfe8',
-      vertices: [
-        [60, 26, 14],
-        [60, 14, 26],
-        [20, 28, 52],
-        [20, 52, 28],
-      ],
-      labelPosition: [40, 28, 32],
-      description: 'Subequal proportions of alkali feldspar and plagioclase.',
-    },
-    {
-      id: 'granodiorite',
-      name: 'Granodiorite',
-      code: '4',
-      color: '#8b5cf6',
-      fillColor: 'rgba(139, 92, 246, 0.12)',
-      textColor: '#c4b5fd',
-      vertices: [
-        [60, 14, 26],
-        [60, 4, 36],
-        [20, 8, 72],
-        [20, 28, 52],
-      ],
-      labelPosition: [40, 14, 46],
-      description: 'Plagioclase exceeds alkali feldspar (65–90% of total feldspars).',
-    },
-    {
-      id: 'tonalite',
-      name: 'Tonalite / Trondhjemite',
-      code: '5',
-      color: '#3b82f6',
-      fillColor: 'rgba(59, 130, 246, 0.12)',
-      textColor: '#93c5fd',
-      vertices: [
-        [60, 4, 36],
-        [60, 0, 40],
-        [20, 0, 80],
-        [20, 8, 72],
-      ],
-      labelPosition: [40, 3, 57],
-      description: 'Quartz-rich with >90% plagioclase; archetypal TTG continental crust suites.',
-    },
-    {
-      id: 'quartz-alkali-feldspar-syenite',
-      name: 'Quartz Alkali-feldspar Syenite',
-      code: '6*',
-      color: '#ca8a04',
-      fillColor: 'rgba(202, 138, 4, 0.12)',
-      textColor: '#fde68a',
-      vertices: [
-        [20, 80, 0],
-        [20, 72, 8],
-        [5, 85, 10],
-        [5, 95, 0],
-      ],
-      labelPosition: [12, 83.5, 4.5],
-      description: 'Felsic plutonic rock with 5–20% quartz whose feldspar is almost entirely alkali feldspar.',
-    },
-    {
-      id: 'quartz-syenite',
-      name: 'Quartz Syenite',
-      code: '7*',
-      color: '#d97706',
-      fillColor: 'rgba(217, 119, 6, 0.12)',
-      textColor: '#fde68a',
-      vertices: [
-        [20, 72, 8],
-        [20, 52, 28],
-        [5, 62, 33],
-        [5, 85, 10],
-      ],
-      labelPosition: [12, 65, 23],
-      description: 'Intermediate rock with 5–20% quartz and dominant alkali feldspar.',
-    },
-    {
-      id: 'quartz-monzonite',
-      name: 'Quartz Monzonite',
-      code: '8*',
-      color: '#a855f7',
-      fillColor: 'rgba(168, 85, 247, 0.12)',
-      textColor: '#e9d5ff',
-      vertices: [
-        [20, 52, 28],
-        [20, 28, 52],
-        [5, 33, 62],
-        [5, 62, 33],
-      ],
-      labelPosition: [12, 43, 45],
-      description: 'Intermediate intrusive with balanced feldspars and 5–20% quartz.',
-    },
-    {
-      id: 'quartz-monzodiorite',
-      name: 'Quartz Monzodiorite / Monzogabbro',
-      code: '9*',
-      color: '#06b6d4',
-      fillColor: 'rgba(6, 182, 212, 0.12)',
-      textColor: '#a5f3fc',
-      vertices: [
-        [20, 28, 52],
-        [20, 8, 72],
-        [5, 10, 85],
-        [5, 33, 62],
-      ],
-      labelPosition: [12, 20, 68],
-      description: 'Plagioclase-dominant with subordinate alkali feldspar and minor quartz.',
-    },
-    {
-      id: 'quartz-diorite-gabbro',
-      name: 'Quartz Diorite / Gabbro / Anorthosite',
-      code: '10*',
-      color: '#0284c7',
-      fillColor: 'rgba(2, 132, 199, 0.12)',
-      textColor: '#7dd3fc',
-      vertices: [
-        [20, 8, 72],
-        [20, 0, 80],
-        [5, 0, 95],
-        [5, 10, 85],
-      ],
-      labelPosition: [12, 4, 84],
-      description: 'Mafic intrusive rock with 5–20% quartz and almost exclusively plagioclase.',
-    },
-    {
-      id: 'diorite-gabbro-anorthosite',
-      name: 'Diorite / Gabbro / Anorthosite',
-      code: '10',
-      color: '#0f766e',
-      fillColor: 'rgba(15, 118, 110, 0.15)',
-      textColor: '#99f6e4',
-      vertices: [
-        [5, 10, 85],
-        [5, 0, 95],
-        [0, 0, 100],
-        [0, 10, 90],
-      ],
-      labelPosition: [2, 4, 94],
-      description: 'Classic silica-saturated mafic plutonic rocks (<5% quartz).',
-    },
-    {
-      id: 'syenite-monzonite-base',
-      name: 'Syenite / Monzonite / Monzodiorite',
-      code: '6-9',
-      color: '#b45309',
-      fillColor: 'rgba(180, 83, 9, 0.15)',
-      textColor: '#fef3c7',
-      vertices: [
-        [5, 95, 0],
-        [5, 10, 85],
-        [0, 10, 90],
-        [0, 100, 0],
-      ],
-      labelPosition: [2, 50, 48],
-      description: 'Low-quartz intrusive rocks with alkali feldspar and plagioclase.',
-    },
-  ],
-  projectOxides: (oxides: OxideComposition) => {
-    // Q-A-P derived from the CIPW norm, using the shared engine rather than a
-    // second inline implementation. The previous inline version applied
-    // formula weights of 278.33 per mole K2O for orthoclase and 262.22 per
-    // mole Na2O for albite; both are per-mole-of-feldspar values, and one
-    // mole of K2O or Na2O yields TWO moles of feldspar. A and P were
-    // therefore on inconsistent bases and every point was displaced toward P.
-    const norm = calculateCIPWNorm(oxides);
-
-    const wtQ = (norm.Q as number) || 0;
-    const or = (norm.Or as number) || 0;
-    const ab = (norm.Ab as number) || 0;
-    const an = (norm.An as number) || 0;
-
-    // IUGS rule: plagioclase more sodic than An05 counts as alkali feldspar.
-    // Split albite by the normative anorthite content rather than by an
-    // arbitrary fixed fraction.
-    const anContent = an + ab > 0 ? (an / (an + ab)) * 100 : 0;
-    const abToA = anContent < 5 ? ab : 0;
-    const abToP = anContent < 5 ? 0 : ab;
-
-    const wtA = or + abToA;
-    const wtP = an + abToP;
-
-    const sum = wtQ + wtA + wtP;
-    if (sum <= 0.01) return { a: 33.3, b: 33.3, c: 33.4, fieldName: 'Undetermined' };
-
-    const normQ = (wtQ / sum) * 100;
-    const normA = (wtA / sum) * 100;
-    const normP = (wtP / sum) * 100;
-
-    let field = 'Granitoid';
-    if (normQ > 90) field = 'Quartzolite (Silexite)';
-    else if (normQ > 60) field = 'Quartz-rich Granitoid';
-    else if (normQ > 20) {
-      const pRatio = normP / (normA + normP);
-      if (pRatio < 0.1) field = 'Alkali-feldspar Granite';
-      else if (pRatio < 0.35) field = 'Syenogranite';
-      else if (pRatio < 0.65) field = 'Monzogranite';
-      else if (pRatio < 0.9) field = 'Granodiorite';
-      else field = 'Tonalite';
-    } else {
-      const pRatio = normP / (normA + normP);
-      if (pRatio > 0.9) field = normQ > 5 ? 'Quartz Diorite / Gabbro' : 'Diorite / Gabbro';
-      else if (pRatio > 0.65) field = normQ > 5 ? 'Quartz Monzodiorite' : 'Monzodiorite';
-      else if (pRatio > 0.35) field = normQ > 5 ? 'Quartz Monzonite' : 'Monzonite';
-      else if (pRatio > 0.1) field = normQ > 5 ? 'Quartz Syenite' : 'Syenite';
-      else field = normQ > 5 ? 'Quartz Alkali-feldspar Syenite' : 'Alkali-feldspar Syenite';
-    }
-
-    return {
-      a: normQ, // Top apex (Q)
-      b: normA, // Bottom-Left (A)
-      c: normP, // Bottom-Right (P)
-      fieldName: field,
-    };
-  },
+  fields: iugsPolygons('plutonic', 'Q'),
+  projectOxides: projectIugs('plutonic', 'Q'),
 };
 
 // =============================================================
@@ -1179,174 +1023,8 @@ export const QAPF_VOLCANIC_CONFIG: TernarySystemConfig = {
     'The international IUGS modal/normative mineralogical classification for extrusive volcanic igneous rocks containing >10% felsic minerals.',
   referenceAuthor: 'Streckeisen (1978, 1979) / Le Maitre et al. (2002)',
   apices: QAPF_PLUTONIC_CONFIG.apices,
-  fields: [
-    {
-      id: 'qz-rich-rhyolite',
-      name: 'Quartz-rich Rhyolite',
-      code: '2',
-      color: '#94a3b8',
-      fillColor: 'rgba(148, 163, 184, 0.12)',
-      textColor: '#e2e8f0',
-      vertices: [
-        [100, 0, 0],
-        [60, 40, 0],
-        [60, 0, 40],
-      ],
-      labelPosition: [75, 12, 13],
-      description: 'Extremely quartz-rich rhyolite (>60% modal/normative quartz).',
-    },
-    {
-      id: 'rhyolite',
-      name: 'Rhyolite (Alkali-feldspar & True Rhyolite)',
-      code: '3',
-      color: '#f59e0b',
-      fillColor: 'rgba(245, 158, 11, 0.14)',
-      textColor: '#fde68a',
-      vertices: [
-        [60, 40, 0],
-        [60, 14, 26],
-        [20, 28, 52],
-        [20, 80, 0],
-      ],
-      labelPosition: [38, 42, 20],
-      description: 'High-silica volcanic rock with dominant alkali feldspar or quartz-phenocrysts.',
-    },
-    {
-      id: 'dacite',
-      name: 'Dacite',
-      code: '4',
-      color: '#0284c7',
-      fillColor: 'rgba(2, 132, 199, 0.14)',
-      textColor: '#bae6fd',
-      vertices: [
-        [60, 14, 26],
-        [60, 0, 40],
-        [20, 0, 80],
-        [20, 28, 52],
-      ],
-      labelPosition: [38, 10, 52],
-      description: 'Quartz-rich volcanic rock dominated by plagioclase feldspar.',
-    },
-    {
-      id: 'trachyte-alkali',
-      name: 'Alkali-feldspar Trachyte',
-      code: '6',
-      color: '#ea580c',
-      fillColor: 'rgba(234, 88, 12, 0.12)',
-      textColor: '#fed7aa',
-      vertices: [
-        [20, 80, 0],
-        [20, 72, 8],
-        [0, 90, 10],
-        [0, 100, 0],
-      ],
-      labelPosition: [8, 88, 4],
-      description: 'Alkali-rich volcanic rock with <20% quartz and >90% alkali feldspar.',
-    },
-    {
-      id: 'trachyte-proper',
-      name: 'Trachyte',
-      code: '7',
-      color: '#d97706',
-      fillColor: 'rgba(217, 119, 6, 0.12)',
-      textColor: '#fde68a',
-      vertices: [
-        [20, 72, 8],
-        [20, 52, 28],
-        [0, 65, 35],
-        [0, 90, 10],
-      ],
-      labelPosition: [8, 68, 24],
-      description: 'Intermediate felsic volcanic rock with alkali feldspar > plagioclase.',
-    },
-    {
-      id: 'latite',
-      name: 'Latite',
-      code: '8',
-      color: '#ec4899',
-      fillColor: 'rgba(236, 72, 153, 0.12)',
-      textColor: '#fbcfe8',
-      vertices: [
-        [20, 52, 28],
-        [20, 28, 52],
-        [0, 35, 65],
-        [0, 65, 35],
-      ],
-      labelPosition: [8, 44, 48],
-      description: 'Volcanic equivalent of monzonite with subequal alkali feldspar and plagioclase.',
-    },
-    {
-      id: 'trachyandesite-volc',
-      name: 'Trachyandesite / Basaltic Trachyandesite',
-      code: '9',
-      color: '#8b5cf6',
-      fillColor: 'rgba(139, 92, 246, 0.12)',
-      textColor: '#ddd6fe',
-      vertices: [
-        [20, 28, 52],
-        [20, 8, 72],
-        [0, 10, 90],
-        [0, 35, 65],
-      ],
-      labelPosition: [8, 20, 72],
-      description: 'Intermediate volcanic rock with plagioclase > alkali feldspar and moderate alkalis.',
-    },
-    {
-      id: 'andesite-basalt-volc',
-      name: 'Andesite / Basalt',
-      code: '10',
-      color: '#06b6d4',
-      fillColor: 'rgba(6, 182, 212, 0.12)',
-      textColor: '#a5f3fc',
-      vertices: [
-        [20, 8, 72],
-        [20, 0, 80],
-        [0, 0, 100],
-        [0, 10, 90],
-      ],
-      labelPosition: [8, 4, 88],
-      description: 'Sub-alkaline and calc-alkaline volcanic rocks with plagioclase forming >90% of total feldspars.',
-    },
-  ],
-  projectOxides: (oxides: OxideComposition) => {
-    const cipw = calculateCIPWNorm(oxides);
-    const q = cipw.Q || 0;
-    const or = cipw.Or || 0;
-    const ab = cipw.Ab || 0;
-    const an = cipw.An || 0;
-
-    const { a: wtA, p: wtP } = feldsparAP(or, ab, an);
-    const wtQ = q;
-    const sum = wtQ + wtA + wtP;
-
-    if (sum <= 0.01) return { a: 33.3, b: 33.3, c: 33.3, fieldName: 'Undetermined' };
-
-    const normQ = (wtQ / sum) * 100;
-    const normA = (wtA / sum) * 100;
-    const normP = (wtP / sum) * 100;
-
-    let field = 'Volcanic Rock';
-    if (normQ > 60) field = 'Quartz-rich Rhyolite';
-    else if (normQ > 20) {
-      const pRatio = normP / (normA + normP || 1);
-      if (pRatio < 0.65) field = 'Rhyolite';
-      else field = 'Dacite';
-    } else {
-      const pRatio = normP / (normA + normP || 1);
-      if (pRatio < 0.10) field = 'Alkali-feldspar Trachyte';
-      else if (pRatio < 0.35) field = 'Trachyte';
-      else if (pRatio < 0.65) field = 'Latite';
-      else if (pRatio < 0.90) field = 'Trachyandesite';
-      else field = 'Andesite / Basalt';
-    }
-
-    return {
-      a: normQ,
-      b: normA,
-      c: normP,
-      fieldName: field,
-    };
-  },
+  fields: iugsPolygons('volcanic', 'Q'),
+  projectOxides: projectIugs('volcanic', 'Q'),
 };
 
 export const APF_PLUTONIC_CONFIG: TernarySystemConfig = {
@@ -1379,209 +1057,8 @@ export const APF_PLUTONIC_CONFIG: TernarySystemConfig = {
       oxideFormula: 'CaAl2Si2O8 + NaAlSi3O8',
     },
   },
-  fields: [
-    {
-      id: 'foidolite',
-      name: 'Foidolite (Ijolite / Urtite / Melteigite)',
-      code: '15',
-      color: '#e11d48',
-      fillColor: 'rgba(225, 29, 72, 0.16)',
-      textColor: '#fecdd3',
-      vertices: [
-        [100, 0, 0],
-        [60, 40, 0],
-        [60, 0, 40],
-      ],
-      labelPosition: [75, 12, 13],
-      description: 'Plutonic rocks with >60% feldspathoids (Nepheline, Leucite).',
-    },
-    {
-      id: 'foid-syenite',
-      name: 'Foid Syenite (Nepheline Syenite)',
-      code: '11',
-      color: '#f59e0b',
-      fillColor: 'rgba(245, 158, 11, 0.13)',
-      textColor: '#fde68a',
-      vertices: [
-        [60, 40, 0],
-        [60, 36, 4],
-        [10, 81, 9],
-        [10, 90, 0],
-      ],
-      labelPosition: [35, 60, 5],
-      description: 'Feldspathoid syenite with 10–60% foids and dominant alkali feldspar.',
-    },
-    {
-      id: 'foid-monzosyenite',
-      name: 'Foid Monzosyenite',
-      code: '12',
-      color: '#f97316',
-      fillColor: 'rgba(249, 115, 22, 0.13)',
-      textColor: '#fed7aa',
-      vertices: [
-        [60, 36, 4],
-        [60, 26, 14],
-        [10, 58.5, 31.5],
-        [10, 81, 9],
-      ],
-      labelPosition: [35, 45, 20],
-      description: 'Foid-bearing plutonic rock with alkali feldspar > plagioclase.',
-    },
-    {
-      id: 'foid-monzodiorite',
-      name: 'Foid Monzodiorite / Monzogabbro (Essexite)',
-      code: '13',
-      color: '#a855f7',
-      fillColor: 'rgba(168, 85, 247, 0.13)',
-      textColor: '#e9d5ff',
-      vertices: [
-        [60, 26, 14],
-        [60, 14, 26],
-        [10, 31.5, 58.5],
-        [10, 58.5, 31.5],
-      ],
-      labelPosition: [35, 28, 37],
-      description: 'Subequal alkali feldspar and plagioclase with 10–60% foids.',
-    },
-    {
-      id: 'foid-diorite-gabbro',
-      name: 'Foid Diorite / Foid Gabbro (Theralite)',
-      code: '14',
-      color: '#06b6d4',
-      fillColor: 'rgba(6, 182, 212, 0.13)',
-      textColor: '#a5f3fc',
-      vertices: [
-        [60, 14, 26],
-        [60, 0, 40],
-        [10, 0, 90],
-        [10, 31.5, 58.5],
-      ],
-      labelPosition: [35, 8, 57],
-      description: 'Foid rock dominated by plagioclase (Anorthosite / Gabbro / Diorite affinities).',
-    },
-    {
-      id: 'foid-bearing-alkali-syenite',
-      name: 'Foid-bearing Alkali-feldspar Syenite',
-      code: '6*',
-      color: '#eab308',
-      fillColor: 'rgba(234, 179, 8, 0.12)',
-      textColor: '#fef08a',
-      vertices: [
-        [10, 90, 0],
-        [10, 81, 9],
-        [0, 90, 10],
-        [0, 100, 0],
-      ],
-      labelPosition: [5, 92, 3],
-      description: '<10% foids with >90% alkali feldspar.',
-    },
-    {
-      id: 'foid-bearing-syenite',
-      name: 'Foid-bearing Syenite',
-      code: '7*',
-      color: '#d97706',
-      fillColor: 'rgba(217, 119, 6, 0.12)',
-      textColor: '#fde68a',
-      vertices: [
-        [10, 81, 9],
-        [10, 58.5, 31.5],
-        [0, 65, 35],
-        [0, 90, 10],
-      ],
-      labelPosition: [5, 74, 21],
-      description: '<10% foids with alkali feldspar > plagioclase.',
-    },
-    {
-      id: 'foid-bearing-monzonite',
-      name: 'Foid-bearing Monzonite',
-      code: '8*',
-      color: '#ec4899',
-      fillColor: 'rgba(236, 72, 153, 0.12)',
-      textColor: '#fbcfe8',
-      vertices: [
-        [10, 58.5, 31.5],
-        [10, 31.5, 58.5],
-        [0, 35, 65],
-        [0, 65, 35],
-      ],
-      labelPosition: [5, 48, 47],
-      description: '<10% foids with subequal feldspars.',
-    },
-    {
-      id: 'foid-bearing-monzodiorite',
-      name: 'Foid-bearing Monzodiorite / Monzogabbro',
-      code: '9*',
-      color: '#8b5cf6',
-      fillColor: 'rgba(139, 92, 246, 0.12)',
-      textColor: '#ddd6fe',
-      vertices: [
-        [10, 31.5, 58.5],
-        [10, 9, 81],
-        [0, 10, 90],
-        [0, 35, 65],
-      ],
-      labelPosition: [5, 21, 74],
-      description: '<10% foids with plagioclase > alkali feldspar.',
-    },
-    {
-      id: 'foid-bearing-diorite-gabbro',
-      name: 'Foid-bearing Diorite / Gabbro',
-      code: '10*',
-      color: '#3b82f6',
-      fillColor: 'rgba(59, 130, 246, 0.12)',
-      textColor: '#bfdbfe',
-      vertices: [
-        [10, 9, 81],
-        [10, 0, 90],
-        [0, 0, 100],
-        [0, 10, 90],
-      ],
-      labelPosition: [5, 5, 90],
-      description: '<10% foids with plagioclase constituting >90% of feldspars.',
-    },
-  ],
-  projectOxides: (oxides: OxideComposition) => {
-    const cipw = calculateCIPWNorm(oxides);
-    const or = cipw.Or || 0;
-    const ab = cipw.Ab || 0;
-    const an = cipw.An || 0;
-    const ne = cipw.Ne || 0;
-    const lc = cipw.Lc || 0;
-
-    const fVal = ne + lc;
-    const { a: aVal, p: pVal } = feldsparAP(or, ab, an);
-    const sum = fVal + aVal + pVal;
-
-    if (sum <= 0.01) return { a: 33.3, b: 33.3, c: 33.3, fieldName: 'Undetermined' };
-
-    const normF = (fVal / sum) * 100;
-    const normA = (aVal / sum) * 100;
-    const normP = (pVal / sum) * 100;
-
-    let field = 'Foid-bearing Plutonic Rock';
-    if (normF > 60) field = 'Foidolite (Ijolite/Urtite)';
-    else if (normF > 10) {
-      const pRatio = normP / (normA + normP || 1);
-      if (pRatio < 0.10) field = 'Foid Syenite';
-      else if (pRatio < 0.35) field = 'Foid Monzosyenite';
-      else if (pRatio < 0.65) field = 'Foid Monzodiorite / Essexite';
-      else field = 'Foid Diorite / Gabbro / Theralite';
-    } else {
-      const pRatio = normP / (normA + normP || 1);
-      if (pRatio < 0.10) field = 'Foid-bearing Alkali-feldspar Syenite';
-      else if (pRatio < 0.35) field = 'Foid-bearing Syenite';
-      else if (pRatio < 0.65) field = 'Foid-bearing Monzonite';
-      else if (pRatio < 0.90) field = 'Foid-bearing Monzodiorite';
-      else field = 'Foid-bearing Diorite / Gabbro';
-    }
-
-    return {
-      a: normF,
-      b: normA,
-      c: normP,
-      fieldName: field,
-    };
-  },
+  fields: iugsPolygons('plutonic', 'F'),
+  projectOxides: projectIugs('plutonic', 'F'),
 };
 
 export const APF_VOLCANIC_CONFIG: TernarySystemConfig = {
@@ -1592,185 +1069,17 @@ export const APF_VOLCANIC_CONFIG: TernarySystemConfig = {
     'The lower triangle of the IUGS QAPF double diagram for silica-undersaturated volcanic rocks containing feldspathoids (Phonolite, Tephrite, Basanite, Foidite/Nephelinite).',
   referenceAuthor: 'Le Maitre et al. (2002) / Le Bas & Streckeisen (1991)',
   apices: APF_PLUTONIC_CONFIG.apices,
-  fields: [
-    {
-      id: 'foidite-volc',
-      name: 'Foidite (Nephelinite / Leucitite / Melilitite)',
-      code: "15'",
-      color: '#e11d48',
-      fillColor: 'rgba(225, 29, 72, 0.16)',
-      textColor: '#fecdd3',
-      vertices: [
-        [100, 0, 0],
-        [60, 40, 0],
-        [60, 0, 40],
-      ],
-      labelPosition: [75, 12, 13],
-      description: 'Extrusive rocks with >60% feldspathoids (Nephelinite, Leucitite).',
-    },
-    {
-      id: 'phonolite',
-      name: 'Phonolite',
-      code: "11'",
-      color: '#f59e0b',
-      fillColor: 'rgba(245, 158, 11, 0.14)',
-      textColor: '#fde68a',
-      vertices: [
-        [60, 40, 0],
-        [60, 24, 16],
-        [10, 54, 36],
-        [10, 90, 0],
-      ],
-      labelPosition: [35, 52, 13],
-      description: 'Silica-undersaturated felsic volcanic rock with dominant alkali feldspar and 10–60% foids.',
-    },
-    {
-      id: 'tephritic-phonolite',
-      name: 'Tephritic Phonolite',
-      code: "12'",
-      color: '#f97316',
-      fillColor: 'rgba(249, 115, 22, 0.14)',
-      textColor: '#fed7aa',
-      vertices: [
-        [60, 24, 16],
-        [60, 14, 26],
-        [10, 31.5, 58.5],
-        [10, 54, 36],
-      ],
-      labelPosition: [35, 30, 35],
-      description: 'Intermediate foid-bearing volcanic rock with alkali feldspar subequal or slightly less than plagioclase.',
-    },
-    {
-      id: 'phonolitic-tephrite',
-      name: 'Phonolitic Tephrite / Phonolitic Basanite',
-      code: "13'",
-      color: '#a855f7',
-      fillColor: 'rgba(168, 85, 247, 0.14)',
-      textColor: '#e9d5ff',
-      vertices: [
-        [60, 14, 26],
-        [60, 4, 36],
-        [10, 9, 81],
-        [10, 31.5, 58.5],
-      ],
-      labelPosition: [35, 14, 51],
-      description: 'Plagioclase-rich foid volcanic rock with 10–60% foids (basanite if Ol > 10%).',
-    },
-    {
-      id: 'tephrite-basanite',
-      name: 'Tephrite (ol < 10%) / Basanite (ol > 10%)',
-      code: "14'",
-      color: '#06b6d4',
-      fillColor: 'rgba(6, 182, 212, 0.14)',
-      textColor: '#a5f3fc',
-      vertices: [
-        [60, 4, 36],
-        [60, 0, 40],
-        [10, 0, 90],
-        [10, 9, 81],
-      ],
-      labelPosition: [35, 3, 62],
-      description: 'Mafic volcanic rocks with 10–60% foids and plagioclase constituting >90% of feldspars.',
-    },
-    {
-      id: 'foid-bearing-trachyte',
-      name: 'Foid-bearing Trachyte',
-      code: "6'/7'",
-      color: '#eab308',
-      fillColor: 'rgba(234, 179, 8, 0.12)',
-      textColor: '#fef08a',
-      vertices: [
-        [10, 90, 0],
-        [10, 58.5, 31.5],
-        [0, 65, 35],
-        [0, 100, 0],
-      ],
-      labelPosition: [5, 78, 17],
-      description: 'Trachytic rock with <10% feldspathoids.',
-    },
-    {
-      id: 'foid-bearing-latite',
-      name: 'Foid-bearing Latite',
-      code: "8'",
-      color: '#ec4899',
-      fillColor: 'rgba(236, 72, 153, 0.12)',
-      textColor: '#fbcfe8',
-      vertices: [
-        [10, 58.5, 31.5],
-        [10, 31.5, 58.5],
-        [0, 35, 65],
-        [0, 65, 35],
-      ],
-      labelPosition: [5, 48, 47],
-      description: 'Latite with <10% feldspathoids.',
-    },
-    {
-      id: 'foid-bearing-andesite-basalt',
-      name: 'Foid-bearing Andesite / Basalt',
-      code: "9'/10'",
-      color: '#3b82f6',
-      fillColor: 'rgba(59, 130, 246, 0.12)',
-      textColor: '#bfdbfe',
-      vertices: [
-        [10, 31.5, 58.5],
-        [10, 0, 90],
-        [0, 0, 100],
-        [0, 35, 65],
-      ],
-      labelPosition: [5, 16, 79],
-      description: 'Basalt or andesite containing minor (<10%) feldspathoids.',
-    },
-  ],
-  projectOxides: (oxides: OxideComposition) => {
-    const cipw = calculateCIPWNorm(oxides);
-    const or = cipw.Or || 0;
-    const ab = cipw.Ab || 0;
-    const an = cipw.An || 0;
-    const ne = cipw.Ne || 0;
-    const lc = cipw.Lc || 0;
-    const ol = cipw.Ol || 0;
-
-    const fVal = ne + lc;
-    const { a: aVal, p: pVal } = feldsparAP(or, ab, an);
-    const sum = fVal + aVal + pVal;
-
-    if (sum <= 0.01) return { a: 33.3, b: 33.3, c: 33.3, fieldName: 'Undetermined' };
-
-    const normF = (fVal / sum) * 100;
-    const normA = (aVal / sum) * 100;
-    const normP = (pVal / sum) * 100;
-
-    let field = 'Foid-bearing Volcanic Rock';
-    if (normF > 60) field = 'Foidite (Nephelinite/Leucitite)';
-    else if (normF > 10) {
-      const pRatio = normP / (normA + normP || 1);
-      if (pRatio < 0.40) field = 'Phonolite';
-      else if (pRatio < 0.65) field = 'Tephritic Phonolite';
-      else if (pRatio < 0.90) field = ol > 10 ? 'Phonolitic Basanite' : 'Phonolitic Tephrite';
-      else field = ol > 10 ? 'Basanite' : 'Tephrite';
-    } else {
-      const pRatio = normP / (normA + normP || 1);
-      if (pRatio < 0.35) field = 'Foid-bearing Trachyte';
-      else if (pRatio < 0.65) field = 'Foid-bearing Latite';
-      else field = 'Foid-bearing Andesite / Basalt';
-    }
-
-    return {
-      a: normF,
-      b: normA,
-      c: normP,
-      fieldName: field,
-    };
-  },
+  fields: iugsPolygons('volcanic', 'F'),
+  projectOxides: projectIugs('volcanic', 'F'),
 };
 
 export const BASALT_TETRAHEDRON_CONFIG: TernarySystemConfig = {
   id: 'basalt-tetrahedron',
-  name: 'Basalt Tetrahedron (Yoder & Tilley)',
+  name: 'Basalt Tetrahedron (schematic)',
   subtitle: 'Diopside (Di) – Olivine (Ol) – Silica Saturation (Qz / Ne Index)',
   description:
-    'The foundational petrological Basalt Tetrahedron of Yoder & Tilley (1962). Illustrates the critical thermal divide separating silica-oversaturated Tholeiitic suites from silica-undersaturated Alkaline basalts.',
-  referenceAuthor: 'Yoder & Tilley (1962) / Morse (1980)',
+    'Schematic view after the basalt tetrahedron of Yoder & Tilley (1962), not a true projection of it: quartz and nepheline share one apex, so the drawn fields overlap and are only a guide. The name given to a sample is read from its CIPW norm (Q, Ne, Hy, Ol), not from its position.',
+  referenceAuthor: 'After Yoder & Tilley (1962); Morse (1980)',
   apices: {
     top: {
       id: 'Di',
@@ -1915,7 +1224,7 @@ export const BASALT_TETRAHEDRON_CONFIG: TernarySystemConfig = {
     else if (q > 0.5) field = 'Quartz Tholeiite (Silica Oversaturated)';
     else if (ne > 15) field = 'Nephelinite / Foidite (Strongly Undersaturated)';
     else if (ne > 5) field = 'Basanite / Tephrite (Silica Undersaturated)';
-    else if (ne > 0.1) field = 'Alkali Olivine Basalt (Sub-Alkaline divide)';
+    else if (ne > 0.1) field = 'Alkali Olivine Basalt (Silica Undersaturated)';
     else field = 'Olivine Tholeiite (Silica Saturated)';
 
     return {
@@ -1927,13 +1236,38 @@ export const BASALT_TETRAHEDRON_CONFIG: TernarySystemConfig = {
   },
 };
 
+// Limits after Streckeisen (1973), as drawn in Gillespie & Styles (1999), Fig. 16:
+// olivine 90 and 40%, and a constant 5% of the minor pyroxene (or of olivine).
+const ULTRAMAFIC_FIELDS: Array<[string, string, string, [number, number, number][], string]> = [
+  ['Dunite', 'Dun', '#65a30d', [[100, 0, 0], [90, 10, 0], [90, 0, 10]], 'More than 90% olivine.'],
+  ['Harzburgite', 'Harz', '#0284c7', [[90, 10, 0], [40, 60, 0], [40, 55, 5], [90, 5, 5]], 'Olivine 40–90%, clinopyroxene below 5%: residue of mantle melting.'],
+  ['Lherzolite', 'Lherz', '#10b981', [[90, 5, 5], [40, 55, 5], [40, 5, 55]], 'Olivine 40–90%, both pyroxenes above 5%: fertile upper mantle.'],
+  ['Wehrlite', 'Wehr', '#0f766e', [[90, 5, 5], [40, 5, 55], [40, 0, 60], [90, 0, 10]], 'Olivine 40–90%, orthopyroxene below 5%.'],
+  ['Olivine Orthopyroxenite', 'Ol-Opx', '#6366f1', [[40, 60, 0], [10, 90, 0], [5, 90, 5], [40, 55, 5]], 'Olivine 5–40%, clinopyroxene below 5%.'],
+  ['Olivine Websterite', 'Ol-Web', '#8b5cf6', [[40, 55, 5], [5, 90, 5], [5, 5, 90], [40, 5, 55]], 'Olivine 5–40%, both pyroxenes above 5%.'],
+  ['Olivine Clinopyroxenite', 'Ol-Cpx', '#a855f7', [[40, 5, 55], [5, 5, 90], [10, 0, 90], [40, 0, 60]], 'Olivine 5–40%, orthopyroxene below 5%.'],
+  ['Orthopyroxenite', 'Opx', '#3b82f6', [[10, 90, 0], [0, 100, 0], [0, 90, 10]], 'More than 90% orthopyroxene.'],
+  ['Websterite', 'Web', '#ec4899', [[5, 90, 5], [0, 90, 10], [0, 10, 90], [5, 5, 90]], 'Both pyroxenes, olivine below 5%.'],
+  ['Clinopyroxenite', 'Cpx', '#059669', [[10, 0, 90], [0, 10, 90], [0, 0, 100]], 'More than 90% clinopyroxene.'],
+];
+
+/** IUGS ultramafic name from Ol + Opx + Cpx = 100. */
+export function ultramaficName(ol: number, opx: number, cpx: number): string {
+  if (ol > 90) return 'Dunite';
+  if (opx > 90) return 'Orthopyroxenite';
+  if (cpx > 90) return 'Clinopyroxenite';
+  if (ol >= 40) return cpx < 5 ? 'Harzburgite' : opx < 5 ? 'Wehrlite' : 'Lherzolite';
+  if (ol < 5) return 'Websterite';
+  return cpx < 5 ? 'Olivine Orthopyroxenite' : opx < 5 ? 'Olivine Clinopyroxenite' : 'Olivine Websterite';
+}
+
 export const ULTRAMAFIC_CONFIG: TernarySystemConfig = {
   id: 'ultramafic',
   name: 'Ultramafic Rock Classification',
   subtitle: 'Olivine (Ol) – Orthopyroxene (Opx) – Clinopyroxene (Cpx)',
   description:
     'IUGS classification for mantle and cumulate ultramafic rocks (Dunite, Harzburgite, Lherzolite, Wehrlite, Pyroxenites).',
-  referenceAuthor: 'IUGS Subcommission (1973)',
+  referenceAuthor: 'Streckeisen (1973) / IUGS',
   apices: {
     top: {
       id: 'Ol',
@@ -1954,103 +1288,28 @@ export const ULTRAMAFIC_CONFIG: TernarySystemConfig = {
       color: '#10b981',
     },
   },
-  fields: [
-    {
-      id: 'dunite',
-      name: 'Dunite (>90% Ol)',
-      code: 'Dun',
-      color: '#65a30d',
-      fillColor: 'rgba(101, 163, 13, 0.18)',
-      textColor: '#bef264',
-      vertices: [
-        [100, 0, 0],
-        [90, 10, 0],
-        [90, 0, 10],
-      ],
-      labelPosition: [94, 3, 3],
-      description: 'Mantle olivine cumulate rock (>90% olivine).',
-    },
-    {
-      id: 'harzburgite',
-      name: 'Harzburgite',
-      code: 'Harz',
-      color: '#0284c7',
-      fillColor: 'rgba(2, 132, 199, 0.12)',
-      textColor: '#bae6fd',
-      vertices: [
-        [90, 10, 0],
-        [40, 60, 0],
-        [40, 54, 6],
-        [90, 5, 5],
-      ],
-      labelPosition: [60, 35, 5],
-      description: 'Depleted residue of mantle melting consisting of olivine + orthopyroxene.',
-    },
-    {
-      id: 'lherzolite',
-      name: 'Lherzolite',
-      code: 'Lherz',
-      color: '#10b981',
-      fillColor: 'rgba(16, 185, 129, 0.12)',
-      textColor: '#a7f3d0',
-      vertices: [
-        [90, 5, 5],
-        [40, 54, 6],
-        [40, 6, 54],
-        [90, 0, 10],
-      ],
-      labelPosition: [60, 20, 20],
-      description: 'Fertile upper mantle peridotite containing both orthopyroxene and clinopyroxene.',
-    },
-    {
-      id: 'wehrlite',
-      name: 'Wehrlite',
-      code: 'Wehr',
-      color: '#059669',
-      fillColor: 'rgba(5, 150, 105, 0.12)',
-      textColor: '#6ee7b7',
-      vertices: [
-        [90, 0, 10],
-        [40, 6, 54],
-        [40, 0, 60],
-      ],
-      labelPosition: [55, 2, 43],
-      description: 'Mantle peridotite dominated by olivine and clinopyroxene.',
-    },
-    {
-      id: 'pyroxenite-zone',
-      name: 'Pyroxenites (Websterite / Opx-ite / Cpx-ite)',
-      code: 'Pyx',
-      color: '#6366f1',
-      fillColor: 'rgba(99, 102, 241, 0.12)',
-      textColor: '#c7d2fe',
-      vertices: [
-        [40, 60, 0],
-        [40, 0, 60],
-        [0, 0, 100],
-        [0, 100, 0],
-      ],
-      labelPosition: [15, 42, 43],
-      description: 'Ultramafic rocks dominated by pyroxenes with <40% olivine.',
-    },
-  ],
+  fields: ULTRAMAFIC_FIELDS.map(([name, code, color, vertices, description]) => ({
+    id: `um-${code}`,
+    name,
+    code,
+    color,
+    fillColor: `${color}1f`,
+    textColor: `color-mix(in srgb, ${color} 55%, white)`,
+    vertices,
+    labelPosition: [0, 1, 2].map((k) => vertices.reduce((t, v) => t + v[k], 0) / vertices.length) as [number, number, number],
+    description,
+  })),
   projectOxides: (oxides: OxideComposition) => {
-    // Normative Ol, Opx (= Hy) and Cpx (= Di) from the shared CIPW norm,
-    // which handles every iron form, instead of an ad-hoc partition of molar
-    // oxides. The field is read from this diagram's own polygons.
+    // Normative Ol, Opx (= Hy) and Cpx (= Di) from the shared CIPW norm, which
+    // handles every iron form, instead of an ad-hoc partition of molar oxides.
     const norm = calculateCIPWNorm(oxides);
     const ol = (norm.Ol as number) || 0;
     const opx = (norm.Hy as number) || 0;
     const cpx = (norm.Di as number) || 0;
-
     const sum = ol + opx + cpx;
     if (sum <= 0.001) return { a: 33.3, b: 33.3, c: 33.3, fieldName: 'Undetermined' };
-
     const pt = { a: (ol / sum) * 100, b: (opx / sum) * 100, c: (cpx / sum) * 100 };
-    const hit = ULTRAMAFIC_CONFIG.fields.find((fd) =>
-      pointInPolygon(pt.b, pt.c, fd.vertices.map((v) => [v[1], v[2]] as [number, number]))
-    );
-    return { ...pt, fieldName: hit ? hit.name : ol >= 40 ? 'Peridotite' : 'Pyroxenite' };
+    return { ...pt, fieldName: ultramaficName(pt.a, pt.b, pt.c) };
   },
 };
 
@@ -2103,7 +1362,7 @@ const acfTriangle = (
   name,
   color,
   fillColor: `${color}26`,
-  textColor: color,
+  textColor: `color-mix(in srgb, ${color} 55%, white)`,
   vertices,
   labelPosition: [0, 1, 2].map((k) => vertices.reduce((s, v) => s + v[k], 0) / 3) as [number, number, number],
   description,

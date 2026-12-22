@@ -7,6 +7,8 @@ import {
   FELDSPAR_CONFIG,
   QAPF_PLUTONIC_CONFIG,
   TERNARY_SYSTEMS_MAP,
+  iugsName,
+  ultramaficName,
   ternaryToCartesian,
   cartesianToTernary,
 } from './ternaryCalculations';
@@ -402,5 +404,34 @@ describe('projections use shared iron, norm and IUGS rules', () => {
     // A = 1 - 0.5 = 0.5, F = 1, M = 1
     expect(r.a).toBeCloseTo(20, 6);
     expect(r.b).toBeCloseTo(40, 6);
+  });
+});
+
+describe('IUGS fields: drawing and naming agree and fill the triangle', () => {
+  const area = (v: [number, number, number][]) =>
+    Math.abs(v.reduce((t, p, i) => t + p[1] * v[(i + 1) % v.length][2] - v[(i + 1) % v.length][1] * p[2], 0)) / 100;
+  const cases = [
+    ['qapf-plutonic', (t: number, a: number, p: number) => iugsName('plutonic', { q: t, a, p })],
+    ['qapf-volcanic', (t: number, a: number, p: number) => iugsName('volcanic', { q: t, a, p })],
+    ['apf-plutonic', (t: number, a: number, p: number) => iugsName('plutonic', { f: t, a, p })],
+    ['apf-volcanic', (t: number, a: number, p: number) => iugsName('volcanic', { f: t, a, p })],
+    ['ultramafic', ultramaficName],
+  ] as const;
+  it.each(cases)('%s', (id, nameOf) => {
+    const { fields } = TERNARY_SYSTEMS_MAP[id];
+    for (const f of fields) {
+      const c = [0, 1, 2].map((k) => f.vertices.reduce((t, v) => t + v[k], 0) / f.vertices.length);
+      expect(f.name.split(' / ')[0]).toBe(nameOf(c[0], c[1], c[2]).split(' / ')[0]);
+    }
+    expect(fields.reduce((t, f) => t + area(f.vertices), 0)).toBeCloseTo(100, 6);
+  });
+
+  it('follows the published limits', () => {
+    expect(iugsName('volcanic', { f: 30, a: 45, p: 25 })).toBe('Tephritic Phonolite'); // P/(A+P) = 36%
+    expect(iugsName('volcanic', { f: 30, a: 30, p: 40, ol: 15 })).toBe('Phonolitic Basanite');
+    expect(iugsName('plutonic', { f: 30, a: 42, p: 28 })).toBe('Foid Monzosyenite'); // 40%
+    expect(iugsName('volcanic', { q: 30, a: 65, p: 5 })).toBe('Alkali-feldspar Rhyolite');
+    expect(ultramaficName(60, 34.5, 5.5)).toBe('Lherzolite');
+    expect(ultramaficName(60, 35.5, 4.5)).toBe('Harzburgite');
   });
 });
