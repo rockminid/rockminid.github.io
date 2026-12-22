@@ -172,7 +172,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 }`}
               >
                 {copiedApp ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedApp ? 'Copied!' : 'Copy'}</span>
+                <span aria-live="polite">{copiedApp ? 'Copied!' : 'Copy'}</span>
               </button>
             </div>
           </div>
@@ -189,7 +189,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                   className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-[11px] font-medium flex items-center gap-1 transition-colors"
                 >
                   {copiedSample ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                  <span>{copiedSample ? 'Copied Summary!' : 'Copy Summary'}</span>
+                  <span aria-live="polite">{copiedSample ? 'Copied Summary!' : 'Copy Summary'}</span>
                 </button>
               </div>
               <div className="text-[11px] text-stone-400 font-mono whitespace-pre-line bg-stone-900/80 p-2.5 rounded-lg border border-stone-850">

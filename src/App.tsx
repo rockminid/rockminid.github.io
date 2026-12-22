@@ -56,6 +56,18 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('single');
   const [collectionCount, setCollectionCount] = useState<number>(0);
 
+  // Browser tab, history and bookmarks name the view; Single Sample keeps the
+  // indexed title from index.html.
+  useEffect(() => {
+    const view: Partial<Record<ActiveTab, string>> = {
+      batch: 'Bulk CSV', tas: 'TAS Diagram', ternary: 'Ternary Systems',
+      dataset: 'Reference Library', collection: 'My Collection',
+    };
+    document.title = view[activeTab]
+      ? `${view[activeTab]} · RockMin ID`
+      : 'RockMin ID — Geochemical & Mineral Classifier';
+  }, [activeTab]);
+
   // Benchmark samples are classified AFTER first paint. Running the full
   // batch (CIPW + rock/mineral scoring + stoichiometry for every row) inside
   // a render-phase useMemo blocked the main thread before anything appeared.

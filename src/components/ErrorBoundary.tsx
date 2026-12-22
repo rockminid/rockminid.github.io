@@ -120,7 +120,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               onClick={this.copy}
               className="px-4 py-2.5 min-h-11 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-sm transition-colors"
             >
-              {this.state.copied ? 'Copied' : 'Copy error detail'}
+              <span aria-live="polite">{this.state.copied ? 'Copied' : 'Copy error detail'}</span>
             </button>
             <a
               href="https://github.com/rockminid/rockminid.github.io/issues/new"

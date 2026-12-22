@@ -949,7 +949,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   {copiedId === 'paper' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
+                      <span role="status" className="text-emerald-400">Copied</span>
                     </>
                   ) : (
                     <>
@@ -971,7 +971,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   {copiedId === 'paper-bibtex' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
+                      <span role="status" className="text-emerald-400">Copied</span>
                     </>
                   ) : (
                     <>
@@ -1017,7 +1017,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   {copiedId === 'apa' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
+                      <span role="status" className="text-emerald-400">Copied</span>
                     </>
                   ) : (
                     <>
@@ -1073,7 +1073,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   {copiedId === 'bibtex' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
+                      <span role="status" className="text-emerald-400">Copied</span>
                     </>
                   ) : (
                     <>

@@ -1128,6 +1128,11 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-100 tracking-tight">
                   {bestMatch.reference.name}
                 </h2>
+                {/* Results update as you type: tell screen readers when the
+                    classification itself changes (not on every score tick). */}
+                <p className="sr-only" aria-live="polite">
+                  Best match: {bestMatch.reference.name}
+                </p>
               </div>
 
               {/* Similarity score.
