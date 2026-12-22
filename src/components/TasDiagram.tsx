@@ -4,6 +4,7 @@ import { DiagramExportModal } from './DiagramExportModal';
 import { PlotCustomDataModal, CustomPlottedPoint } from './PlotCustomDataModal';
 import { DiagramTooltip, DiagramTooltipData } from './DiagramTooltip';
 import { OxideComposition } from '../types/geochem';
+import { handlePointKey, tabStopId } from '../utils/diagramKeys';
 
 export interface TASPoint {
   id: string;
@@ -39,6 +40,7 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
   const [isPlotModalOpen, setIsPlotModalOpen] = useState<boolean>(false);
+  const tabStop = tabStopId(points, hoveredPoint?.id, selectedPointId);
   // Chart coordinates:
   // X: SiO2 from 35 to 80 wt%
   // Y: Na2O + K2O from 0 to 16 wt%
@@ -151,6 +153,8 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${width} ${height}`}
+          role="group"
+          aria-label={`TAS diagram, SiO₂ against Na₂O + K₂O, ${points.length} samples plotted. Arrow keys move between samples.`}
           className="w-full max-w-2xl h-auto drop-shadow-sm select-none"
         >
           {/* Diagram Canvas Background */}
@@ -292,6 +296,27 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
             return (
               <g
                 key={pt.id}
+                data-point
+                role={onSelectPoint ? 'button' : 'img'}
+                aria-pressed={onSelectPoint ? isSelected : undefined}
+                aria-label={`${pt.name}${pt.field ? `, ${pt.field}` : ''}: SiO₂ ${pt.sio2.toFixed(2)}, alkalis ${pt.totalAlkalis.toFixed(2)} wt%`}
+                tabIndex={pt.id === tabStop ? 0 : -1}
+                onKeyDown={(e) => handlePointKey(e, () => onSelectPoint?.(pt.id), () => {
+                  setHoveredPoint(null);
+                  setTooltipPos(null);
+                })}
+                onFocus={(e) => {
+                  if (containerRef.current) {
+                    const rect = containerRef.current.getBoundingClientRect();
+                    const dot = e.currentTarget.querySelector('circle')!.getBoundingClientRect();
+                    setTooltipPos({ x: dot.left + dot.width / 2 - rect.left, y: dot.top + dot.height / 2 - rect.top });
+                  }
+                  setHoveredPoint(pt);
+                }}
+                onBlur={() => {
+                  setHoveredPoint(null);
+                  setTooltipPos(null);
+                }}
                 onClick={() => onSelectPoint && onSelectPoint(pt.id)}
                 onMouseEnter={(e) => {
                   if (containerRef.current) {
@@ -383,7 +408,7 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
 
       <div className="w-full flex justify-between items-center text-[11px] text-stone-500 pt-2 border-t border-stone-800/80 mt-1">
         <span>Field boundaries calibrated after IUGS Subcommission on the Systematics of Igneous Rocks</span>
-        <span>Click any dot to inspect geochemical sample</span>
+        <span>Click any dot, or use the arrow keys, to inspect a sample</span>
       </div>
 
       {/* High-Resolution Diagram Export Modal */}

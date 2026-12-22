@@ -15,6 +15,7 @@ import { DiagramExportModal } from './DiagramExportModal';
 import { PlotCustomDataModal, CustomPlottedPoint } from './PlotCustomDataModal';
 import { DiagramTooltip } from './DiagramTooltip';
 import { matchExportColors } from '../utils/exportColors';
+import { handlePointKey, tabStopId } from '../utils/diagramKeys';
 
 interface TernaryDiagramProps {
   system: TernarySystemConfig;
@@ -59,6 +60,8 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
 
   const [hoveredPoint, setHoveredPoint] = useState<TernaryPoint | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
+
+  const tabStop = tabStopId(points, hoveredPoint?.id, selectedPointId);
 
   const isQuad = Boolean(system.isQuadrilateral);
 
@@ -293,6 +296,8 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${width} ${height}`}
+          role="group"
+          aria-label={`${system.name}, ${points.length} samples plotted. Arrow keys move between samples.`}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onTouchMove={handleTouchMove}
@@ -588,6 +593,27 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
             return (
               <g
                 key={pt.id}
+                data-point
+                role={onSelectPoint ? 'button' : 'img'}
+                aria-pressed={onSelectPoint ? isSelected : undefined}
+                aria-label={`${pt.name}${pt.field ? `, ${pt.field}` : ''}: ${system.apices.top.label} ${pt.a.toFixed(1)}, ${system.apices.bottomLeft.label} ${pt.b.toFixed(1)}, ${system.apices.bottomRight.label} ${pt.c.toFixed(1)}%`}
+                tabIndex={pt.id === tabStop ? 0 : -1}
+                onKeyDown={(e) => handlePointKey(e, () => onSelectPoint?.(pt.id), () => {
+                  setHoveredPoint(null);
+                  setTooltipPos(null);
+                })}
+                onFocus={(e) => {
+                  if (containerRef.current) {
+                    const rect = containerRef.current.getBoundingClientRect();
+                    const dot = e.currentTarget.querySelector('circle')!.getBoundingClientRect();
+                    setTooltipPos({ x: dot.left + dot.width / 2 - rect.left, y: dot.top + dot.height / 2 - rect.top });
+                  }
+                  setHoveredPoint(pt);
+                }}
+                onBlur={() => {
+                  setHoveredPoint(null);
+                  setTooltipPos(null);
+                }}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectPoint?.(pt.id);

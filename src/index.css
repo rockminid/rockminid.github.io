@@ -193,3 +193,7 @@ body > #root footer.w-full { padding-bottom: calc(1.5rem + env(safe-area-inset-b
 @media (prefers-reduced-motion: reduce) {
   .animate-in, .animate-fadeIn { animation: none; }
 }
+
+/* Diagram points: ring for keyboard focus only, not after a mouse click. */
+svg [data-point] { outline: none; }
+svg [data-point]:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
