@@ -112,3 +112,10 @@ describe('version is single-sourced', () => {
     expect(offenders, offenders.join('\n')).toEqual([]);
   });
 });
+
+describe('figure export', () => {
+  it('serializes diagrams only through figureSvg, which resolves theme colours', () => {
+    const users = sourceFiles(SRC).filter((f) => readFileSync(f, 'utf8').includes('XMLSerializer'));
+    expect(users.map((f) => f.split(sep).pop())).toEqual(['figureSvg.ts']);
+  });
+});

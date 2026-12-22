@@ -14,7 +14,8 @@ import { Download, Eye, Layers, ZoomIn, ZoomOut, RotateCcw, Plus, Sparkles } fro
 import { DiagramExportModal } from './DiagramExportModal';
 import { PlotCustomDataModal, CustomPlottedPoint } from './PlotCustomDataModal';
 import { DiagramTooltip } from './DiagramTooltip';
-import { matchExportColors } from '../utils/exportColors';
+import { figureSvg } from '../utils/figureSvg';
+import { downloadBlob } from '../utils/download';
 import { handlePointKey, tabStopId } from '../utils/diagramKeys';
 
 interface TernaryDiagramProps {
@@ -197,16 +198,8 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
   // Export SVG utility
   const handleExportSvg = () => {
     if (!svgRef.current) return;
-    const svgData = matchExportColors(new XMLSerializer().serializeToString(svgRef.current));
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    const svgUrl = URL.createObjectURL(svgBlob);
-    const downloadLink = document.createElement('a');
-    downloadLink.href = svgUrl;
-    downloadLink.download = `${system.id}-diagram.svg`;
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    document.body.removeChild(downloadLink);
-    URL.revokeObjectURL(svgUrl);
+    const { data } = figureSvg(svgRef.current, 'white');
+    downloadBlob(new Blob([data], { type: 'image/svg+xml;charset=utf-8' }), `${system.id}-diagram.svg`);
   };
 
   // Generate grid lines
