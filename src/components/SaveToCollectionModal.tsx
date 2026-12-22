@@ -155,7 +155,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
         {/* Content Body */}
         <div className="p-6 space-y-4 overflow-y-auto max-h-[75vh]">
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-rose-950/60 border border-rose-800/60 text-xs text-rose-300 flex items-start gap-2">
+            <div role="alert" className="p-3 rounded-lg bg-rose-950/60 border border-rose-800/60 text-xs text-rose-300 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>

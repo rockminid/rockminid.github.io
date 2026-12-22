@@ -272,6 +272,8 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
   const [parsedFile, setParsedFile] = useState<{ headers: string[]; rows: Record<string, string>[] } | null>(null);
   const [columnMap, setColumnMap] = useState<ColumnMap>({});
   const [showMapping, setShowMapping] = useState<boolean>(false);
+  // Upload problems shown inline (announced to screen readers), not alert().
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
 
   const handleColumnChange = (header: string, key: string) => {
     if (!parsedFile) return;
@@ -284,12 +286,13 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
   // Parse and process CSV text
   const handleProcessCSVText = (csvText: string) => {
     const { headers, rows } = parseCSV(csvText);
+    setUploadNotice(null);
     if (rows.length === 0) {
-      alert('The CSV file does not contain valid data rows.');
+      setUploadNotice('The CSV file does not contain valid data rows.');
       return;
     }
     if (rows.length > BATCH_LIMIT) {
-      alert(
+      setUploadNotice(
         `The file has ${rows.length.toLocaleString()} rows; the first ${BATCH_LIMIT.toLocaleString()} are processed. ` +
           'Split the file, or use scripts/classify-csv.ts from the repository for larger datasets.'
       );
@@ -564,6 +567,13 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
             </p>
           </div>
         </div>
+
+        {uploadNotice && (
+          <div role="alert" className="mt-4 p-3 rounded-lg bg-amber-950/40 border border-amber-800/50 text-xs text-amber-300 flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{uploadNotice}</span>
+          </div>
+        )}
 
         {/* Quick Benchmark Batch Buttons */}
         <div className="mt-4 pt-3 border-t border-stone-800 flex flex-wrap items-center justify-between gap-2">

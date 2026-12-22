@@ -29,6 +29,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   const [customFilename, setCustomFilename] = useState<string>(defaultFilename);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
@@ -41,6 +42,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   };
 
   const handleExport = async () => {
+    setExportError(null);
     if (!svgRef.current) return;
     setIsExporting(true);
 
@@ -147,7 +149,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
         img.onerror = () => {
           URL.revokeObjectURL(blobUrl);
           setIsExporting(false);
-          alert('Failed to render diagram image. Please try SVG format.');
+          setExportError('Failed to render the diagram image. Please try SVG format.');
         };
         img.src = blobUrl;
         return;
@@ -159,7 +161,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
     } catch (err) {
       console.error('Export error:', err);
       setIsExporting(false);
-      alert('An error occurred during figure export.');
+      setExportError('An error occurred during figure export.');
     }
   };
 
@@ -347,6 +349,11 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
         </div>
 
         {/* Actions */}
+        {exportError && (
+          <p role="alert" className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/50 rounded-lg p-2.5">
+            {exportError}
+          </p>
+        )}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-800">
           <button
             type="button"
