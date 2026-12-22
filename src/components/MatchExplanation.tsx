@@ -26,6 +26,9 @@ interface Props {
   className?: string;
 }
 
+/** No shared oxides leaves no distance to report. */
+export const formatDistance = (d: number) => (Number.isFinite(d) ? String(d) : 'n/a');
+
 export const MatchExplanation: React.FC<Props> = ({
   match,
   runnerUpSimilarity,
@@ -53,7 +56,7 @@ export const MatchExplanation: React.FC<Props> = ({
           className="text-[10px] text-stone-500 font-mono"
           title="Weighted Euclidean distance in oxide space. Lower is closer."
         >
-          d={match.distance} · n={match.analytesUsed ?? 0}
+          d={formatDistance(match.distance)} · n={match.analytesUsed ?? 0}
         </span>
       </div>
 

@@ -56,7 +56,7 @@ import { SpecimenModal } from './SpecimenModal';
 import { getEnrichedSpecimen } from '../data/visualDatabase';
 import { DatabaseReferencesCard } from './DatabaseReferencesCard';
 import { DataQualityPanel } from './DataQualityPanel';
-import { MatchExplanation } from './MatchExplanation';
+import { MatchExplanation, formatDistance } from './MatchExplanation';
 import { SaveToCollectionModal } from './SaveToCollectionModal';
 import { NormativeMineralogyCard } from './NormativeMineralogyCard';
 import { generateInterpretation } from '../services/interpretationService';
@@ -388,6 +388,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
   // Clear all values
   const handleReset = () => {
     setOxides({});
+    setSampleName('Untitled sample');
     setElementDrafts({});
     setTraceKey((k) => k + 1);
     setShowMineralsForRock(false);
@@ -508,6 +509,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
 
   const bestMatch = classificationReport.bestOverall;
   const isRock = bestMatch.type === 'rock';
+  const hasData = Object.values(oxides).some((v) => (v ?? 0) > 0);
+  // Below this the leader is only the least bad of the library, not an identification.
+  const closeMatch = bestMatch.similarity >= 10;
   // Mineral scores for a whole rock are noise; hide them unless asked.
   const [showMineralsForRock, setShowMineralsForRock] = useState(false);
   // The runner-up from the SAME pool the winner came from, so the reported
@@ -1028,7 +1032,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
               warning, which only ever reported totals and silently discarded
               the iron-basis, analyte-coverage and LOI flags the engine also
               produces. */}
-          <DataQualityPanel flags={classificationReport.qualityFlags ?? []} />
+          {hasData && <DataQualityPanel flags={classificationReport.qualityFlags ?? []} />}
 
           {/* Quick Petrological & Geochemical Indices Card */}
           <div className="bg-stone-900 border border-stone-800 rounded-xl p-3.5 shadow-sm">
@@ -1068,7 +1072,15 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
         </div>
 
         {/* Right Column: Classification Results, Comparative Breakdown & TAS */}
-        <div className="lg:col-span-7 space-y-4">
+        {!hasData && (
+          <div className="lg:col-span-7 self-start bg-stone-900 border border-dashed border-stone-800 rounded-xl p-10 text-center">
+            <h2 className="text-lg font-bold text-stone-200">No analysis yet</h2>
+            <p className="text-sm text-stone-400 mt-1.5 max-w-md mx-auto">
+              Type oxide or element values, or choose a quick pick above. The classification appears here as you type.
+            </p>
+          </div>
+        )}
+        <div hidden={!hasData} className="lg:col-span-7 space-y-4">
           {/* Primary Match Highlight Card */}
           <div className="bg-gradient-to-br from-stone-900 via-stone-900 to-amber-950/40 border border-stone-800 rounded-xl p-5 shadow-lg relative overflow-hidden space-y-4">
             {/* Header & similarity score */}
@@ -1138,12 +1150,17 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-100 tracking-tight">
-                  {bestMatch.reference.name}
+                  {closeMatch ? bestMatch.reference.name : 'No close match'}
                 </h2>
+                {!closeMatch && (
+                  <p className="text-sm text-stone-400 mt-1">
+                    Nothing in the library resembles this analysis. The nearest entry is {bestMatch.reference.name}.
+                  </p>
+                )}
                 {/* Results update as you type: tell screen readers when the
                     classification itself changes (not on every score tick). */}
                 <p className="sr-only" aria-live="polite">
-                  Best match: {bestMatch.reference.name}
+                  {!hasData ? 'No analysis yet' : closeMatch ? `Best match: ${bestMatch.reference.name}` : 'No close match'}
                 </p>
               </div>
 
@@ -1153,7 +1170,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                   carries no probabilistic meaning. */}
               <div
                 className="flex flex-col items-center justify-center p-2.5 bg-stone-950/90 rounded-xl border border-stone-800 min-w-[110px] shrink-0"
-                title={`Weighted compositional distance ${bestMatch.distance} over ${bestMatch.analytesUsed ?? 0} analytes. Similarity ranks candidates and is not a probability.`}
+                title={`Weighted compositional distance ${formatDistance(bestMatch.distance)} over ${bestMatch.analytesUsed ?? 0} analytes. Similarity ranks candidates and is not a probability.`}
               >
                 <span className="text-2xl font-bold font-mono text-amber-400">
                   {bestMatch.similarity}
@@ -1163,7 +1180,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                   Similarity
                 </span>
                 <span className="text-[10px] text-stone-500 font-mono mt-0.5">
-                  d={bestMatch.distance} &bull; n={bestMatch.analytesUsed ?? 0}
+                  d={formatDistance(bestMatch.distance)} &bull; n={bestMatch.analytesUsed ?? 0}
                 </span>
                 {classificationReport.scoreSeparation !== undefined && (
                   <span
@@ -1494,7 +1511,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                                 <span className="text-stone-500">/100</span>
                               </div>
                               <div className="text-[10px] font-mono text-stone-500">
-                                d={match.distance}
+                                d={formatDistance(match.distance)}
                               </div>
                             </div>
                           </div>
@@ -1565,7 +1582,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                                 <span className="text-stone-500">/100</span>
                               </div>
                               <div className="text-[10px] font-mono text-stone-500">
-                                d={match.distance}
+                                d={formatDistance(match.distance)}
                               </div>
                             </div>
                           </div>
