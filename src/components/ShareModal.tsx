@@ -29,6 +29,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 }) => {
   const [copiedApp, setCopiedApp] = useState(false);
   const [copiedSample, setCopiedSample] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [showQR, setShowQR] = useState(false);
 
   useDialogKeys(isOpen, onClose);
@@ -49,7 +50,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       setCopiedApp(true);
       setTimeout(() => setCopiedApp(false), 2500);
     } catch {
-      // Fallback
+      setCopyFailed(true);
     }
   };
 
@@ -59,7 +60,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       setCopiedSample(true);
       setTimeout(() => setCopiedSample(false), 2500);
     } catch {
-      // Fallback
+      setCopyFailed(true);
     }
   };
 
@@ -177,6 +178,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               </button>
             </div>
           </div>
+
+          {copyFailed && (
+            <p role="alert" className="text-xs text-rose-300">
+              The browser blocked copying. Select the text and copy it with Ctrl+C (Cmd+C on a Mac).
+            </p>
+          )}
 
           {/* Share Active Sample if available */}
           {activeSampleSummary && (

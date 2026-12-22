@@ -22,6 +22,10 @@ interface DatasetExplorerProps {
   onSelectComposition: (oxides: OxideComposition, name: string) => void;
 }
 
+/** Lower case with ordinary digits, so typing SiO2 finds SiO₂. */
+const plain = (text: string) =>
+  text.toLowerCase().replace(/[₀-₉]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x2080 + 48));
+
 export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectComposition }) => {
   const [activeTab, setActiveTab] = useState<'rocks' | 'minerals'>('rocks');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -41,16 +45,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
   ];
 
   // Groups for Minerals
-  const mineralGroups = [
-    'all',
-    'Nesosilicate',
-    'Inosilicate',
-    'Phyllosilicate',
-    'Tectosilicate',
-    'Oxide',
-    'Carbonate',
-    'Phosphate',
-  ];
+  const mineralGroups = ['all', ...new Set(MINERALS_DATASET.map((m) => m.group))];
 
   // Enriched datasets with high-res photos, formulas, occurrences, and geological facts
   const enrichedRocks = useMemo(() => {
@@ -64,13 +59,13 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
   // Filtered Rocks
   const filteredRocks = useMemo(() => {
     return enrichedRocks.filter((rock) => {
-      const q = searchQuery.toLowerCase();
+      const q = plain(searchQuery.trim());
       const matchesSearch =
         !q ||
         rock.name.toLowerCase().includes(q) ||
         rock.category.toLowerCase().includes(q) ||
         rock.description.toLowerCase().includes(q) ||
-        (rock.formula && rock.formula.toLowerCase().includes(q)) ||
+        (rock.formula && plain(rock.formula).includes(q)) ||
         (rock.typicalOccurrence && rock.typicalOccurrence.toLowerCase().includes(q)) ||
         (rock.tasField && rock.tasField.toLowerCase().includes(q));
 
@@ -83,12 +78,12 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
   // Filtered Minerals
   const filteredMinerals = useMemo(() => {
     return enrichedMinerals.filter((min) => {
-      const q = searchQuery.toLowerCase();
+      const q = plain(searchQuery.trim());
       const matchesSearch =
         !q ||
         min.name.toLowerCase().includes(q) ||
         min.group.toLowerCase().includes(q) ||
-        min.formula.toLowerCase().includes(q) ||
+        plain(min.formula).includes(q) ||
         min.description.toLowerCase().includes(q) ||
         (min.typicalOccurrence && min.typicalOccurrence.toLowerCase().includes(q));
 

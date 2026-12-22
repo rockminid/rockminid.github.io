@@ -1,3 +1,4 @@
+import { ChemFormula } from './ChemFormula';
 import React from 'react';
 import {
   X,
@@ -159,7 +160,7 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
                   )}
                   {mineral?.group && (
                     <div className="p-2.5 bg-stone-950/60 rounded-xl border border-stone-800">
-                      <span className="text-[10px] text-stone-400 block font-medium">Silicate Group</span>
+                      <span className="text-[10px] text-stone-400 block font-medium">Mineral Group</span>
                       <span className="font-semibold text-stone-200 text-xs sm:text-sm">{mineral.group}</span>
                     </div>
                   )}
@@ -222,9 +223,9 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
                     key={`ox-display-${ox}`}
                     className="p-2 bg-stone-950/60 rounded border border-stone-850 flex flex-col"
                   >
-                    <span className="text-[10px] text-stone-500 font-semibold">{ox}</span>
+                    <span className="text-[10px] text-stone-500 font-semibold"><ChemFormula formula={ox} /></span>
                     <span className="text-xs font-mono font-bold text-amber-300">
-                      {Number(val).toFixed(2)}%
+                      {Number(val).toFixed(2)}
                     </span>
                   </div>
                 ))}

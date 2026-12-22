@@ -51,7 +51,8 @@ export async function submitUserFeedback(
   const feedbackRecord: FeedbackSubmission = {
     id,
     userId: user?.uid || input.userId || 'anonymous',
-    userEmail: user?.email || input.userEmail || undefined,
+    // Only what the form shows: a cleared e-mail field must stay cleared.
+    userEmail: input.userEmail || undefined,
     category: input.category,
     rating: Math.max(1, Math.min(5, Math.round(input.rating))),
     message: input.message.trim(),
@@ -66,6 +67,7 @@ export async function submitUserFeedback(
   let cloudSynced = false;
   try {
     const fb = await loadFirebase();
+    if (!navigator.onLine) throw new Error('Offline.'); // the write would never settle
     if (!fb) throw new Error('Cloud feedback is not configured for this deployment.');
     const { doc, setDoc } = await import('firebase/firestore');
     const feedbackDocRef = doc(fb.db, 'feedback', id);
@@ -85,6 +87,6 @@ export async function submitUserFeedback(
     cloudSynced,
     message: cloudSynced
       ? 'Thank you! Your feedback has been submitted to the RockMin ID engineering & petrology team.'
-      : 'Thank you! Your feedback has been saved in this browser. It will be submitted when a connection and cloud configuration are available.',
+      : 'Your feedback could not be sent, so it has not reached us. Please check your connection and submit it again.',
   };
 }

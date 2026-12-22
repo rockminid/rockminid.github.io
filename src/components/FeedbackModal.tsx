@@ -40,6 +40,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [attachSampleContext, setAttachSampleContext] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState<boolean>(false);
   const [historyItems, setHistoryItems] = useState<FeedbackSubmission[]>([]);
 
@@ -53,6 +54,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     if (isOpen) {
       setHistoryItems(getLocalFeedbackHistory());
       setSubmittedMessage(null);
+      setSendError(null);
     }
   }, [isOpen]);
 
@@ -74,6 +76,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     if (!message.trim()) return;
 
     setIsSubmitting(true);
+    setSendError(null);
     try {
       const contextToAttach = attachSampleContext && activeSampleContext
         ? `Sample: ${activeSampleName || 'Active'} | ${activeSampleContext}`
@@ -90,12 +93,16 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         user
       );
 
-      setSubmittedMessage(result.message);
-      setMessage('');
+      if (result.cloudSynced) {
+        setSubmittedMessage(result.message);
+        setMessage('');
+      } else {
+        setSendError(result.message); // the text stays in the form
+      }
       setHistoryItems(getLocalFeedbackHistory());
     } catch (err) {
       console.error('Error submitting feedback:', err);
-      setSubmittedMessage('Feedback saved locally. Thank you for your support!');
+      setSendError('Your feedback could not be sent. Please submit it again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -332,6 +339,11 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               )}
 
               {/* Submit Button */}
+              {sendError && (
+                <p role="alert" className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-lg px-3 py-2">
+                  {sendError}
+                </p>
+              )}
               <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-stone-800">
                 <button
                   type="button"

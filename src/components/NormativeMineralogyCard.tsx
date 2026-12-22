@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sliders, Sparkles, Compass, Info, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { CIPWNorm } from '../types/geochem';
+import { differentiationIndex as thorntonTuttle } from '../utils/cipw';
 
 interface NormativeMineralogyCardProps {
   norm?: CIPWNorm;
@@ -36,6 +37,8 @@ const MINERAL_METAS: Record<string, MineralMeta> = {
   Hm: { symbol: 'Hm', name: 'Hematite', formula: 'Fe₂O₃', category: 'accessory', color: '#ef4444' },
   Ru: { symbol: 'Ru', name: 'Rutile', formula: 'TiO₂', category: 'accessory', color: '#fdba74' },
   Cm: { symbol: 'Cm', name: 'Chromite', formula: 'FeCr₂O₄', category: 'accessory', color: '#a3a3a3' },
+  Kp: { symbol: 'Kp', name: 'Kalsilite', formula: 'KAlSiO₄', category: 'felsic', color: '#fb7185' },
+  Cs: { symbol: 'Cs', name: 'Larnite', formula: 'Ca₂SiO₄', category: 'mafic', color: '#a7f3d0' },
   Cc: { symbol: 'Cc', name: 'Calcite', formula: 'CaCO₃', category: 'accessory', color: '#e7e5e4' },
 };
 
@@ -73,18 +76,16 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
   const ol = phase(norm, 'Ol');
   const mt = phase(norm, 'Mt');
   const il = phase(norm, 'Il');
-  const ap = phase(norm, 'Ap');
 
   // Petrological indices
-  // Thornton-Tuttle Differentiation Index (DI) = Q + Or + Ab + Ne + Lc
-  const differentiationIndex = q + or + ab + ne + lc;
+  const differentiationIndex = thorntonTuttle(norm);
 
   const co = phase(norm, 'C');
   const ac = phase(norm, 'Ac');
   const wo = phase(norm, 'Wo');
 
-  // Color Index (M') = Di + Hy + Ol + Mt + Il (+ Wo, Ac)
-  const colorIndex = di + hy + ol + mt + il + wo + ac;
+  // Color Index (M') = Di + Hy + Ol + Mt + Il + Hm (+ Wo, Ac, Cs, Cm, Ru)
+  const colorIndex = di + hy + ol + mt + il + wo + ac + ['Hm', 'Cs', 'Cm', 'Ru'].reduce((t, k) => t + phase(norm, k), 0);
 
   // True normative total. A value far from the analytical total signals an
   // allocation problem, so it is shown rather than forced to 100.
@@ -109,9 +110,10 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
     silicaSaturationText = `Silica-Oversaturated (Q: ${q.toFixed(1)}%)`;
     silicaSaturationDesc = 'Excess SiO₂ crystallizes as free normative Quartz';
     silicaSaturationBadgeColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-  } else if (ne > 0.1) {
-    silicaSaturationText = `Silica-Undersaturated (Ne: ${ne.toFixed(1)}%)`;
-    silicaSaturationDesc = 'SiO₂ deficit results in normative feldspathoids (Nepheline)';
+  } else if (ne + lc + phase(norm, 'Kp') > 0.1) {
+    const foid = ne > 0.1 ? `Ne: ${ne.toFixed(1)}` : lc > 0.1 ? `Lc: ${lc.toFixed(1)}` : `Kp: ${phase(norm, 'Kp').toFixed(1)}`;
+    silicaSaturationText = `Silica-Undersaturated (${foid}%)`;
+    silicaSaturationDesc = 'SiO₂ deficit results in normative feldspathoids';
     silicaSaturationBadgeColor = 'bg-purple-500/20 text-purple-300 border-purple-500/40';
   }
 
@@ -342,7 +344,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
-                        width: `${Math.min(100, m.value * 1.5)}%`,
+                        width: `${Math.min(100, m.value)}%`,
                         backgroundColor: m.color,
                       }}
                     />
@@ -392,7 +394,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
-                        width: `${Math.min(100, m.value * 1.5)}%`,
+                        width: `${Math.min(100, m.value)}%`,
                         backgroundColor: m.color,
                       }}
                     />
