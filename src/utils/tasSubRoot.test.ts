@@ -5,7 +5,7 @@ import {
   peralkalineIndex,
   isSodic,
   potassiumSeries,
-  isPicrite,
+  highMgVolcanicName,
 } from './tasSubRoot';
 import { calculateCIPWNorm, differentiationIndex } from './cipw';
 import { OxideComposition } from '../types/geochem';
@@ -180,9 +180,12 @@ describe('peralkaline index and picrite', () => {
   });
 
   it('identifies a picrite by MgO > 12 and alkalis < 3', () => {
-    expect(isPicrite({ SiO2: 45, MgO: 18, Na2O: 1.2, K2O: 0.3 })).toBe(true);
-    expect(isPicrite({ SiO2: 45, MgO: 10, Na2O: 1.2, K2O: 0.3 })).toBe(false);
-    expect(isPicrite({ SiO2: 45, MgO: 18, Na2O: 2.5, K2O: 1.0 })).toBe(false);
+    expect(highMgVolcanicName({ SiO2: 45, MgO: 18, Na2O: 1.2, K2O: 0.3 })).toBe('Picrite');
+    expect(highMgVolcanicName({ SiO2: 45, MgO: 10, Na2O: 1.2, K2O: 0.3 })).toBeUndefined();
+    expect(highMgVolcanicName({ SiO2: 45, MgO: 18, Na2O: 2.5, K2O: 1.0 })).toBeUndefined();
+    expect(highMgVolcanicName({ SiO2: 46, MgO: 28, TiO2: 0.4, Na2O: 0.4, K2O: 0.1 })).toBe('Komatiite');
+    expect(highMgVolcanicName({ SiO2: 42, MgO: 28, TiO2: 1.8, Na2O: 0.4, K2O: 0.1 })).toBe('Meimechite / Picrite');
+    expect(highMgVolcanicName({ SiO2: 57, MgO: 12, TiO2: 0.2, Na2O: 1.5, K2O: 0.5 })).toBe('Boninite');
   });
 });
 

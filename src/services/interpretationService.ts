@@ -95,6 +95,8 @@ export function buildRuleBasedInterpretation(report: ClassificationReport): stri
     `**${report.sampleName}** contains ${sio2.toFixed(2)} wt% SiO₂ with ${alk.toFixed(2)} wt% total alkalis (anhydrous basis), ${
       report.sampleType === 'mineral'
         ? 'and was read as a single mineral, so the TAS diagram does not apply'
+        : report.isMantleOrCumulate
+        ? 'and has the high MgO of a peridotite, pyroxenite or cumulate, for which the TAS diagram is not meant'
         : report.tasOutOfRange
         ? 'which lies outside the TAS diagram'
         : `placing it in the **${report.tasField}** field of the TAS diagram${report.tasCode ? ` (Le Bas field ${report.tasCode})` : ''}`

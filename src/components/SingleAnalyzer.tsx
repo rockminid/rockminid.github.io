@@ -51,6 +51,7 @@ import {
   QAPF_PLUTONIC_CONFIG,
   PYROXENE_QUAD_CONFIG,
   TernaryPoint,
+  TERNARY_SYSTEMS_MAP,
 } from '../utils/ternaryCalculations';
 import { SpecimenModal } from './SpecimenModal';
 import { getEnrichedSpecimen } from '../data/visualDatabase';
@@ -1105,7 +1106,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                     className="text-xs text-stone-400 font-mono bg-stone-950/70 px-2 py-0.5 rounded border border-stone-850"
                     title={`Le Bas et al. (1986) TAS field${classificationReport.tasCode ? ` ${classificationReport.tasCode}` : ''}. ${classificationReport.tasWarnings?.join(' ') || ''}`}
                   >
-                    TAS: {classificationReport.tasField}
+                    {classificationReport.isMantleOrCumulate
+                      ? `Ol-Opx-Cpx (norm): ${TERNARY_SYSTEMS_MAP.ultramafic.projectOxides(oxides).fieldName}`
+                      : `TAS: ${classificationReport.tasField}`}
                   </span>
                   {/* IUGS sub-root name: the name a petrologist would actually
                       use, derived from the norm (Le Maitre 2002, s.2.12.2). */}

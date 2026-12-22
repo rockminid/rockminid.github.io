@@ -642,3 +642,17 @@ describe('samples no silicate rock resembles', () => {
     expect(codes).toEqual(['sample-type-mineral']);
   });
 });
+
+describe('high-Mg rocks', () => {
+  const run = (match: RegExp) => {
+    const ref = ROCKS_DATASET.find((r) => match.test(r.name))!;
+    return identifyGeochemicalSample(ref.meanOxides, ref.name, 'oxide');
+  };
+  it('names lavas by the high-Mg scheme and leaves mantle rocks out of it', () => {
+    expect(run(/^Komatiite/).tasSubRootName).toBe('Komatiite');
+    expect(run(/^Picrite/).tasSubRootName).toBe('Meimechite / Picrite');
+    for (const mantle of [/^Dunite/, /^Harzburgite/, /^Lherzolite/, /^Serpentinite/]) {
+      expect(run(mantle)).toMatchObject({ isMantleOrCumulate: true, tasSubRootName: undefined });
+    }
+  });
+});

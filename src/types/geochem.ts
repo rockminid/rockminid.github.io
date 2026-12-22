@@ -284,8 +284,8 @@ export interface ClassificationReport {
     peralkalineType?: 'comenditic' | 'pantelleritic';
     reasons: string[];
   };
-  /** MgO > 12 wt% with alkalis < 3 wt% (Le Maitre 2002, p.36). */
-  isPicrite?: boolean;
+  /** Over 18 wt% MgO without a volcanic match: named by Ol-Opx-Cpx, not by TAS. */
+  isMantleOrCumulate?: boolean;
   tasCode?: string;
   tasOutOfRange?: boolean;
   /** Reasons TAS may not be applicable to this sample. */

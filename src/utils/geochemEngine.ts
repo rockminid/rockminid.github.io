@@ -26,13 +26,13 @@ import { elementsToOxides, oxidesToElements } from '../data/stoichiometry';
 import { resolveIron, suggestedFe2O3FeORatio } from './iron';
 import { calculateCIPWNorm, differentiationIndex, normativeAn } from './cipw';
 import { classifyTAS, tasApplicability, irvineBaragarBoundary } from './tas';
-import { refineTASName, isPicrite, SubRootResult } from './tasSubRoot';
+import { refineTASName, highMgVolcanicName, SubRootResult } from './tasSubRoot';
 import { structureSpecFor, structuralFormula, endMembers } from './mineralStoichiometry';
 
 export { resolveIron, suggestedFe2O3FeORatio } from './iron';
 export { calculateCIPWNorm, normToPercent, CIPW_PHASE_ORDER, differentiationIndex, normativeAn } from './cipw';
 export { classifyTAS, tasApplicability, irvineBaragarBoundary, TAS_VOLCANIC_FIELDS } from './tas';
-export { refineTASName, peralkalineIndex, potassiumSeries, isSodic, isPicrite } from './tasSubRoot';
+export { refineTASName, peralkalineIndex, potassiumSeries, isSodic, highMgVolcanicName } from './tasSubRoot';
 export { structureSpecFor, structuralFormula, endMembers, STRUCTURE_SPECS } from './mineralStoichiometry';
 
 export const MAJOR_OXIDES = [
@@ -674,7 +674,6 @@ export function identifyGeochemicalSample(
   const subRoot: SubRootResult | undefined = tas.code
     ? refineTASName(tas.code, tas.field, normalized, cipwNorm)
     : undefined;
-  const picrite = isPicrite(normalized);
 
   // Curated references plus, once loaded, the GEOROC-derived library.
   const rockLibrary = [...ROCKS_DATASET, ...getGeorocRocks()];
@@ -794,6 +793,13 @@ export function identifyGeochemicalSample(
       message: `The CIPW norm is short of ${deficitWt.toFixed(2)} wt% SiO2 even after full desilication, so the normative assemblage is incomplete. Check SiO2 and the alkalis for transcription errors, or whether the sample is a carbonatite or other non-silicate rock for which the norm is not designed.`,
     });
   }
+  // TAS and the high-Mg names are for volcanic rocks. A peridotite, pyroxenite or
+  // serpentinite would otherwise be called a picrite or a foidite.
+  const bestRock = topRock?.reference as RockReference | undefined;
+  const volcanic =
+    options.rockContext === 'volcanic' ||
+    (!options.rockContext && (bestRock?.category === 'Igneous Volcanic' || /^komatiite/i.test(bestRock?.name ?? '')));
+  const isMantleOrCumulate = !volcanic && mgo > 18;
   const applicability = tasApplicability({
     sampleType: inferredType,
     loi: input.LOI,
@@ -816,12 +822,14 @@ export function identifyGeochemicalSample(
     normalizedElements: elements,
     isVolatileFree: true,
     tasField: tas.field,
-    tasSubRootName: picrite ? 'Picrite' : subRoot?.name,
+    tasSubRootName: isMantleOrCumulate ? undefined : ((volcanic && highMgVolcanicName(normalized)) || subRoot?.name),
     tasSubRoot: subRoot,
-    isPicrite: picrite,
+    isMantleOrCumulate,
     tasCode: tas.code,
     tasOutOfRange: tas.outOfRange,
-    tasWarnings: applicability.warnings,
+    tasWarnings: isMantleOrCumulate
+      ? ['More than 18 wt% MgO and no volcanic match: TAS does not apply to peridotites, pyroxenites and other cumulates.', ...applicability.warnings]
+      : applicability.warnings,
     alkaliAffinity,
     isUltramafic,
     ironBasis: iron.basis,

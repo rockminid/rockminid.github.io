@@ -506,7 +506,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['iron', 'Canonical FeO / Fe2O3 / FeOT resolver. Every iron value in the application routes through resolveIron(); there is deliberately no second iron conversion anywhere.', 'Middlemost (1989) for the Fe2O3/FeO split'],
       ['cipw', 'CIPW weight norm and cation norm. Mass-conserving by construction.', 'Cross, Iddings, Pirsson & Washington (1902); Kelsey (1965); Le Maitre (2002)'],
       ['tas', 'TAS field polygons and point-in-polygon assignment.', 'Le Bas et al. (1986); Le Maitre (2002) Fig. 2.15; Middlemost (1994) for plutonic equivalents'],
-      ['tasSubRoot', 'IUGS sub-root names, K-series, peralkaline and picrite rules.', 'Le Maitre (2002) s.2.12.2, pp.36-38; Macdonald (1974)'],
+      ['tasSubRoot', 'IUGS sub-root names, K-series, peralkaline and high-Mg rules.', 'Le Maitre (2002) s.2.12.2, pp.36-38; Macdonald (1974)'],
       ['irvineBaragar', 'Their published Appendix III equations for Figs. 2, 3, 4, 6 and 7.', 'Irvine & Baragar (1971), Appendix III, p.547'],
       ['mineralStoichiometry', 'APFU structural-formula mineral identification on species-specific oxygen bases.', 'Deer, Howie & Zussman (1992)'],
       ['ternaryCalculations', 'AFM, QAPF, APF, pyroxene, feldspar, basalt tetrahedron and ultramafic projections.', 'Streckeisen (1976); Thompson (1957); Morimoto et al. (1988); Yoder & Tilley (1962)'],
@@ -840,9 +840,9 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'amber'
   );
 
-  renderSubheader('7.2 Picrite');
+  renderSubheader('7.2 High-Mg Volcanic Rocks');
   renderParagraph(
-    'Le Maitre (2002) p.36 records that the Subcommission lowered the MgO threshold for picrite from 18% to 12% and raised the alkali limit from 2% to 3%, which, in their words, makes many rocks into picrites that were previously classified as picrobasalt. RockMin ID applies: MgO > 12 wt%, Na2O + K2O < 3 wt%, and 30 <= SiO2 < 52 wt%.'
+    'Lavas rich in MgO are named before TAS is applied, following Le Bas (2000) and Le Maitre (2002, p.36). With 30-52 wt% SiO2: komatiite (MgO > 18, alkalis < 2, TiO2 < 1), meimechite (the same with TiO2 of 1 or more; shown as meimechite / picrite, because olivine-rich picrites plot there too) and picrite (MgO > 12, alkalis < 3). Above 52 wt% SiO2: boninite (MgO > 8, TiO2 < 0.5). Peridotites, pyroxenites and serpentinites can share this chemistry, so the names are used only when the best rock match, or the declared field context, is volcanic. Other samples above 18 wt% MgO get their Ol-Opx-Cpx name from the norm, and the TAS field is marked as not applicable.'
   );
 
   // ==================== SECTION 08: CIPW NORM ====================
@@ -1571,6 +1571,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Irvine, T. N., & Baragar, W. R. A. (1971). A guide to the chemical classification of the common volcanic rocks. Canadian Journal of Earth Sciences, 8(5), 523-548. [Appendix III equations for Figs. 2, 3, 4, 6 and 7]',
     'Kelsey, C. H. (1965). Calculation of the CIPW norm. Mineralogical Magazine, 34(268), 276-282. [Modern algorithmic form of the norm]',
     'Le Bas, M. J., Le Maitre, R. W., Streckeisen, A., & Zanettin, B. (1986). A chemical classification of volcanic rocks based on the total alkali-silica diagram. Journal of Petrology, 27(3), 745-750. [TAS fields and Table 1 root names]',
+    'Le Bas, M. J. (2000). IUGS reclassification of the high-Mg and picritic volcanic rocks. Journal of Petrology, 41(10), 1467-1470. https://doi.org/10.1093/petrology/41.10.1467',
     'Le Bas, M. J., & Streckeisen, A. L. (1991). The IUGS systematics of igneous rocks. Journal of the Geological Society, 148(5), 825-833.',
     'Le Maitre, R. W. (Ed.). (2002). Igneous Rocks: A Classification and Glossary of Terms (2nd ed.). Cambridge University Press. [Fig. 2.15 TAS vertices; s.2.12.2 sub-root rules; Fig. 2.17 K-series; Fig. 2.18 comendite/pantellerite]',
     'Macdonald, R. (1974). Nomenclature and petrochemistry of the peralkaline oversaturated extrusive rocks. Bulletin Volcanologique, 38(2), 498-516. [Comenditic vs pantelleritic]',

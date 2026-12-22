@@ -261,14 +261,16 @@ export function refineTASName(
 }
 
 /**
- * Picrite, per Le Maitre (2002) p.36: the Subcommission lowered the MgO
- * threshold from 18% to 12% and raised the alkali limit from 2% to 3%,
- * "which makes many rocks into picrites that previously were classified as
- * picrobasalt".
+ * High-Mg volcanic rocks, named before TAS is applied. MgO and alkali limits from Le Bas (2000,
+ * J. Petrol. 41, 1467), adopted by Le Maitre (2002) p.36; TiO2 limits as in the 1989 scheme.
+ * Olivine-rich picrites (oceanites) share the meimechite box, so both names are given.
+ * The names describe lavas: a peridotite can have the same chemistry.
  */
-export function isPicrite(oxides: OxideComposition): boolean {
-  const mgo = oxides.MgO || 0;
-  const alk = (oxides.Na2O || 0) + (oxides.K2O || 0);
-  const sio2 = oxides.SiO2 || 0;
-  return mgo > 12 && alk < 3 && sio2 >= 30 && sio2 < 52;
+export function highMgVolcanicName(oxides: OxideComposition): string | undefined {
+  const { MgO = 0, Na2O = 0, K2O = 0, SiO2 = 0, TiO2 } = oxides;
+  const alk = Na2O + K2O;
+  if (SiO2 > 52) return MgO > 8 && TiO2 !== undefined && TiO2 < 0.5 ? 'Boninite' : undefined;
+  if (SiO2 < 30) return undefined;
+  if (MgO > 18 && alk < 2 && TiO2 !== undefined) return TiO2 < 1 ? 'Komatiite' : 'Meimechite / Picrite';
+  return MgO > 12 && alk < 3 ? 'Picrite' : undefined;
 }
