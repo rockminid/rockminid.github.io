@@ -220,6 +220,13 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <div className="min-h-screen bg-stone-950 text-stone-100 flex flex-col font-sans selection:bg-amber-600 selection:text-white transition-colors duration-200">
+          {/* Keyboard users jump past the header and tab bar. */}
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-amber-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+          >
+            Skip to content
+          </a>
           {/* Top Navigation */}
           <Navbar
             activeTab={activeTab}
@@ -266,7 +273,7 @@ export default function App() {
           </div>
 
           {/* Main Content Area */}
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
             {activeTab === 'single' && (
               <SingleAnalyzer
                 key={analyzerKey}
