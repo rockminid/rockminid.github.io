@@ -32,6 +32,12 @@ interface TernaryDiagramProps {
   showFieldColors?: boolean;
 }
 
+/** Light and dark theme colours for the .diagram-label class. */
+const labelColors = (light: string, dark = light) => ({ '--label': light, '--label-dark': dark }) as React.CSSProperties;
+
+const shortName = (name: string) => (name.length > 30 ? `${name.slice(0, 29)}…` : name);
+const labelWidth = (name: string) => shortName(name).length * 5.8 + 12;
+
 export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
   system,
   points,
@@ -375,12 +381,13 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
                   <text
                     x={projectPoint(field.labelPosition[0], field.labelPosition[1], field.labelPosition[2]).x}
                     y={projectPoint(field.labelPosition[0], field.labelPosition[1], field.labelPosition[2]).y}
-                    fill={field.textColor || '#d6d3d1'}
+                    fill={field.color}
+                    style={labelColors(field.color, field.textColor)}
                     fontSize={field.code ? '10' : '9'}
                     fontWeight={field.code ? '600' : 'normal'}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    className="pointer-events-none drop-shadow-sm opacity-90 select-none"
+                    className="diagram-label pointer-events-none select-none"
                   >
                     {field.code || field.name}
                   </text>
@@ -412,10 +419,11 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
                     x={projectPoint(curve.points[4][0], curve.points[4][1], curve.points[4][2]).x + 8}
                     y={projectPoint(curve.points[4][0], curve.points[4][1], curve.points[4][2]).y - 8}
                     fill={curve.color}
+                    style={labelColors(curve.color)}
                     fontSize="9"
                     fontWeight="600"
                     textAnchor="start"
-                    className="select-none"
+                    className="diagram-label select-none"
                   >
                     {curve.label}
                   </text>
@@ -447,7 +455,9 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
               <text
                 x={quadBounds.left - 8}
                 y={quadBounds.top}
+                className="diagram-label"
                 fill={system.apices.top.color}
+                style={labelColors(system.apices.top.color)}
                 fontSize="11"
                 fontWeight="bold"
                 textAnchor="end"
@@ -459,7 +469,9 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
               <text
                 x={quadBounds.right + 8}
                 y={quadBounds.top}
+                className="diagram-label"
                 fill={system.apices.top.color}
+                style={labelColors(system.apices.top.color)}
                 fontSize="11"
                 fontWeight="bold"
                 textAnchor="start"
@@ -471,7 +483,9 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
               <text
                 x={quadBounds.left - 8}
                 y={quadBounds.bottom}
+                className="diagram-label"
                 fill={system.apices.bottomLeft.color}
+                style={labelColors(system.apices.bottomLeft.color)}
                 fontSize="11"
                 fontWeight="bold"
                 textAnchor="end"
@@ -483,7 +497,9 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
               <text
                 x={quadBounds.right + 8}
                 y={quadBounds.bottom}
+                className="diagram-label"
                 fill={system.apices.bottomRight.color}
+                style={labelColors(system.apices.bottomRight.color)}
                 fontSize="11"
                 fontWeight="bold"
                 textAnchor="start"
@@ -518,11 +534,13 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
             /* Standard Ternary Apices */
             <g className="select-none">
               {/* Top Apex */}
-              <g transform={`translate(${triangleBounds.topX}, ${triangleBounds.topY - 14})`}>
+              <g transform={`translate(${triangleBounds.topX}, ${triangleBounds.topY - 24})`}>
                 <text
                   x="0"
                   y="0"
+                  className="diagram-label"
                   fill={system.apices.top.color}
+                  style={labelColors(system.apices.top.color)}
                   fontSize="13"
                   fontWeight="bold"
                   textAnchor="middle"
@@ -541,7 +559,9 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
                 <text
                   x="0"
                   y="0"
+                  className="diagram-label"
                   fill={system.apices.bottomLeft.color}
+                  style={labelColors(system.apices.bottomLeft.color)}
                   fontSize="13"
                   fontWeight="bold"
                   textAnchor="middle"
@@ -560,7 +580,9 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
                 <text
                   x="0"
                   y="0"
+                  className="diagram-label"
                   fill={system.apices.bottomRight.color}
+                  style={labelColors(system.apices.bottomRight.color)}
                   fontSize="13"
                   fontWeight="bold"
                   textAnchor="middle"
@@ -679,11 +701,14 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
 
                 {/* Active Sample Text Label */}
                 {isPrimary && (
-                  <g transform={`translate(${coord.x + 8}, ${coord.y - 8})`} className="pointer-events-none">
+                  <g
+                    transform={`translate(${coord.x + 8 + labelWidth(pt.name) > width - 4 ? coord.x - 8 - labelWidth(pt.name) : coord.x + 8}, ${coord.y - 8})`}
+                    className="pointer-events-none"
+                  >
                     <rect
                       x="0"
                       y="-12"
-                      width={Math.min(180, pt.name.length * 7 + 16)}
+                      width={labelWidth(pt.name)}
                       height="18"
                       rx="4"
                       fill="var(--stone-900)"
@@ -691,15 +716,8 @@ export const TernaryDiagram: React.FC<TernaryDiagramProps> = ({
                       stroke="#f59e0b"
                       strokeWidth="1"
                     />
-                    <text
-                      x="6"
-                      y="1"
-                      fill="var(--stone-100)"
-                      fontSize="10"
-                      fontWeight="bold"
-                      dominantBaseline="middle"
-                    >
-                      {pt.name}
+                    <text x="6" y="-2.5" fill="var(--stone-100)" fontSize="10" fontWeight="bold" dominantBaseline="middle">
+                      {shortName(pt.name)}
                     </text>
                   </g>
                 )}

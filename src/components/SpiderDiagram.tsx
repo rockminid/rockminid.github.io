@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { Download } from 'lucide-react';
+import { DiagramExportModal } from './DiagramExportModal';
 import { NormalizedPoint } from '../utils/traceElements';
 
 export interface SpiderSeries {
@@ -26,12 +28,17 @@ const M = { top: 14, right: 14, bottom: 34, left: 52 };
  * missing analysis never looks like a smooth pattern.
  */
 export const SpiderDiagram: React.FC<SpiderDiagramProps> = ({ order, series, yLabel, caption }) => {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [exporting, setExporting] = useState(false);
   const values = series.flatMap((s) => s.points.map((p) => p.value));
   if (values.length === 0) {
     return <p className="text-xs text-stone-500">No trace-element data to plot.</p>;
   }
   const lo = Math.floor(Math.log10(Math.min(...values)));
   const hi = Math.max(lo + 1, Math.ceil(Math.log10(Math.max(...values))));
+  // The legend is part of the drawing, so an exported figure carries it too.
+  const legend = series.length <= 12 ? series : [];
+  const height = H + Math.ceil(legend.length / 4) * 14;
   const pw = W - M.left - M.right;
   const ph = H - M.top - M.bottom;
   const x = (i: number) => M.left + (order.length === 1 ? pw / 2 : (i / (order.length - 1)) * pw);
@@ -40,7 +47,7 @@ export const SpiderDiagram: React.FC<SpiderDiagramProps> = ({ order, series, yLa
 
   return (
     <figure className="space-y-1">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`${yLabel} spider diagram`}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${height}`} className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label={`${yLabel} spider diagram`}>
         {decades.map((d) => (
           <g key={d}>
             <line x1={M.left} x2={W - M.right} y1={y(10 ** d)} y2={y(10 ** d)} stroke="currentColor" strokeOpacity={0.15} />
@@ -49,6 +56,19 @@ export const SpiderDiagram: React.FC<SpiderDiagramProps> = ({ order, series, yLa
             </text>
           </g>
         ))}
+        {decades.slice(0, -1).flatMap((d) =>
+          [2, 3, 4, 5, 6, 7, 8, 9].map((k) => (
+            <line
+              key={`${d}-${k}`}
+              x1={M.left}
+              x2={W - M.right}
+              y1={y(k * 10 ** d)}
+              y2={y(k * 10 ** d)}
+              stroke="currentColor"
+              strokeOpacity={0.06}
+            />
+          ))
+        )}
         {order.map((el, i) => (
           <text key={el} x={x(i)} y={H - M.bottom + 14} textAnchor="middle" fontSize={10} fill="currentColor" fillOpacity={0.8}>
             {el}
@@ -90,8 +110,35 @@ export const SpiderDiagram: React.FC<SpiderDiagramProps> = ({ order, series, yLa
             </g>
           );
         })}
+        {legend.map((s, i) => (
+          <g key={`legend-${i}`} transform={`translate(${M.left + (i % 4) * 145} ${H + 4 + Math.floor(i / 4) * 14})`}>
+            <line x1={0} x2={14} y1={-3} y2={-3} stroke={s.color} strokeWidth={2} />
+            <text x={19} fontSize={10} fill="currentColor">
+              {s.name.length > 22 ? `${s.name.slice(0, 21)}…` : s.name}
+            </text>
+          </g>
+        ))}
       </svg>
-      <figcaption className="text-[10px] text-stone-500">{caption}</figcaption>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <figcaption className="text-[10px] text-stone-500">{caption}</figcaption>
+        <button
+          type="button"
+          onClick={() => setExporting(true)}
+          className="px-2.5 py-1 text-xs font-medium rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 flex items-center gap-1.5 transition-colors"
+        >
+          <Download className="w-3.5 h-3.5 text-amber-400" />
+          Export Figure
+        </button>
+      </div>
+      {exporting && (
+        <DiagramExportModal
+          isOpen
+          onClose={() => setExporting(false)}
+          svgRef={svgRef}
+          diagramTitle={series.length === 1 ? `${yLabel}: ${series[0].name}` : yLabel}
+          defaultFilename="spider_diagram"
+        />
+      )}
     </figure>
   );
 };

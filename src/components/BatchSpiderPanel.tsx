@@ -46,6 +46,7 @@ export const BatchSpiderPanel: React.FC<{ results: BatchRowResult[] }> = ({ resu
               key={id}
               type="button"
               onClick={() => setPlot(id)}
+              aria-pressed={plot === id}
               className={`px-2.5 py-1 rounded-md font-medium ${
                 plot === id ? 'bg-amber-600 text-white' : 'text-stone-400 hover:text-stone-200'
               }`}
@@ -65,16 +66,6 @@ export const BatchSpiderPanel: React.FC<{ results: BatchRowResult[] }> = ({ resu
           }, Sun & McDonough (1989), doi:10.1144/GSL.SP.1989.042.01.19. Hover a line for its sample.`}
         />
       </div>
-      {rows.length <= 12 && (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-stone-300">
-          {series.map((s, si) => (
-            <li key={si} className="flex items-center gap-1.5">
-              <span className="w-3 h-0.5 inline-block" style={{ background: s.color }} />
-              {s.name}
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 };

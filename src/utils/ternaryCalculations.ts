@@ -500,7 +500,7 @@ export const QAPF_PLUTONIC_CONFIG: TernarySystemConfig = {
       id: 'Q',
       label: 'Q (Quartz)',
       sublabel: 'SiO₂ modal/normative (wt%)',
-      color: '#e0e7ff', // Light slate/blue
+      color: '#a5b4fc', // Light slate/blue
       oxideFormula: 'SiO2 excess',
     },
     bottomLeft: {
@@ -631,6 +631,22 @@ export const QAPF_PLUTONIC_CONFIG: TernarySystemConfig = {
       description: 'Quartz-rich with >90% plagioclase; archetypal TTG continental crust suites.',
     },
     {
+      id: 'quartz-alkali-feldspar-syenite',
+      name: 'Quartz Alkali-feldspar Syenite',
+      code: '6*',
+      color: '#ca8a04',
+      fillColor: 'rgba(202, 138, 4, 0.12)',
+      textColor: '#fde68a',
+      vertices: [
+        [20, 80, 0],
+        [20, 72, 8],
+        [5, 85, 10],
+        [5, 95, 0],
+      ],
+      labelPosition: [12, 83.5, 4.5],
+      description: 'Felsic plutonic rock with 5–20% quartz whose feldspar is almost entirely alkali feldspar.',
+    },
+    {
       id: 'quartz-syenite',
       name: 'Quartz Syenite',
       code: '7*',
@@ -759,7 +775,8 @@ export const QAPF_PLUTONIC_CONFIG: TernarySystemConfig = {
     const normP = (wtP / sum) * 100;
 
     let field = 'Granitoid';
-    if (normQ > 60) field = 'Quartz-rich Granitoid';
+    if (normQ > 90) field = 'Quartzolite (Silexite)';
+    else if (normQ > 60) field = 'Quartz-rich Granitoid';
     else if (normQ > 20) {
       const pRatio = normP / (normA + normP);
       if (pRatio < 0.1) field = 'Alkali-feldspar Granite';
@@ -772,7 +789,8 @@ export const QAPF_PLUTONIC_CONFIG: TernarySystemConfig = {
       if (pRatio > 0.9) field = normQ > 5 ? 'Quartz Diorite / Gabbro' : 'Diorite / Gabbro';
       else if (pRatio > 0.65) field = normQ > 5 ? 'Quartz Monzodiorite' : 'Monzodiorite';
       else if (pRatio > 0.35) field = normQ > 5 ? 'Quartz Monzonite' : 'Monzonite';
-      else field = normQ > 5 ? 'Quartz Syenite' : 'Syenite';
+      else if (pRatio > 0.1) field = normQ > 5 ? 'Quartz Syenite' : 'Syenite';
+      else field = normQ > 5 ? 'Quartz Alkali-feldspar Syenite' : 'Alkali-feldspar Syenite';
     }
 
     return {
