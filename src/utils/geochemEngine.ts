@@ -244,7 +244,11 @@ export function assessDataQuality(
   // one. The flag could therefore never fire, so the single most common
   // caveat in compiled data (the GEOROC norm is FeOT-only) was documented,
   // tested for, and silently never shown.
-  if (iron.basis === 'FeOT' || iron.basis === 'Fe2O3T') {
+  // Iron split, missing iron and volatiles matter to the norm and to whole-rock
+  // diagrams, none of which apply to one mineral: a calcite is not an altered rock.
+  const isMineral = sampleType === 'mineral';
+
+  if (!isMineral && (iron.basis === 'FeOT' || iron.basis === 'Fe2O3T')) {
     const ratio = suggestedFe2O3FeORatio(oxides.SiO2);
     flags.push({
       code: 'iron-split-estimated',
@@ -256,7 +260,7 @@ export function assessDataQuality(
     });
   }
 
-  if (iron.basis === 'none') {
+  if (!isMineral && iron.basis === 'none') {
     flags.push({
       code: 'iron-missing',
       severity: 'warning',
@@ -272,7 +276,7 @@ export function assessDataQuality(
   const measured = MAJOR_OXIDES.filter(
     (o) => has(o) || (totalIron && (o === 'FeO' || o === 'Fe2O3'))
   ).length;
-  if (measured < 8) {
+  if (!isMineral && measured < 8) {
     flags.push({
       code: 'sparse-analysis',
       severity: 'warning',
@@ -290,7 +294,7 @@ export function assessDataQuality(
   const volatiles = typeof loi === 'number' && Number.isFinite(loi) ? loi : separateVolatiles;
   const volatileLabel =
     typeof loi === 'number' && Number.isFinite(loi) ? 'LOI' : 'Reported H2O and CO2';
-  if (volatiles > 3) {
+  if (!isMineral && volatiles > 3) {
     flags.push({
       code: 'high-loi',
       severity: 'warning',
@@ -298,7 +302,7 @@ export function assessDataQuality(
     });
   }
 
-  if (sampleType === 'mineral') {
+  if (isMineral) {
     flags.push({
       code: 'sample-type-mineral',
       severity: 'info',
@@ -326,6 +330,17 @@ function similarityFromDistance(distance: number, d0: number): number {
   if (distance < 1e-6) return 100;
   const raw = 100 * Math.exp(-Math.pow(distance / d0, 1.3));
   return Math.max(0, Math.min(99, raw));
+}
+
+/**
+ * Reference composition recalculated volatile-free, as every sample is. Without this a
+ * limestone (CaO 51.5 + CO2 41.2) could not match itself, its CaO being 88 once volatile-free.
+ */
+const volatileFreeCache = new WeakMap<RockReference, OxideComposition>();
+function volatileFreeReference(ref: RockReference): OxideComposition {
+  let oxides = volatileFreeCache.get(ref);
+  if (!oxides) volatileFreeCache.set(ref, (oxides = normalizeOxides(ref.meanOxides, true).normalized));
+  return oxides;
 }
 
 /**
@@ -366,7 +381,8 @@ function scoreRock(
   // An explicit 0 for iron is a measurement; only an absent field is missing.
   const sampleIron = resolveIron(sample);
   const sampleFeOT = sampleIron.basis !== 'none' ? sampleIron.FeOT : undefined;
-  const refFeOT = resolveIron(ref.meanOxides).FeOT;
+  const refOxides = volatileFreeReference(ref);
+  const refFeOT = resolveIron(refOxides).FeOT;
 
   let sumWeightedSq = 0;
   let totalWeight = 0;
@@ -376,7 +392,7 @@ function scoreRock(
   // uses: keying it to an "FeOT" entry skipped iron entirely for curated
   // references that give FeO and Fe2O3 instead.
   const ironKeys = ['FeO', 'Fe2O3', 'FeOT', 'Fe2O3T'];
-  const refEntries: Array<[string, number | undefined]> = Object.entries(ref.meanOxides).filter(
+  const refEntries: Array<[string, number | undefined]> = Object.entries(refOxides).filter(
     ([oxide]) => !ironKeys.includes(oxide)
   );
   if (refFeOT > 0) refEntries.push(['FeOT', refFeOT]);
@@ -748,6 +764,12 @@ export function identifyGeochemicalSample(
     // mineral to trail the rock by 12 points; on held-out GEOROC data that
     // called 19% of whole rocks minerals (mostly basalts as omphacite or
     // mica) for a gain of under 1% in minerals recognized.
+    bestOverall = topMineral;
+    inferredType = 'mineral';
+  } else if (topMineral && topMineral.similarity >= 60 && (topRock?.similarity ?? 0) < 30) {
+    // No rock in the library is anywhere near, but a mineral is. This covers minerals
+    // without a formula test (pyrite, barite, gypsum) or with a looser fit (epidote,
+    // staurolite), which used to be reported as a basalt of similarity 0.
     bestOverall = topMineral;
     inferredType = 'mineral';
   }

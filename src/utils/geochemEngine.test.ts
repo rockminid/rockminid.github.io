@@ -11,6 +11,7 @@ import {
 } from './geochemEngine';
 import { OxideComposition } from '../types/geochem';
 import { ROCKS_DATASET } from '../data/rocksDataset';
+import { MINERALS_DATASET } from '../data/mineralsDataset';
 import {
   ALBITE,
   ANORTHITE,
@@ -601,7 +602,9 @@ describe('iron in totals and rock matching', () => {
     const ref = ROCKS_DATASET.find((r) => r.meanOxides.FeOT === undefined && r.meanOxides.FeO !== undefined)!;
     const iron = (r: ReturnType<typeof identifyGeochemicalSample>) =>
       r.topRocks.find((m) => m.reference.id === ref.id)?.contributions?.some((c) => c.oxide === 'FeOT');
-    const r = identifyGeochemicalSample(ref.meanOxides, 'x', 'oxide', { sampleType: 'whole_rock' });
+    // Slightly more iron than the reference: only the largest contributions are listed.
+    const more = { ...ref.meanOxides, FeO: ref.meanOxides.FeO! + 1 };
+    const r = identifyGeochemicalSample(more, 'x', 'oxide', { sampleType: 'whole_rock' });
     expect(iron(r)).toBe(true);
   });
 });
@@ -617,5 +620,25 @@ describe('normalizeOxides with volatiles kept', () => {
     const { normalized } = normalizeOxides({ CaO: 56, LOI: 44, CO2: 44 }, false);
     expect(normalized.CaO).toBeCloseTo(56, 1);
     expect(normalized.CO2).toBeUndefined();
+  });
+});
+
+describe('samples no silicate rock resembles', () => {
+  const best = (name: string, oxides: OxideComposition) =>
+    identifyGeochemicalSample(oxides, name, 'oxide').bestOverall;
+  it.each(ROCKS_DATASET.filter((r) => r.subCategory === 'Carbonate').map((r) => [r.name, r.meanOxides] as const))(
+    'matches %s to itself as a rock',
+    (name, oxides) => {
+      expect(identifyGeochemicalSample(oxides, name, 'oxide', { sampleType: 'whole_rock' }).topRocks[0].reference.name).toBe(name);
+    }
+  );
+  it.each(['Pyrite', 'Barite', 'Gypsum', 'Staurolite', 'Epidote', 'Nepheline'])('names %s, not a basalt', (name) => {
+    const ref = MINERALS_DATASET.find((m) => m.name === name)!;
+    expect(best(name, ref.idealOxides).reference.name).toBe(name);
+  });
+  it('raises no whole-rock warnings on a mineral', () => {
+    const calcite = MINERALS_DATASET.find((m) => m.name === 'Calcite')!;
+    const codes = identifyGeochemicalSample(calcite.idealOxides, 'c', 'oxide', { sampleType: 'mineral' }).qualityFlags?.map((f) => f.code);
+    expect(codes).toEqual(['sample-type-mineral']);
   });
 });
