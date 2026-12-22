@@ -327,6 +327,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oxides, sampleName, inputMode, sampleType, rockContext, libraryVersion]);
 
+  // A report describes the composition it was written for.
+  useEffect(() => setAiInterpretation(null), [oxides, sampleType, rockContext]);
+
   useEffect(() => {
     onSampleChange?.(oxides, sampleName);
   }, [oxides, sampleName, onSampleChange]);
@@ -385,7 +388,6 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
   const handleReset = () => {
     setOxides({});
     setElementDrafts({});
-    setAiInterpretation(null);
     setShowMineralsForRock(false);
   };
 
@@ -409,7 +411,6 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
     setSampleName(preset.name);
     setOxides({ ...preset.oxides });
     setElementDrafts({});
-    setAiInterpretation(null);
     setShowMineralsForRock(false);
     const hasMinors = MINOR_OXIDES.some(
       (ox) => preset.oxides[ox as keyof OxideComposition] !== undefined
@@ -524,17 +525,20 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, s
       />
 
       {/* Save Specimen to Collection Modal */}
-      <SaveToCollectionModal
-        isOpen={isSaveModalOpen}
-        onClose={() => setIsSaveModalOpen(false)}
-        defaultName={sampleName}
-        identifiedName={bestMatch.reference.name}
-        identifiedType={isRock ? 'rock' : 'mineral'}
-        confidence={bestMatch.similarity}
-        oxides={oxides}
-        elements={elements}
-        databaseRefs={enrichedBest.databaseRefs}
-      />
+      {/* Mounted per use, so name, type, notes and tags always start from the current sample. */}
+      {isSaveModalOpen && (
+        <SaveToCollectionModal
+          isOpen={isSaveModalOpen}
+          onClose={() => setIsSaveModalOpen(false)}
+          defaultName={sampleName}
+          identifiedName={bestMatch.reference.name}
+          identifiedType={isRock ? 'rock' : 'mineral'}
+          confidence={bestMatch.similarity}
+          oxides={oxides}
+          elements={elements}
+          databaseRefs={enrichedBest.databaseRefs}
+        />
+      )}
 
       {/* Preset Quick Select Bar - Streamlined & Decluttered */}
       <div className="bg-stone-900 border border-stone-800 rounded-xl p-3 sm:p-4 shadow-sm">

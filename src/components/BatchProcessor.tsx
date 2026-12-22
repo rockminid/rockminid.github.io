@@ -28,6 +28,7 @@ import {
   autoColumnMap,
   parseCSV,
   processBatchCSV,
+  classifyBatchRow,
   exportBatchToCSV,
   exportBatchComprehensiveCSV,
   SAMPLE_BENCHMARK_CSVS,
@@ -36,7 +37,6 @@ import {
 import { TRACE_INPUTS } from '../utils/traceElements';
 import { BatchSpiderPanel } from './BatchSpiderPanel';
 import { ChemFormula } from './ChemFormula';
-import { identifyGeochemicalSample } from '../utils/geochemEngine';
 import { TasDiagram, TASPoint } from './TasDiagram';
 import { SpecimenModal } from './SpecimenModal';
 import { ROCKS_DATASET } from '../data/rocksDataset';
@@ -134,52 +134,15 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
       }
     });
 
-    const report = identifyGeochemicalSample(parsedOxides, editSampleId || editingRow.sampleId, 'oxide');
-    let qualityStatus: BatchRowResult['qualityStatus'] = 'Acceptable (95-105%)';
-    if (report.rawTotal >= 98.0 && report.rawTotal <= 102.0) {
-      qualityStatus = 'Good (98-102%)';
-    } else if (report.rawTotal < 95.0) {
-      qualityStatus = 'Low Total (<95%)';
-    } else if (report.rawTotal > 105.0) {
-      qualityStatus = 'High Total (>105%)';
-    }
-
-    const primary = report.bestOverall;
-    const isRock = primary?.type === 'rock';
-    const primaryName = primary?.reference?.name || 'Unknown Specimen';
-    const primaryConfidence = primary?.confidence ?? 0;
-
-    let secondaryName = 'None';
-    let secondaryConfidence = 0;
-    if (isRock) {
-      if (report.topRocks[1]?.reference?.name) {
-        secondaryName = report.topRocks[1].reference.name;
-        secondaryConfidence = report.topRocks[1].confidence;
-      }
-    } else {
-      if (report.topMinerals[1]?.reference?.name) {
-        secondaryName = report.topMinerals[1].reference.name;
-        secondaryConfidence = report.topMinerals[1].confidence;
-      }
-    }
-
-    const updatedRow: BatchRowResult = {
-      ...editingRow,
-      sampleId: editSampleId.trim() || editingRow.sampleId,
-      rawOxides: parsedOxides,
-      normalizedOxides: report.normalizedOxides,
-      totalWt: report.rawTotal,
-      identifiedCategory: isRock ? 'Rock' : 'Mineral',
-      primaryName,
-      primaryConfidence,
-      secondaryName,
-      secondaryConfidence,
-      tasField: report.tasField,
-      qualityStatus,
-      cipwNorm: report.cipwNorm,
-      stoichiometry: report.stoichiometry,
-      alkaliAffinity: report.alkaliAffinity,
-    };
+    // Keep the below-detection note, except for values just typed in.
+    const belowDetection = (editingRow.notes.match(/below detection \(treated as missing\): (.*)$/)?.[1].split(', ') ?? [])
+      .filter((k) => parsedOxides[k] === undefined);
+    const updatedRow = classifyBatchRow(
+      editingRow.rowNumber,
+      editSampleId.trim() || editingRow.sampleId,
+      parsedOxides,
+      { trace: editingRow.traceElements, belowDetection }
+    );
 
     setBatchResults((prev) =>
       prev.map((r) => (r.rowNumber === editingRow.rowNumber ? updatedRow : r))
@@ -843,7 +806,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                   <button
                     onClick={() => setShowOxideFilters(false)}
                     aria-label="Close oxide filters"
-                    className="text-stone-500 hover:text-stone-300 transition-colors"
+                    className="p-1 text-stone-500 hover:text-stone-300 transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>

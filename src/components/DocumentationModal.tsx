@@ -90,9 +90,13 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
   if (!isOpen) return null;
 
   const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setCopiedId(id);
+        setTimeout(() => setCopiedId(null), 2000);
+      },
+      () => {} // blocked by the browser: do not claim it was copied
+    );
   };
 
   const handleDownloadPdf = async () => {

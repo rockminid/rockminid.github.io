@@ -294,7 +294,8 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
 
   // User custom plotted points
   const userPlottedPoints: TernaryPoint[] = useMemo(() => {
-    return customPoints.map((cp) => {
+    const shown = customPoints.filter((cp) => !cp.directCoords || cp.system === selectedSystemId);
+    return shown.map((cp) => {
       let a = 0;
       let b = 0;
       let c = 0;
@@ -324,7 +325,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
         oxides: cp.oxides,
       };
     });
-  }, [customPoints, currentSystem]);
+  }, [customPoints, currentSystem, selectedSystemId]);
 
   // Active specimen point
   const activePoint: TernaryPoint | null = useMemo(() => {
@@ -376,16 +377,10 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
         if (!matchesSearch) return false;
 
         if (tableCategoryFilter === 'active') return !!pt.isPrimary;
-        if (tableCategoryFilter === 'batch') return pt.category === 'Batch Sample';
-        if (tableCategoryFilter === 'references')
-          return (
-            (pt.category?.includes('Reference') ||
-              pt.category?.includes('Phase') ||
-              pt.category?.includes('Rock') ||
-              pt.category?.includes('Suite')) ??
-            false
-          );
-        if (tableCategoryFilter === 'custom') return pt.category === 'Custom Plotted Data';
+        // By id: the category text varies with the system and the entry mode.
+        if (tableCategoryFilter === 'batch') return pt.id.startsWith('batch-');
+        if (tableCategoryFilter === 'references') return pt.id.startsWith('ref-');
+        if (tableCategoryFilter === 'custom') return pt.id.startsWith('custom-');
 
         return true;
       })
@@ -753,7 +748,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
             points={allPoints}
             selectedPointId={selectedPointId}
             onSelectPoint={setSelectedPointId}
-            onAddCustomPoint={(newPt) => setCustomPoints((prev) => [...prev, newPt])}
+            onAddCustomPoint={(newPt) => setCustomPoints((prev) => [...prev, { ...newPt, system: selectedSystemId }])}
             showGrid={showGrid}
             showLabels={showLabels}
             showFieldColors={showFieldColors}
@@ -1062,7 +1057,11 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                       <div className="truncate">
                         <div className="font-semibold text-stone-200 truncate">{cp.name}</div>
                         <div className="text-[10px] text-stone-400 truncate">
-                          {cp.category ? `Category: ${cp.category}` : cp.oxides ? 'Calculated from oxides' : 'Direct coordinates'}
+                          {cp.oxides
+                            ? 'Calculated from oxides'
+                            : cp.system === selectedSystemId
+                              ? 'Direct coordinates'
+                              : `Direct coordinates, shown only in ${TERNARY_SYSTEMS_MAP[cp.system as TernarySystemId]?.name ?? 'its own diagram'}`}
                         </div>
                       </div>
                     </div>
@@ -1070,6 +1069,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                       onClick={() => setCustomPoints((prev) => prev.filter((p) => p.id !== cp.id))}
                       className="text-stone-500 hover:text-red-400 p-1 shrink-0 transition-colors"
                       title="Delete this point"
+                      aria-label={`Delete ${cp.name}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1197,7 +1197,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
                       : 'bg-stone-950 text-stone-400 hover:text-stone-200 border border-stone-800'
                   }`}
                 >
-                  Custom ({customPoints.length})
+                  Custom ({userPlottedPoints.length})
                 </button>
               )}
             </div>

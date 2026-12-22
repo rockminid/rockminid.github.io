@@ -4,6 +4,13 @@ import { TasDiagram, TASPoint } from './TasDiagram';
 import { CustomPlottedPoint } from './PlotCustomDataModal';
 import { ROCKS_DATASET } from '../data/rocksDataset';
 import { BatchRowResult, OxideComposition } from '../types/geochem';
+import { normalizeOxides } from '../utils/geochemEngine';
+
+/** TAS is defined on a volatile-free 100 wt% basis (Le Bas et al. 1986), as in the classifier. */
+function tasPosition(oxides: OxideComposition) {
+  const { normalized } = normalizeOxides(oxides);
+  return { sio2: normalized.SiO2 || 0, totalAlkalis: (normalized.Na2O || 0) + (normalized.K2O || 0) };
+}
 
 interface TasViewProps {
   batchResults: BatchRowResult[];
@@ -30,8 +37,7 @@ export const TasView: React.FC<TasViewProps> = ({
       sio2 = pt.tasCoords.sio2;
       totalAlkalis = pt.tasCoords.totalAlkalis;
     } else if (pt.oxides) {
-      sio2 = pt.oxides.SiO2 || 0;
-      totalAlkalis = (pt.oxides.Na2O || 0) + (pt.oxides.K2O || 0);
+      ({ sio2, totalAlkalis } = tasPosition(pt.oxides));
     }
     const newPoint: TASPoint = {
       id: `custom-${pt.id}`,
@@ -48,8 +54,7 @@ export const TasView: React.FC<TasViewProps> = ({
   // Volcanic rock reference points from dataset
   const referencePoints: TASPoint[] = useMemo(() => {
     return ROCKS_DATASET.filter((r) => r.category === 'Igneous Volcanic' && r.meanOxides.SiO2).map((r) => {
-      const sio2 = r.meanOxides.SiO2 || 0;
-      const alk = (r.meanOxides.Na2O || 0) + (r.meanOxides.K2O || 0);
+      const { sio2, totalAlkalis: alk } = tasPosition(r.meanOxides);
       return {
         id: `ref-${r.id}`,
         name: `Reference: ${r.name}`,
@@ -69,7 +74,7 @@ export const TasView: React.FC<TasViewProps> = ({
       const sio2 = r.normalizedOxides.SiO2 || 0;
       const alk = (r.normalizedOxides.Na2O || 0) + (r.normalizedOxides.K2O || 0);
       return {
-        id: `batch-${r.sampleId}`,
+        id: `batch-${r.rowNumber}`,
         name: `Batch: ${r.sampleId} (${r.primaryName})`,
         sio2,
         totalAlkalis: alk,
@@ -85,8 +90,7 @@ export const TasView: React.FC<TasViewProps> = ({
   // Active single sample point
   const activePoint: TASPoint | null = useMemo(() => {
     if (!activeSampleOxides || !activeSampleOxides.SiO2) return null;
-    const sio2 = activeSampleOxides.SiO2;
-    const alk = (activeSampleOxides.Na2O || 0) + (activeSampleOxides.K2O || 0);
+    const { sio2, totalAlkalis: alk } = tasPosition(activeSampleOxides);
     return {
       id: 'active-workbench-sample',
       name: `Active: ${activeSampleName || 'Current Sample'}`,
@@ -206,6 +210,7 @@ export const TasView: React.FC<TasViewProps> = ({
                     onClick={() => setCustomPoints((prev) => prev.filter((p) => p.id !== cp.id))}
                     className="text-stone-500 hover:text-red-400 p-1 shrink-0 ml-2 transition-colors"
                     title="Remove point"
+                    aria-label={`Remove ${cp.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

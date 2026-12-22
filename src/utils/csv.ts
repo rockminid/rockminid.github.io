@@ -198,6 +198,71 @@ export function parseCellValue(raw: string): number | 'bdl' | undefined {
  */
 export const BATCH_LIMIT = 1000;
 
+/** Classifies one analysis into a results row; shared by the upload and the row editor. */
+export function classifyBatchRow(
+  rowNumber: number,
+  sampleId: string,
+  rawOxides: OxideComposition,
+  opts: { mode?: 'oxide' | 'element'; trace?: Record<string, number>; belowDetection?: string[] } = {}
+): BatchRowResult {
+  const { mode = 'oxide', trace, belowDetection = [] } = opts;
+  const report = identifyGeochemicalSample(rawOxides, sampleId, mode);
+
+  // Quality check on total wt%
+  let qualityStatus: BatchRowResult['qualityStatus'] = 'Acceptable (95-105%)';
+  if (report.rawTotal >= 98.0 && report.rawTotal <= 102.0) {
+    qualityStatus = 'Good (98-102%)';
+  } else if (report.rawTotal < 95.0) {
+    qualityStatus = 'Low Total (<95%)';
+  } else if (report.rawTotal > 105.0) {
+    qualityStatus = 'High Total (>105%)';
+  }
+
+  const primary = report.bestOverall;
+  const isRock = primary?.type === 'rock';
+  const primaryName = primary?.reference?.name || 'Unknown Specimen';
+  const primaryConfidence = primary?.confidence ?? 0;
+
+  // Secondary candidate
+  let secondaryName = 'None';
+  let secondaryConfidence = 0;
+  if (isRock) {
+    if (report.topRocks[1]?.reference?.name) {
+      secondaryName = report.topRocks[1].reference.name;
+      secondaryConfidence = report.topRocks[1].confidence;
+    }
+  } else {
+    if (report.topMinerals[1]?.reference?.name) {
+      secondaryName = report.topMinerals[1].reference.name;
+      secondaryConfidence = report.topMinerals[1].confidence;
+    }
+  }
+
+  return {
+    rowNumber,
+    sampleId,
+    rawOxides,
+    normalizedOxides: report.normalizedOxides,
+    totalWt: report.rawTotal,
+    identifiedCategory: isRock ? 'Rock' : 'Mineral',
+    primaryName,
+    primaryConfidence,
+    secondaryName,
+    secondaryConfidence,
+    tasField: report.tasField,
+    rockClass: isRock ? (primary.reference as any).category : undefined,
+    mineralGroup: !isRock ? (primary.reference as any).group : undefined,
+    qualityStatus,
+    notes:
+      `${report.alkaliAffinity}; ${report.dataQualityWarning || 'Good analytical fit'}` +
+      (belowDetection.length ? `; below detection (treated as missing): ${belowDetection.join(', ')}` : ''),
+    cipwNorm: report.cipwNorm,
+    stoichiometry: report.stoichiometry,
+    alkaliAffinity: report.alkaliAffinity,
+    traceElements: trace && Object.keys(trace).length ? trace : undefined,
+  };
+}
+
 /**
  * Processes parsed CSV rows in batch through the geochemical identification engine
  */
@@ -258,64 +323,16 @@ export function processBatchCSV(
     // If elements are present and oxides are scarce, convert elements to oxides
     let finalOxides = { ...rawOxides };
     if (hasElements && Object.keys(rawOxides).length <= 2) {
-      finalOxides = { ...elementsToOxides(rawElements), ...rawOxides };
+      const converted = elementsToOxides(rawElements);
+      for (const k in converted) converted[k] = Number(converted[k]!.toFixed(3));
+      finalOxides = { ...converted, ...rawOxides };
     }
 
-    const report = identifyGeochemicalSample(finalOxides, sampleId, hasElements ? 'element' : 'oxide');
-
-    // Quality check on total wt%
-    let qualityStatus: BatchRowResult['qualityStatus'] = 'Acceptable (95-105%)';
-    if (report.rawTotal >= 98.0 && report.rawTotal <= 102.0) {
-      qualityStatus = 'Good (98-102%)';
-    } else if (report.rawTotal < 95.0) {
-      qualityStatus = 'Low Total (<95%)';
-    } else if (report.rawTotal > 105.0) {
-      qualityStatus = 'High Total (>105%)';
-    }
-
-    const primary = report.bestOverall;
-    const isRock = primary?.type === 'rock';
-    const primaryName = primary?.reference?.name || 'Unknown Specimen';
-    const primaryConfidence = primary?.confidence ?? 0;
-
-    // Secondary candidate
-    let secondaryName = 'None';
-    let secondaryConfidence = 0;
-    if (isRock) {
-      if (report.topRocks[1]?.reference?.name) {
-        secondaryName = report.topRocks[1].reference.name;
-        secondaryConfidence = report.topRocks[1].confidence;
-      }
-    } else {
-      if (report.topMinerals[1]?.reference?.name) {
-        secondaryName = report.topMinerals[1].reference.name;
-        secondaryConfidence = report.topMinerals[1].confidence;
-      }
-    }
-
-    return {
-      rowNumber: index + 1,
-      sampleId,
-      rawOxides,
-      normalizedOxides: report.normalizedOxides,
-      totalWt: report.rawTotal,
-      identifiedCategory: isRock ? 'Rock' : 'Mineral',
-      primaryName,
-      primaryConfidence,
-      secondaryName,
-      secondaryConfidence,
-      tasField: report.tasField,
-      rockClass: isRock ? (primary.reference as any).category : undefined,
-      mineralGroup: !isRock ? (primary.reference as any).group : undefined,
-      qualityStatus,
-      notes:
-        `${report.alkaliAffinity}; ${report.dataQualityWarning || 'Good analytical fit'}` +
-        (belowDetection.length ? `; below detection (treated as missing): ${belowDetection.join(', ')}` : ''),
-      cipwNorm: report.cipwNorm,
-      stoichiometry: report.stoichiometry,
-      alkaliAffinity: report.alkaliAffinity,
-      traceElements: Object.keys(trace).length ? trace : undefined,
-    };
+    return classifyBatchRow(index + 1, sampleId, finalOxides, {
+      mode: hasElements ? 'element' : 'oxide',
+      trace,
+      belowDetection,
+    });
   });
 }
 

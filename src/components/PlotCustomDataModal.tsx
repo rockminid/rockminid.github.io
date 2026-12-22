@@ -9,6 +9,8 @@ export interface CustomPlottedPoint {
   color: string;
   oxides?: OxideComposition;
   directCoords?: { a: number; b: number; c: number };
+  /** Ternary system the direct A, B, C values were entered for; they mean nothing in another. */
+  system?: string;
   tasCoords?: { sio2: number; totalAlkalis: number };
   category?: string;
 }
