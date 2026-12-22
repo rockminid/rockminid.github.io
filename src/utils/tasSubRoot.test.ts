@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyTAS, TAS_VOLCANIC_FIELDS } from './tas';
+import { classifyTAS, TAS_VOLCANIC_FIELDS, tasBoundaryLines } from './tas';
 import {
   refineTASName,
   peralkalineIndex,
@@ -296,5 +296,17 @@ describe('melilitite and kalsilite (Le Maitre 2002 p.38)', () => {
     // oxide masses consumed, so the total must track the input.
     expect(norm.normSum as number).toBeGreaterThan(inputSum * 0.97);
     expect(norm.normSum as number).toBeLessThan(inputSum * 1.03);
+  });
+});
+
+describe('drawn TAS boundaries', () => {
+  const has = (a: number[], b: number[]) =>
+    tasBoundaryLines().some(([p, q]) => [`${p}|${q}`, `${q}|${p}`].includes(`${a}|${b}`));
+  it('include the divides between the trachyandesite fields and dacite/rhyolite', () => {
+    expect(has([57, 5.9], [53, 9.3])).toBe(true);
+    expect(has([63, 7], [57.6, 11.7])).toBe(true);
+    expect(has([49.4, 7.3], [53, 9.3])).toBe(true);
+    expect(has([69, 8], [77, 0])).toBe(true);
+    expect(has([41, 0], [45, 0])).toBe(false); // the axis, not a boundary
   });
 });

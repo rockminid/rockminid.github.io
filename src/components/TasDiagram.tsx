@@ -4,6 +4,8 @@ import { DiagramExportModal } from './DiagramExportModal';
 import { PlotCustomDataModal, CustomPlottedPoint } from './PlotCustomDataModal';
 import { DiagramTooltip, DiagramTooltipData } from './DiagramTooltip';
 import { OxideComposition } from '../types/geochem';
+import { tasBoundaryLines } from '../utils/tas';
+import { FIG3_RELIABLE_ALKALI_MAX, subalkalineBoundaryCurve } from '../utils/irvineBaragar';
 import { handlePointKey, tabStopId } from '../utils/diagramKeys';
 
 export interface TASPoint {
@@ -26,6 +28,9 @@ interface TasDiagramProps {
   onAddCustomPoint?: (point: CustomPlottedPoint) => void;
   height?: number;
 }
+
+// Drawn from the polygons the classifier tests, so line and label always agree.
+const TAS_BOUNDARY_LINES = tasBoundaryLines();
 
 export const TasDiagram: React.FC<TasDiagramProps> = ({
   points,
@@ -57,37 +62,11 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
   const scaleX = (x: number) => margin.left + ((x - minX) / (maxX - minX)) * plotWidth;
   const scaleY = (y: number) => margin.top + plotHeight - ((y - minY) / (maxY - minY)) * plotHeight;
 
-  // Key TAS field boundary lines (Le Bas et al., 1986)
-  const boundaryLines = [
-    // Vertical / sloped lines
-    { x1: 41, y1: 0, x2: 41, y2: 7, label: '' },
-    { x1: 45, y1: 0, x2: 45, y2: 9.4, label: '' },
-    { x1: 52, y1: 0, x2: 52, y2: 5, label: '' },
-    { x1: 57, y1: 0, x2: 57, y2: 5.9, label: '' },
-    { x1: 63, y1: 0, x2: 63, y2: 7, label: '' },
-    { x1: 69, y1: 8, x2: 69, y2: 13, label: '' },
-    { x1: 52.5, y1: 5, x2: 49.4, y2: 7.3, label: '' },
-    { x1: 57.6, y1: 11.7, x2: 53.0, y2: 9.3, label: '' },
-    { x1: 49.4, y1: 7.3, x2: 45.0, y2: 9.4, label: '' },
-    { x1: 53.0, y1: 9.3, x2: 48.4, y2: 11.5, label: '' },
-    { x1: 57.6, y1: 11.7, x2: 52.5, y2: 14.0, label: '' },
-    // Horizontal dividing bounds
-    { x1: 41, y1: 3, x2: 45, y2: 3, label: '' },
-    { x1: 45, y1: 5, x2: 52, y2: 5, label: '' },
-    { x1: 52, y1: 5, x2: 57, y2: 5.9, label: '' },
-    { x1: 57, y1: 5.9, x2: 63, y2: 7.0, label: '' },
-    { x1: 63, y1: 7.0, x2: 69, y2: 8.0, label: '' },
-    { x1: 41, y1: 7.0, x2: 52.5, y2: 14.0, label: '' },
-  ];
-
-  // Alkaline vs Subalkaline boundary (Irvine & Baragar, 1971)
-  const alkalineBoundaryCurve: { x: number; y: number }[] = [];
-  for (let s = 39.2; s <= 76; s += 2) {
-    const alk = -0.0038 * Math.pow(s, 2) + 0.65 * s - 21.0;
-    if (alk >= 0 && alk <= 16) {
-      alkalineBoundaryCurve.push({ x: s, y: alk });
-    }
-  }
+  // Alkaline vs Subalkaline boundary (Irvine & Baragar, 1971), over the alkali
+  // range where their published equation reproduces their drawn curve.
+  const alkalineBoundaryCurve = subalkalineBoundaryCurve()
+    .filter(([, alk]) => alk <= FIG3_RELIABLE_ALKALI_MAX)
+    .map(([x, y]) => ({ x, y }));
 
   const alkPathD = alkalineBoundaryCurve
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${scaleX(pt.x).toFixed(1)} ${scaleY(pt.y).toFixed(1)}`)
@@ -95,21 +74,21 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
 
   // Field text labels in the diagram
   const fieldLabels = [
-    { x: 43, y: 1.5, text: 'Picrobasalt', size: 9 },
+    { x: 43, y: 1.5, text: 'Picrobasalt', size: 8 },
     { x: 48.5, y: 2.5, text: 'Basalt', size: 11 },
-    { x: 54.5, y: 3.0, text: 'Basaltic Andesite', size: 10 },
+    { x: 54.5, y: 3.0, text: 'Basaltic Andesite', size: 8 },
     { x: 60.0, y: 3.5, text: 'Andesite', size: 11 },
-    { x: 67.0, y: 4.5, text: 'Dacite', size: 11 },
-    { x: 75.0, y: 6.0, text: 'Rhyolite', size: 12 },
-    { x: 47.0, y: 6.0, text: 'Trachybasalt', size: 9 },
-    { x: 53.0, y: 7.5, text: 'Bas. Trachyand.', size: 9 },
-    { x: 57.0, y: 9.0, text: 'Trachyandesite', size: 9 },
-    { x: 64.0, y: 10.5, text: 'Trachyte', size: 10 },
-    { x: 44.0, y: 5.5, text: 'Tephrite', size: 9 },
-    { x: 47.0, y: 9.0, text: 'Phonotephrite', size: 8 },
-    { x: 51.0, y: 11.0, text: 'Tephriphonolite', size: 8 },
-    { x: 57.0, y: 13.5, text: 'Phonolite', size: 10 },
-    { x: 42.0, y: 12.0, text: 'Foidite', size: 10 },
+    { x: 67.5, y: 4.5, text: 'Dacite', size: 11 },
+    { x: 75.0, y: 7.5, text: 'Rhyolite', size: 12 },
+    { x: 48.9, y: 5.6, text: 'Trachybasalt', size: 7 },
+    { x: 53.1, y: 7.1, text: 'Bas. Trachyand.', size: 8 },
+    { x: 57.6, y: 8.7, text: 'Trachyandesite', size: 9 },
+    { x: 65.0, y: 11.3, text: 'Trachyte', size: 10 },
+    { x: 44.2, y: 6.9, text: 'Tephrite', size: 9 },
+    { x: 49.0, y: 9.4, text: 'Phonotephrite', size: 8 },
+    { x: 52.9, y: 11.7, text: 'Tephriphonolite', size: 8 },
+    { x: 57.3, y: 14.0, text: 'Phonolite', size: 10 },
+    { x: 41.0, y: 12.0, text: 'Foidite', size: 10 },
   ];
 
   // Grid tick marks
@@ -195,13 +174,13 @@ export const TasDiagram: React.FC<TasDiagramProps> = ({
           ))}
 
           {/* TAS Classification Boundary Lines */}
-          {boundaryLines.map((line, idx) => (
+          {TAS_BOUNDARY_LINES.map(([[x1, y1], [x2, y2]], idx) => (
             <line
               key={`bound-${idx}`}
-              x1={scaleX(line.x1)}
-              y1={scaleY(line.y1)}
-              x2={scaleX(line.x2)}
-              y2={scaleY(line.y2)}
+              x1={scaleX(x1)}
+              y1={scaleY(y1)}
+              x2={scaleX(x2)}
+              y2={scaleY(y2)}
               stroke="var(--stone-600)"
               strokeWidth="1.2"
             />

@@ -230,6 +230,10 @@ export function cartesianToPyroxene(
 export const AFM_IGNEOUS_CURVE_POINTS: Array<[number, number, number]> =
   afmBoundaryCurve(1).filter(([f, a, m]) => m <= 75 && f >= 0 && a >= 0);
 
+// The dividing line is drawn to 75% M, but the equation, and so the classifier,
+// carries on until F reaches 0 near 91% M. The shaded fields follow it all the way.
+const AFM_FIELD_BOUNDARY: Array<[number, number, number]> = [...afmBoundaryCurve(1), [0, 9, 91]];
+
 export const AFM_IGNEOUS_CONFIG: TernarySystemConfig = {
   id: 'afm-igneous',
   name: 'AFM Igneous Diagram',
@@ -279,7 +283,7 @@ export const AFM_IGNEOUS_CONFIG: TernarySystemConfig = {
       fillColor: 'rgba(239, 68, 68, 0.08)',
       textColor: '#fca5a5',
       // Outer tholeiitic triangle upper region
-      vertices: [[100, 0, 0], ...AFM_IGNEOUS_CURVE_POINTS, [0, 100, 0], [0, 0, 100]],
+      vertices: [[100, 0, 0], ...AFM_FIELD_BOUNDARY, [0, 0, 100]],
       labelPosition: [60, 15, 25],
       description:
         'Magmas showing strong iron enrichment during early crystallization before magnetite precipitation (e.g. MORBs, Skaergaard, Columbia River Basalts).',
@@ -291,7 +295,7 @@ export const AFM_IGNEOUS_CONFIG: TernarySystemConfig = {
       color: '#3b82f6',
       fillColor: 'rgba(59, 130, 246, 0.08)',
       textColor: '#93c5fd',
-      vertices: [[0, 100, 0], ...[...AFM_IGNEOUS_CURVE_POINTS].reverse(), [0, 0, 100]],
+      vertices: [[0, 100, 0], ...AFM_FIELD_BOUNDARY],
       labelPosition: [20, 35, 45],
       description:
         'Magmas with early titanomagnetite fractionation driven by higher water/oxygen fugacity in subduction zones, suppressing iron enrichment.',
@@ -1992,7 +1996,7 @@ export const ULTRAMAFIC_CONFIG: TernarySystemConfig = {
         [40, 6, 54],
         [40, 0, 60],
       ],
-      labelPosition: [60, 5, 35],
+      labelPosition: [55, 2, 43],
       description: 'Mantle peridotite dominated by olivine and clinopyroxene.',
     },
     {

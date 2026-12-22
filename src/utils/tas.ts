@@ -146,6 +146,20 @@ export const TAS_VOLCANIC_FIELDS: TASField[] = [
   },
 ];
 
+/** Field boundaries for drawing: every polygon edge once, without the outer frame. */
+export function tasBoundaryLines(): Array<[[number, number], [number, number]]> {
+  const lines = new Map<string, [[number, number], [number, number]]>();
+  for (const { vertices } of TAS_VOLCANIC_FIELDS) {
+    vertices.forEach((p, i) => {
+      const q = vertices[(i + 1) % vertices.length];
+      const onFrame = [0, 16].some((y) => p[1] === y && q[1] === y) || [35, 85].some((x) => p[0] === x || q[0] === x);
+      if (onFrame || (p[0] === q[0] && p[1] === q[1])) return;
+      lines.set([p.join(), q.join()].sort().join('|'), [p, q]);
+    });
+  }
+  return [...lines.values()];
+}
+
 export interface TASResult {
   /** Field name, e.g. "Basalt". */
   field: string;
