@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readCsvRows } from './lib/csv-stream.mjs';
 import { identifyGeochemicalSample } from '../src/utils/geochemEngine';
+import { classifyTAS } from '../src/utils/tas';
 import { resolveIron, suggestedFe2O3FeORatio } from '../src/utils/iron';
 import { __setGeorocLibraryForTests, toMineralReference, toRockReference } from '../src/data/georocReference';
 
@@ -232,11 +233,13 @@ async function main() {
       asMineralBy[k] = (asMineralBy[k] ?? 0) + 1;
     }
     const n = rep.normalizedOxides;
+    // The raw TAS field, also for peridotites, so it can be compared with other programs.
+    const tas = classifyTAS(n.SiO2 || 0, (n.Na2O || 0) + (n.K2O || 0));
     // The iron the norm actually used, so pyrolite is given the same split.
     const fe = resolveIron(n, { fe2o3FeoRatio: suggestedFe2O3FeORatio(n.SiO2) });
     const v = (o: string) => (o === 'FeO' ? fe.FeO : o === 'Fe2O3' ? fe.Fe2O3 : (n[o] as number) ?? 0);
     lines.push([
-      i, rocks[i].file, rep.tasCode ?? '', `"${rep.tasField}"`,
+      i, rocks[i].file, tas.code ?? '', `"${tas.field}"`,
       ...OX.map((o) => Number(v(o).toFixed(4))),
       ...NORM.map((m) => Number(((rep.cipwNorm?.[m] as number) ?? 0).toFixed(4))),
       Number((rep.cipwNorm?.normSum ?? 0).toFixed(4)),

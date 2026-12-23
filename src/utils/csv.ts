@@ -3,6 +3,7 @@ import { BatchRowResult, OxideComposition, SavedSample } from '../types/geochem'
 import { elementsToOxides } from '../data/stoichiometry';
 import { identifyGeochemicalSample } from './geochemEngine';
 import { CIPW_PHASE_ORDER } from './cipw';
+import { TERNARY_SYSTEMS_MAP } from './ternaryCalculations';
 
 /** Delimiter of the header line: comma unless the line has only tabs or semicolons. */
 function detectDelimiter(content: string): string {
@@ -250,6 +251,9 @@ export function classifyBatchRow(
     secondaryName,
     secondaryConfidence,
     tasField: report.tasField,
+    iugsName: report.isMantleOrCumulate
+      ? TERNARY_SYSTEMS_MAP.ultramafic.projectOxides(report.normalizedOxides).fieldName
+      : report.tasSubRootName,
     rockClass: isRock ? (primary.reference as any).category : undefined,
     mineralGroup: !isRock ? (primary.reference as any).group : undefined,
     qualityStatus,
@@ -358,6 +362,7 @@ export function exportBatchToCSV(results: BatchRowResult[]): string {
     'Secondary_Match',
     'Secondary_Similarity_Score',
     'TAS_Field',
+    'IUGS_Name',
     'Quality_Status',
     'Total_wt%',
     'SiO2_norm',
@@ -381,6 +386,7 @@ export function exportBatchToCSV(results: BatchRowResult[]): string {
     escapeCSV(r.secondaryName),
     r.secondaryConfidence,
     escapeCSV(r.tasField),
+    escapeCSV(r.iugsName),
     escapeCSV(r.qualityStatus),
     r.totalWt,
     r.normalizedOxides.SiO2 ?? '',
@@ -413,6 +419,7 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
     'Classification_Secondary',
     'Secondary_Similarity_Score',
     'TAS_Field',
+    'IUGS_Name',
     'Alkali_Affinity',
     'Quality_Status',
     'Raw_Total_wt%',
@@ -489,6 +496,7 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
       escapeCSV(r.secondaryName),
       r.secondaryConfidence,
       escapeCSV(r.tasField),
+      escapeCSV(r.iugsName),
       escapeCSV(r.alkaliAffinity || ''),
       escapeCSV(r.qualityStatus),
       r.totalWt,

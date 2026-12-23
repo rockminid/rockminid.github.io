@@ -435,3 +435,23 @@ describe('IUGS fields: drawing and naming agree and fill the triangle', () => {
     expect(ultramaficName(60, 35.5, 4.5)).toBe('Harzburgite');
   });
 });
+
+describe('mineral diagrams', () => {
+  it('names pyroxenes by Morimoto (1988)', () => {
+    const wo = (ca: number, mg: number, fe: number) =>
+      TERNARY_SYSTEMS_MAP['pyroxene-quad'].projectOxides({ CaO: ca * 56.08, MgO: mg * 40.3, FeO: fe * 71.844 }).fieldName;
+    expect(wo(47, 40, 13)).toBe('Diopside');
+    expect(wo(22, 50, 28)).toBe('Augite');
+    expect(wo(17, 50, 33)).toBe('Pigeonite');
+    expect(wo(2, 60, 38)).toBe('Enstatite (Opx)');
+    expect(wo(2, 40, 58)).toBe('Ferrosilite (Opx)');
+  });
+  it('separates alkali feldspar from plagioclase', () => {
+    const f = (or: number, ab: number, an: number) =>
+      TERNARY_SYSTEMS_MAP.feldspar.projectOxides({ K2O: (or * 94.196) / 2, Na2O: (ab * 61.979) / 2, CaO: an * 56.077 }).fieldName;
+    expect(f(40, 55, 5)).toMatch(/^K-Feldspar/);
+    expect(f(25, 70, 5)).toBe('Anorthoclase');
+    expect(f(4, 36, 60)).toMatch(/^Labradorite/);
+    expect(f(30, 40, 30)).toBe('Ternary Feldspar');
+  });
+});

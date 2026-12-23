@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { TAS_NOT_APPLICABLE } from '../utils/geochemEngine';
 import { Layers, Info, Filter, Eye, Trash2 } from 'lucide-react';
 import { TasDiagram, TASPoint } from './TasDiagram';
 import { CustomPlottedPoint } from './PlotCustomDataModal';
@@ -70,7 +71,7 @@ export const TasView: React.FC<TasViewProps> = ({
 
   // Batch sample points
   const batchPoints: TASPoint[] = useMemo(() => {
-    return batchResults.map((r) => {
+    return batchResults.filter((r) => r.tasField !== TAS_NOT_APPLICABLE).map((r) => {
       const sio2 = r.normalizedOxides.SiO2 || 0;
       const alk = (r.normalizedOxides.Na2O || 0) + (r.normalizedOxides.K2O || 0);
       return {

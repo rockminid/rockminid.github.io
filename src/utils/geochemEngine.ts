@@ -629,6 +629,9 @@ function rockKind(category: string | undefined): RockContext | undefined {
  */
 const ISOCHEMICAL_WINDOW = 10;
 
+/** TAS field reported for a mineral, peridotite or cumulate. */
+export const TAS_NOT_APPLICABLE = 'Not applicable';
+
 /**
  * Main identification entry point. Ranks rock and mineral candidates and
  * computes TAS, CIPW norm, stoichiometry and data quality flags.
@@ -799,7 +802,8 @@ export function identifyGeochemicalSample(
   const volcanic =
     options.rockContext === 'volcanic' ||
     (!options.rockContext && (bestRock?.category === 'Igneous Volcanic' || /^komatiite/i.test(bestRock?.name ?? '')));
-  const isMantleOrCumulate = !volcanic && mgo > 18;
+  const isMantleOrCumulate = inferredType !== 'mineral' && !volcanic && mgo > 18;
+  const tasApplies = inferredType !== 'mineral' && !isMantleOrCumulate;
   const applicability = tasApplicability({
     sampleType: inferredType,
     loi: input.LOI,
@@ -821,11 +825,11 @@ export function identifyGeochemicalSample(
     normalizedOxides: normalized,
     normalizedElements: elements,
     isVolatileFree: true,
-    tasField: tas.field,
-    tasSubRootName: isMantleOrCumulate ? undefined : ((volcanic && highMgVolcanicName(normalized)) || subRoot?.name),
-    tasSubRoot: subRoot,
+    tasField: tasApplies ? tas.field : TAS_NOT_APPLICABLE,
+    tasSubRootName: tasApplies ? (volcanic && highMgVolcanicName(normalized)) || subRoot?.name : undefined,
+    tasSubRoot: tasApplies ? subRoot : undefined,
     isMantleOrCumulate,
-    tasCode: tas.code,
+    tasCode: tasApplies ? tas.code : undefined,
     tasOutOfRange: tas.outOfRange,
     tasWarnings: isMantleOrCumulate
       ? ['More than 18 wt% MgO and no volcanic match: TAS does not apply to peridotites, pyroxenites and other cumulates.', ...applicability.warnings]

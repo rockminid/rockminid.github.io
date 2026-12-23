@@ -652,7 +652,7 @@ describe('high-Mg rocks', () => {
     expect(run(/^Komatiite/).tasSubRootName).toBe('Komatiite');
     expect(run(/^Picrite/).tasSubRootName).toBe('Meimechite / Picrite');
     for (const mantle of [/^Dunite/, /^Harzburgite/, /^Lherzolite/, /^Serpentinite/]) {
-      expect(run(mantle)).toMatchObject({ isMantleOrCumulate: true, tasSubRootName: undefined });
+      expect(run(mantle)).toMatchObject({ isMantleOrCumulate: true, tasField: 'Not applicable', tasSubRootName: undefined });
     }
   });
 });

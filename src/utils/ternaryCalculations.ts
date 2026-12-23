@@ -733,22 +733,6 @@ export const PYROXENE_QUAD_CONFIG: TernarySystemConfig = {
       description: 'The most common clinopyroxene in basalt, gabbro, and andesite.',
     },
     {
-      id: 'subcalcic-augite',
-      name: 'Subcalcic Augite',
-      code: 'Sc-Aug',
-      color: '#f59e0b',
-      fillColor: 'rgba(245, 158, 11, 0.14)',
-      textColor: '#fef3c7',
-      vertices: [
-        [20, 80, 0],
-        [20, 0, 80],
-        [15, 0, 85],
-        [15, 85, 0],
-      ],
-      labelPosition: [17.5, 45, 37.5],
-      description: 'Metastable quench pyroxene crystallizing rapidly in volcanic lavas.',
-    },
-    {
       id: 'pigeonite',
       name: 'Pigeonite',
       code: 'Pig',
@@ -756,12 +740,12 @@ export const PYROXENE_QUAD_CONFIG: TernarySystemConfig = {
       fillColor: 'rgba(139, 92, 246, 0.14)',
       textColor: '#c4b5fd',
       vertices: [
-        [15, 85, 0],
-        [15, 0, 85],
+        [20, 80, 0],
+        [20, 0, 80],
         [5, 0, 95],
         [5, 95, 0],
       ],
-      labelPosition: [10, 48, 42],
+      labelPosition: [12.5, 46, 41.5],
       description: 'Low-Ca monoclinic pyroxene common in tholeiitic basalts and lunar mare lavas.',
     },
     {
@@ -778,7 +762,7 @@ export const PYROXENE_QUAD_CONFIG: TernarySystemConfig = {
         [0, 100, 0],
       ],
       labelPosition: [2.5, 50, 47.5],
-      description: 'Orthorhombic pyroxene series (Enstatite, Bronzite, Hypersthene, Eulite, Ferrosilite).',
+      description: 'Orthorhombic pyroxene series divided at 50% into enstatite and ferrosilite; the older names bronzite, hypersthene and eulite are discarded.',
     },
   ],
   projectOxides: (oxides: OxideComposition) => {
@@ -807,17 +791,10 @@ export const PYROXENE_QUAD_CONFIG: TernarySystemConfig = {
       field = mgRatio > 0.5 ? 'Diopside' : 'Hedenbergite';
     } else if (wo >= 20) {
       field = 'Augite';
-    } else if (wo >= 15) {
-      field = 'Subcalcic Augite';
     } else if (wo >= 5) {
       field = 'Pigeonite';
     } else {
-      if (mgRatio > 0.9) field = 'Enstatite (Opx)';
-      else if (mgRatio > 0.7) field = 'Bronzite (Opx)';
-      else if (mgRatio > 0.5) field = 'Hypersthene (Opx)';
-      else if (mgRatio > 0.3) field = 'Ferrohypersthene (Opx)';
-      else if (mgRatio > 0.1) field = 'Eulite (Opx)';
-      else field = 'Ferrosilite (Opx)';
+      field = mgRatio >= 0.5 ? 'Enstatite (Opx)' : 'Ferrosilite (Opx)';
     }
 
     return {
@@ -872,12 +849,28 @@ export const FELDSPAR_CONFIG: TernarySystemConfig = {
       textColor: '#fef3c7',
       vertices: [
         [100, 0, 0],
-        [60, 40, 0],
-        [60, 35, 5],
-        [85, 0, 15],
+        [37, 63, 0],
+        [37, 53, 10],
+        [90, 0, 10],
       ],
-      labelPosition: [80, 15, 5],
+      labelPosition: [65, 30, 5],
       description: 'Potassium-dominant monoclinic and triclinic feldspars in granites, pegmatites, and rhyolites.',
+    },
+    {
+      id: 'anorthoclase',
+      name: 'Anorthoclase (Or₁₀₋₃₇)',
+      code: 'Ano',
+      color: '#f97316',
+      fillColor: 'rgba(249, 115, 22, 0.15)',
+      textColor: '#fef3c7',
+      vertices: [
+        [37, 63, 0],
+        [10, 90, 0],
+        [10, 80, 10],
+        [37, 53, 10],
+      ],
+      labelPosition: [23, 72, 5],
+      description: 'Sodic alkali feldspar of trachytes, phonolites and alkali rhyolites. Boundary with sanidine at Or37 after Smith & MacKenzie (1958).',
     },
     {
       id: 'plagioclase-albite',
@@ -995,7 +988,9 @@ export const FELDSPAR_CONFIG: TernarySystemConfig = {
     const an = (ca / sum) * 100;
 
     let field = 'Feldspar';
-    if (or > 50) field = 'K-Feldspar (Sanidine/Orthoclase)';
+    if (or > 10 && an > 10) field = 'Ternary Feldspar';
+    else if (or > 37) field = 'K-Feldspar (Sanidine/Orthoclase)';
+    else if (or > 10) field = 'Anorthoclase';
     else {
       const anPlag = (an / (ab + an || 1)) * 100;
       if (anPlag < 10) field = 'Albite (Plagioclase)';

@@ -39,6 +39,7 @@ import { BatchSpiderPanel } from './BatchSpiderPanel';
 import { ChemFormula } from './ChemFormula';
 import { TasDiagram, TASPoint } from './TasDiagram';
 import { SpecimenModal } from './SpecimenModal';
+import { TAS_NOT_APPLICABLE } from '../utils/geochemEngine';
 import { ROCKS_DATASET } from '../data/rocksDataset';
 import { MINERALS_DATASET } from '../data/mineralsDataset';
 import { getEnrichedRock, getEnrichedMineral } from '../data/visualDatabase';
@@ -356,7 +357,8 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
         row.sampleId.toLowerCase().includes(q) ||
         row.primaryName.toLowerCase().includes(q) ||
         row.secondaryName.toLowerCase().includes(q) ||
-        row.tasField.toLowerCase().includes(q);
+        row.tasField.toLowerCase().includes(q) ||
+        !!row.iugsName?.toLowerCase().includes(q);
 
       if (!matchesSearch) return false;
 
@@ -441,7 +443,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
 
   // TAS plot points for all batch samples
   const batchTasPoints: TASPoint[] = useMemo(() => {
-    return batchResults.map((r) => {
+    return batchResults.filter((r) => r.tasField !== TAS_NOT_APPLICABLE).map((r) => {
       const sio2 = r.normalizedOxides.SiO2 || 0;
       const alk = (r.normalizedOxides.Na2O || 0) + (r.normalizedOxides.K2O || 0);
       return {
@@ -1024,7 +1026,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                     Primary Classification
                   </SortableTh>
                   <th scope="col" className="py-3 px-3">Secondary Match</th>
-                  <th scope="col" className="py-3 px-3">TAS Field</th>
+                  <th scope="col" className="py-3 px-3">TAS / IUGS name</th>
                   <SortableTh active={sortField === 'total'} asc={sortAsc} onSort={sortBy('total')} className="text-right">
                     Total wt%
                   </SortableTh>
@@ -1103,7 +1105,9 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-stone-300">{row.tasField}</td>
+                      <td className="py-2.5 px-3 font-mono text-stone-300" title={`TAS field: ${row.tasField}`}>
+                        {row.iugsName ?? (row.tasField === TAS_NOT_APPLICABLE ? '–' : row.tasField)}
+                      </td>
                       <td className="py-2.5 px-3 text-right">
                         <span
                           className={`inline-block font-mono text-xs px-1.5 py-0.5 rounded ${
@@ -1168,7 +1172,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
             <span>
               Showing {filteredResults.length} of {batchResults.length} samples
             </span>
-            <span>Click a row to highlight it on the TAS plot; Inspect opens it in Single Sample</span>
+            <span>Click a row to highlight it on the TAS plot (rocks only: minerals, peridotites and cumulates are left out); Inspect opens it in Single Sample</span>
           </div>
         </div>
       )}

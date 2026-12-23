@@ -344,6 +344,8 @@ export interface BatchRowResult {
   secondaryName: string;
   secondaryConfidence: number;
   tasField: string;
+  /** Refined IUGS rock name: TAS sub-root, high-Mg or normative ultramafic name. */
+  iugsName?: string;
   rockClass?: string;
   mineralGroup?: string;
   qualityStatus: 'Good (98-102%)' | 'Acceptable (95-105%)' | 'High Total (>105%)' | 'Low Total (<95%)';
