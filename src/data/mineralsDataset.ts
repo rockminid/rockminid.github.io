@@ -29,7 +29,7 @@ const CORE_MINERALS: MineralReference[] = [
     formula: '(Mg0.8Fe0.2)2SiO4',
     group: 'Nesosilicate',
     crystalSystem: 'Orthorhombic',
-    idealOxides: { SiO2: 40.85, MgO: 43.83, FeO: 15.32 },
+    idealOxides: { SiO2: 39.19, MgO: 42.06, FeO: 18.75 },
     typicalRange: {
       min: { SiO2: 39.0, MgO: 40.0, FeO: 12.0, NiO: 0.1 },
       max: { SiO2: 42.0, MgO: 46.0, FeO: 18.0, NiO: 0.4 },
@@ -127,7 +127,7 @@ const CORE_MINERALS: MineralReference[] = [
     formula: '(Mg,Fe)2Si2O6',
     group: 'Inosilicate',
     crystalSystem: 'Orthorhombic',
-    idealOxides: { SiO2: 53.50, FeO: 25.50, MgO: 19.50, Al2O3: 1.50 },
+    idealOxides: { SiO2: 52.87, MgO: 20.57, FeO: 26.55 },
     typicalRange: {
       min: { SiO2: 50.0, FeO: 18.0, MgO: 12.0, CaO: 0.5 },
       max: { SiO2: 55.0, FeO: 35.0, MgO: 25.0, CaO: 2.5 },
@@ -225,7 +225,7 @@ const CORE_MINERALS: MineralReference[] = [
     formula: '(Na0.8Ca0.2)Al1.2Si2.8O8',
     group: 'Tectosilicate',
     crystalSystem: 'Triclinic',
-    idealOxides: { SiO2: 64.90, Al2O3: 21.80, CaO: 4.10, Na2O: 9.20 },
+    idealOxides: { SiO2: 63.38, Al2O3: 23.05, CaO: 4.23, Na2O: 9.34 },
     typicalRange: {
       min: { SiO2: 62.0, Al2O3: 20.5, CaO: 2.2, Na2O: 8.0 },
       max: { SiO2: 66.5, Al2O3: 23.5, CaO: 6.2, Na2O: 10.5 },
@@ -241,7 +241,7 @@ const CORE_MINERALS: MineralReference[] = [
     formula: '(Na0.6Ca0.4)Al1.4Si2.6O8',
     group: 'Tectosilicate',
     crystalSystem: 'Triclinic',
-    idealOxides: { SiO2: 60.10, Al2O3: 25.20, CaO: 8.10, Na2O: 6.60 },
+    idealOxides: { SiO2: 58.16, Al2O3: 26.57, CaO: 8.35, Na2O: 6.92 },
     typicalRange: {
       min: { SiO2: 57.0, Al2O3: 23.5, CaO: 6.3, Na2O: 5.2 },
       max: { SiO2: 63.0, Al2O3: 27.0, CaO: 10.4, Na2O: 8.0 },
@@ -257,7 +257,7 @@ const CORE_MINERALS: MineralReference[] = [
     formula: '(Ca0.6Na0.4)Al1.6Si2.4O8',
     group: 'Tectosilicate',
     crystalSystem: 'Triclinic',
-    idealOxides: { SiO2: 55.40, Al2O3: 28.50, CaO: 12.30, Na2O: 3.80 },
+    idealOxides: { SiO2: 53.05, Al2O3: 30.01, CaO: 12.38, Na2O: 4.56 },
     typicalRange: {
       min: { SiO2: 52.0, Al2O3: 26.5, CaO: 10.5, Na2O: 2.8, FeO: 0.1 },
       max: { SiO2: 58.0, Al2O3: 30.5, CaO: 14.2, Na2O: 5.2, FeO: 0.8 },
@@ -515,7 +515,7 @@ const CORE_MINERALS: MineralReference[] = [
     formula: 'KMg3AlSi3O10(OH)2',
     group: 'Phyllosilicate',
     crystalSystem: 'Monoclinic',
-    idealOxides: { SiO2: 42.60, Al2O3: 12.10, MgO: 27.80, K2O: 10.60, LOI: 4.20 },
+    idealOxides: { SiO2: 43.2, Al2O3: 12.22, MgO: 28.98, K2O: 11.29, LOI: 4.32 },
     typicalRange: {
       min: { SiO2: 38.0, Al2O3: 10.0, MgO: 22.0, K2O: 9.0, FeO: 0.5 },
       max: { SiO2: 44.0, Al2O3: 15.0, MgO: 29.5, K2O: 11.2, FeO: 6.0 },

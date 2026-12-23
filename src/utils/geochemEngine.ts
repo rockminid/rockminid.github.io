@@ -802,13 +802,16 @@ export function identifyGeochemicalSample(
   const volcanic =
     options.rockContext === 'volcanic' ||
     (!options.rockContext && (bestRock?.category === 'Igneous Volcanic' || /^komatiite/i.test(bestRock?.name ?? '')));
-  const isMantleOrCumulate = inferredType !== 'mineral' && !volcanic && mgo > 18;
+  const isMantleOrCumulate = inferredType !== 'mineral' && !volcanic && mgo > 18 && sio2 >= 30; // below 30% SiO2: dolostone, carbonatite
   const tasApplies = inferredType !== 'mineral' && !isMantleOrCumulate;
   const applicability = tasApplicability({
     sampleType: inferredType,
     loi: input.LOI,
     analyticalTotal: rawTotal,
   });
+  if (tasApplies && !options.rockContext && bestRock?.category === 'Sedimentary') {
+    applicability.warnings.push('The closest match is a sedimentary rock. TAS and IUGS names are for igneous rocks, so use the name only if the sample is igneous.');
+  }
 
   const stoichiometry = calculateStoichiometry(normalized, isUltramafic ? 4 : 6, inferredType, cipwNorm);
 

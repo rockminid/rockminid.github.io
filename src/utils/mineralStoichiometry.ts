@@ -90,7 +90,8 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   garnet: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, formula: 'X3Y2(SiO4)3' },
   // Al2SiO5 polymorphs and staurolite would otherwise fall back to olivine.
   kyanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.08, requires: [{ el: 'Al', min: 1.7 }], formula: 'Al2SiO5' },
-  staurolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.6, requires: [{ el: 'Al', min: 8 }], formula: 'Fe2Al9Si4O23(OH)' },
+  // 23.5 O: the oxide-only basis of Fe2Al9Si4O23(OH).
+  staurolite: { oxygenBasis: 23.5, idealCations: 15, cationTolerance: 0.6, requires: [{ el: 'Al', min: 8 }], formula: 'Fe2Al9Si4O23(OH)' },
   zircon: { oxygenBasis: 4, idealCations: 2, cationTolerance: 0.08, formula: 'ZrSiO4' },
   titanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, formula: 'CaTiSiO5' },
   'titanite (sphene)': { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, formula: 'CaTiSiO5' },
@@ -128,6 +129,7 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   tremolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.5 }], formula: 'Ca2Mg5Si8O22(OH)2' },
   actinolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.5 }], formula: 'Ca2(Mg,Fe)5Si8O22(OH)2' },
   glaucophane: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: 'Na', min: 1.5 }, { el: ['Mg', 'Fe2'], min: 2.5 }], formula: 'Na2(Mg3Al2)Si8O22(OH)2' },
+  riebeckite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, ferricByCharge: true, requires: [{ el: 'Na', min: 1.5 }, { el: ['Fe2', 'Fe3'], min: 2.5 }], formula: 'Na2(Fe3Fe3+2)Si8O22(OH)2' },
   kaersutite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }, { el: 'Ti', min: 0.2 }], formula: 'NaCa2(Mg,Fe,Ti)5Si6Al2O23' },
 
   // --- Tectosilicates ----------------------------------------------------
@@ -170,7 +172,8 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   tephroite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.08, tetrahedral: { min: 0.94, max: 1.12 }, formula: 'Mn2SiO4' },
   // Anhydrous bases for hydrous phases (OH and H2O are not carried as oxides).
   chloritoid: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.15, formula: 'FeAl2SiO5(OH)2' },
-  epidote: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Al,Fe)3Si3O12(OH)' },
+  // Iron in epidote is ferric.
+  epidote: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Al,Fe)3Si3O12(OH)' },
   zoisite: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2Al3Si3O12(OH)' },
   lawsonite: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.2, requires: [{ el: 'Ca', min: 0.8 }], formula: 'CaAl2Si2O7(OH)2·H2O' },
   melilite: { oxygenBasis: 7, idealCations: 5, cationTolerance: 0.15, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Mg,Al)(Al,Si)2O7' },

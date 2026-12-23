@@ -436,6 +436,11 @@ describe('IUGS fields: drawing and naming agree and fill the triangle', () => {
   });
 });
 
+it('does not give a QAPF name to a dunite', () => {
+  const dunite = { SiO2: 40.5, Al2O3: 0.95, FeO: 9.2, MgO: 47.8, CaO: 0.65, Na2O: 0.05, K2O: 0.02 };
+  expect(TERNARY_SYSTEMS_MAP['qapf-plutonic'].projectOxides(dunite).fieldName).toMatch(/^Ultramafic/);
+});
+
 describe('mineral diagrams', () => {
   it('names pyroxenes by Morimoto (1988)', () => {
     const wo = (ca: number, mg: number, fe: number) =>

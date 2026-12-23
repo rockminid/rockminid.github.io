@@ -454,7 +454,8 @@ function projectIugs(kind: 'plutonic' | 'volcanic', apex: 'Q' | 'F') {
       a: (100 * top) / sum,
       b: (100 * a) / sum,
       c: (100 * p) / sum,
-      fieldName: iugsName(kind, { q, f, a, p, ol: n('Ol') }),
+      // QAPF is defined for rocks with less than 90% mafic minerals (M).
+      fieldName: q + f + a + p < 10 ? 'Ultramafic (outside QAPF, M > 90%)' : iugsName(kind, { q, f, a, p, ol: n('Ol') }),
     };
   };
 }
@@ -786,8 +787,14 @@ export const PYROXENE_QUAD_CONFIG: TernarySystemConfig = {
     const en = rem * mgRatio;
     const fs = rem * (1 - mgRatio);
 
+    // Morimoto (1988): the quadrilateral takes pyroxenes with J = 2Na below 20% of Q + J.
+    const j = (4 * (oxides.Na2O || 0)) / 61.979;
     let field = 'Pyroxene';
-    if (wo >= 45) {
+    if (j / (sum + j) > 0.2) {
+      field = 'Outside the quadrilateral (sodic)';
+    } else if (ca / sum > 0.6) {
+      field = 'Outside the quadrilateral (Wo > 60%)';
+    } else if (wo >= 45) {
       field = mgRatio > 0.5 ? 'Diopside' : 'Hedenbergite';
     } else if (wo >= 20) {
       field = 'Augite';

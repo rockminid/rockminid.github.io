@@ -1,3 +1,4 @@
+import { structuralFormula, structureSpecFor } from './mineralStoichiometry';
 import { describe, expect, it } from 'vitest';
 import { calculateCationNorm } from './cipw';
 import {
@@ -648,6 +649,10 @@ describe('high-Mg rocks', () => {
     const ref = ROCKS_DATASET.find((r) => match.test(r.name))!;
     return identifyGeochemicalSample(ref.meanOxides, ref.name, 'oxide');
   };
+  it('keeps carbonates out of the cumulates and flags TAS names of sediments', () => {
+    expect(run(/^Dolostone/).isMantleOrCumulate).toBe(false);
+    expect(run(/^Marine Shale/).tasWarnings?.join()).toContain('sedimentary');
+  });
   it('names lavas by the high-Mg scheme and leaves mantle rocks out of it', () => {
     expect(run(/^Komatiite/).tasSubRootName).toBe('Komatiite');
     expect(run(/^Picrite/).tasSubRootName).toBe('Meimechite / Picrite');
@@ -655,4 +660,12 @@ describe('high-Mg rocks', () => {
       expect(run(mantle)).toMatchObject({ isMantleOrCumulate: true, tasField: 'Not applicable', tasSubRootName: undefined });
     }
   });
+});
+
+it('gives every reference mineral a composition that fits its own structure', () => {
+  for (const m of MINERALS_DATASET) {
+    const spec = structureSpecFor(m.name, m.group);
+    if (!spec || !m.idealOxides.SiO2) continue;
+    expect(structuralFormula(m.idealOxides, spec).fit, m.name).toBeGreaterThan(0.7);
+  }
 });
