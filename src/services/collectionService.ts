@@ -161,7 +161,8 @@ export async function syncLocalCollectionToCloud(user: User): Promise<void> {
   const path = `users/${user.uid}/savedSamples`;
   for (const item of localItems) {
     // Confirmed in the cloud already: this account's, or another account's on a shared computer.
-    if (!item.seenInCloud) {
+    // Skip one deleted while the earlier uploads ran, or the upload would bring it back.
+    if (!item.seenInCloud && getLocalCollection().some((s) => s.id === item.id)) {
       try {
         const docRef = doc(fb.db, path, item.id);
         await setDoc(docRef, cloudCopy(item, user.uid));
