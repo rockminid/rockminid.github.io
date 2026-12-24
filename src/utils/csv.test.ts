@@ -63,6 +63,34 @@ describe('header variants', () => {
   });
 });
 
+describe('columns that must not replace a measured oxide', () => {
+  it.each(['SiO2 err', 'SiO2 1SD', 'SiO2_2s', 'SiO2 (mol%)', 'SiO2 %RSD', 'SiO2 D.L.', 'Cr2O3 ppm', 'Na2O+K2O', 'K2O/Na2O', 'FeO*/MgO', 'MgO#', 'MnO2'])(
+    'ignores %s', (h) => expect(key(h)).toBeNull());
+  it.each([['Fe (wt%)', 'Fe'], ['Aluminium', 'Al'], ['L.O.I.', 'LOI'], ['ΣFeO', 'FeOT'], ['H2OP(WT%)', 'H2O+'], ['H2OM(WT%)', 'H2O'], ['H2O+ (wt%)', 'H2O+'], ['SiO2 mass%', 'SiO2']])(
+    'still reads %s as %s', (h, k) => expect(key(h)).toBe(k));
+
+  it('reads the first of two equal columns, below a title line', () => {
+    const { headers, rows } = parseCSV('Etna survey\nSample,SiO2,Al2O3,MgO,SiO2,SiO2 err\na,50,15,8,1.83,0.4');
+    expect(headers).toContain('SiO2 (2)');
+    expect(processBatchCSV(rows)[0].rawOxides).toEqual({ SiO2: 50, Al2O3: 15, MgO: 8 });
+  });
+
+  it('reads its own full export back unchanged', () => {
+    const first = processBatchCSV(parseCSV(SAMPLE_BENCHMARK_CSVS.crustalAndSedimentarySuite).rows);
+    const again = processBatchCSV(parseCSV(exportBatchComprehensiveCSV(first)).rows);
+    expect(again.map((r) => r.rawOxides)).toEqual(first.map((r) => r.rawOxides));
+  });
+
+  it('does not name a rock from a row without oxide values', () => {
+    const r = processBatchCSV(parseCSV('Sample,SiO2,Al2O3\n,wt%,wt%\na,bdl,tr').rows);
+    expect(r.map((x) => x.primaryName)).toEqual(['No oxide data', 'No oxide data']);
+    // GEOROC lists samples with a single oxide: nothing in the library resembles them.
+    const lone = processBatchCSV(parseCSV('Sample,K2O\na,1.2').rows)[0];
+    expect([lone.primaryName, lone.secondaryName]).toEqual(['No close match', 'None']);
+    expect(exportBatchComprehensiveCSV(r)).not.toMatch(/NaN|undefined|Infinity/);
+  });
+});
+
 describe('volatile headers', () => {
   it('keeps LOI, H2O+, H2O and CO2 distinct', () => {
     expect(key('LOI')).toBe('LOI');

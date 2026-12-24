@@ -276,7 +276,7 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
   const batchPoints: TernaryPoint[] = useMemo(() => {
     if (!includeBatch) return [];
 
-    return batchResults.map((b) => {
+    return batchResults.filter((b) => b.identifiedCategory !== 'None').map((b) => {
       const proj = currentSystem.projectOxides(b.normalizedOxides);
       return {
         id: `batch-${b.rowNumber}`,

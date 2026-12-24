@@ -1,13 +1,14 @@
 import { mapHeaderToTrace } from './traceElements';
 import { BatchRowResult, OxideComposition, SavedSample } from '../types/geochem';
 import { elementsToOxides } from '../data/stoichiometry';
-import { identifyGeochemicalSample } from './geochemEngine';
+import { CLOSE_MATCH_MIN, identifyGeochemicalSample, NO_CLOSE_MATCH, TAS_NOT_APPLICABLE } from './geochemEngine';
 import { CIPW_PHASE_ORDER } from './cipw';
 import { TERNARY_SYSTEMS_MAP } from './ternaryCalculations';
 
 /** Delimiter of the header line: comma unless the line has only tabs or semicolons. */
 function detectDelimiter(content: string): string {
-  const firstLine = content.slice(0, content.search(/\r|\n|$/));
+  // The first line that has a delimiter at all: a title may stand above the header.
+  const firstLine = content.split(/\r|\n/, 10).find((l) => /[,;\t]/.test(l)) ?? '';
   if (firstLine.includes('\t') && !firstLine.includes(',')) return '\t';
   if (firstLine.includes(';') && !firstLine.includes(',')) return ';';
   return ',';
@@ -63,8 +64,16 @@ export function parseCSV(content: string): { headers: string[]; rows: Record<str
   if (field !== '' || record.length) endRecord();
 
   if (records.length === 0) return { headers: [], rows: [] };
-  const headers = records[0];
-  const rows = records.slice(1).map((vals) => {
+  // Titles or notes may stand above the header, so it is the first line with three known columns.
+  const known = records.slice(0, 10).findIndex((r) => r.filter((h) => mapHeaderToGeochem(h)).length >= 3);
+  const headerRow = Math.max(known, 0);
+  // Microprobe exports repeat the names (a wt% block, then a cation block): keep both apart.
+  const seen: Record<string, number> = {};
+  const headers = records[headerRow].map((h) => {
+    seen[h] = (seen[h] ?? 0) + 1;
+    return h && seen[h] > 1 ? `${h} (${seen[h]})` : h;
+  });
+  const rows = records.slice(headerRow + 1).map((vals) => {
     const row: Record<string, string> = {};
     headers.forEach((h, k) => {
       row[h] = vals[k] ?? '';
@@ -74,13 +83,26 @@ export function parseCSV(content: string): { headers: string[]; rows: Record<str
   return { headers, rows };
 }
 
+const ELEMENT_NAMES = [
+  ['Si', 'silicon'], ['Ti', 'titanium'], ['Al', 'aluminum', 'aluminium'], ['Fe', 'iron'], ['Mn', 'manganese'],
+  ['Mg', 'magnesium'], ['Ca', 'calcium'], ['Na', 'sodium'], ['K', 'potassium'], ['P', 'phosphorus'],
+  ['Cr', 'chromium'], ['Ni', 'nickel'],
+];
+
+/** Columns that name an oxide but do not hold its wt%: errors, detection limits, molar values, ppm, sums, ratios. */
+const NOT_WT_PERCENT =
+  /err|std|sigma|[σ±]|rsd|mol|detect|ppm|\b(\d?\s?s\.?[de]|[123]\s?s|d\.?l|lod|unc\w*)\b|\+\s*[a-z]+\d?o|\/\s*\(?[a-z]{1,2}\d?o|#/i;
+
 /**
  * Standardizes messy CSV column headers into recognized oxide or element keys
  */
 export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement: boolean } | null {
-  const clean = rawHeader
+  const plain = rawHeader
     .normalize('NFKC') // SiO₂ -> SiO2
     .trim()
+    .replace(/^[Σ∑]\s*/, 'total ')
+    .replace(/_/g, ' ');
+  const clean = plain
     .toLowerCase()
     .replace(/[\s_\-%()\[\]\/\\]/g, '');
 
@@ -96,6 +118,8 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   ) {
     return { key: 'sample_id', isElement: false };
   }
+
+  if (NOT_WT_PERCENT.test(plain)) return null;
 
   // Oxides
   if (clean.startsWith('sio2')) return { key: 'SiO2', isElement: false };
@@ -117,7 +141,7 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   }
   if (clean.startsWith('fe2o3')) return { key: 'Fe2O3', isElement: false };
   if (clean === 'feo' || clean.startsWith('feowt')) return { key: 'FeO', isElement: false };
-  if (clean.startsWith('mno')) return { key: 'MnO', isElement: false };
+  if (/^mno(?!2)/.test(clean)) return { key: 'MnO', isElement: false };
   if (clean.startsWith('mgo')) return { key: 'MgO', isElement: false };
   if (clean.startsWith('cao')) return { key: 'CaO', isElement: false };
   if (clean.startsWith('na2o')) return { key: 'Na2O', isElement: false };
@@ -127,7 +151,7 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   if (clean.startsWith('nio')) return { key: 'NiO', isElement: false };
   const extra = clean.match(/^(so3|bao|sro|zro2)(wt.*|pct)?$/);
   if (extra) return { key: { so3: 'SO3', bao: 'BaO', sro: 'SrO', zro2: 'ZrO2' }[extra[1]]!, isElement: false };
-  if (clean.startsWith('loi') || clean === 'lossonignition') {
+  if (/^l\.?o\.?i/.test(clean) || clean.startsWith('lossonignition')) {
     return { key: 'LOI', isElement: false };
   }
   // Volatiles keep their own identity: the engine excludes all of them from
@@ -136,23 +160,15 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   // dropped and bare H2O was relabelled as LOI.
   // The cleaner above strips hyphens, so "H2O-" arrives as "h2o" and is kept
   // as generic H2O; "+" survives, so H2O+ is distinguishable.
-  if (clean === 'h2oplus' || clean.startsWith('h2o+')) return { key: 'H2O+', isElement: false };
-  if (clean === 'h2o' || clean.startsWith('h2owt') || clean === 'h2ot') return { key: 'H2O', isElement: false };
+  if (/^h2o(\+|p(lus)?(wt.*)?$)/.test(clean)) return { key: 'H2O+', isElement: false };
+  if (/^h2o[tm]?(wt.*)?$/.test(clean)) return { key: 'H2O', isElement: false };
   if (clean === 'co2' || clean.startsWith('co2wt')) return { key: 'CO2', isElement: false };
 
   // Elements (pure wt%)
-  if (clean === 'si' || clean === 'silicon') return { key: 'Si', isElement: true };
-  if (clean === 'ti' || clean === 'titanium') return { key: 'Ti', isElement: true };
-  if (clean === 'al' || clean === 'aluminum') return { key: 'Al', isElement: true };
-  if (clean === 'fe' || clean === 'iron') return { key: 'Fe', isElement: true };
-  if (clean === 'mn' || clean === 'manganese') return { key: 'Mn', isElement: true };
-  if (clean === 'mg' || clean === 'magnesium') return { key: 'Mg', isElement: true };
-  if (clean === 'ca' || clean === 'calcium') return { key: 'Ca', isElement: true };
-  if (clean === 'na' || clean === 'sodium') return { key: 'Na', isElement: true };
-  if (clean === 'k' || clean === 'potassium') return { key: 'K', isElement: true };
-  if (clean === 'p' || clean === 'phosphorus') return { key: 'P', isElement: true };
-  if (clean === 'cr' || clean === 'chromium') return { key: 'Cr', isElement: true };
-  if (clean === 'ni' || clean === 'nickel') return { key: 'Ni', isElement: true };
+  const element = clean.replace(/(wt.*|weight.*|mass.*|pct|percent)$/, '');
+  for (const [symbol, ...names] of ELEMENT_NAMES) {
+    if (element === symbol.toLowerCase() || names.includes(element)) return { key: symbol, isElement: true };
+  }
 
   return null;
 }
@@ -172,9 +188,14 @@ export type ColumnMap = Record<string, string | null>;
 /** The automatic header mapping, which the user can then correct. */
 export function autoColumnMap(headers: string[]): ColumnMap {
   const map: ColumnMap = {};
-  for (const h of headers) {
+  const taken = new Set<string>();
+  // Each quantity is read from one column, the first; a normalized one only when there is no other.
+  const isNorm = (h: string) => /norm|anhydrous|volatile.?free/i.test(h);
+  for (const h of [...headers.filter((h) => !isNorm(h)), ...headers.filter(isNorm)]) {
     const trace = mapHeaderToTrace(h);
-    map[h] = mapHeaderToGeochem(h)?.key ?? (trace ? `trace:${trace}` : null);
+    const key = mapHeaderToGeochem(h)?.key ?? (trace ? `trace:${trace}` : null);
+    map[h] = key && key !== 'sample_id' && taken.has(key) ? null : key;
+    if (key) taken.add(key);
   }
   return map;
 }
@@ -188,10 +209,10 @@ export function autoColumnMap(headers: string[]): ColumnMap {
 export function parseCellValue(raw: string): number | 'bdl' | undefined {
   const v = raw.trim();
   if (v === '') return undefined;
-  if (/^</.test(v) || /^(b\.?d\.?l?\.?|n\.?d\.?|lod|<?lod|below detection|not detected|-+)$/i.test(v)) return 'bdl';
+  if (/^</.test(v) || /^(b\.?d\.?l?\.?|n\.?d\.?|lod|tr\.?|trace|below detection|not detected|-+)$/i.test(v)) return 'bdl';
   // A lone comma is a decimal separator ("0,52"); thousands separators do not
   // occur in wt% data.
-  const num = Number(v.replace(',', '.'));
+  const num = Number(v.replace(',', '.').replace('−', '-'));
   if (!Number.isFinite(num)) return undefined;
   return num < 0 ? 'bdl' : num;
 }
@@ -214,6 +235,27 @@ export function classifyBatchRow(
   const { mode = 'oxide', trace, belowDetection = [] } = opts;
   const report = identifyGeochemicalSample(rawOxides, sampleId, mode);
 
+  // A blank row, a row of units or a trace-element-only row: nothing to classify.
+  if (report.rawTotal <= 0) {
+    return {
+      rowNumber,
+      sampleId,
+      rawOxides,
+      normalizedOxides: {},
+      totalWt: 0,
+      identifiedCategory: 'None',
+      primaryName: 'No oxide data',
+      primaryConfidence: 0,
+      secondaryName: 'None',
+      secondaryConfidence: 0,
+      tasField: TAS_NOT_APPLICABLE,
+      qualityStatus: 'Low Total (<95%)',
+      notes: 'No major oxide value was read from this row',
+      traceElements: trace && Object.keys(trace).length ? trace : undefined,
+      belowDetection,
+    };
+  }
+
   // Quality check on total wt%
   let qualityStatus: BatchRowResult['qualityStatus'] = 'Acceptable (95-105%)';
   if (report.rawTotal >= 98.0 && report.rawTotal <= 102.0) {
@@ -226,13 +268,17 @@ export function classifyBatchRow(
 
   const primary = report.bestOverall;
   const isRock = primary?.type === 'rock';
-  const primaryName = primary?.reference?.name || 'Unknown Specimen';
+  const nearest = primary?.reference?.name || 'Unknown Specimen';
+  const closeMatch = (primary?.similarity ?? 0) >= CLOSE_MATCH_MIN;
+  const primaryName = closeMatch ? nearest : NO_CLOSE_MATCH;
   const primaryConfidence = primary?.confidence ?? 0;
 
   // Secondary candidate
   let secondaryName = 'None';
   let secondaryConfidence = 0;
-  if (isRock) {
+  if (!closeMatch) {
+    // A runner-up to nothing is not worth naming either.
+  } else if (isRock) {
     if (report.topRocks[1]?.reference?.name) {
       secondaryName = report.topRocks[1].reference.name;
       secondaryConfidence = report.topRocks[1].confidence;
@@ -264,6 +310,7 @@ export function classifyBatchRow(
     qualityStatus,
     notes:
       `${report.alkaliAffinity}; ${report.dataQualityWarning || 'Good analytical fit'}` +
+      (closeMatch ? '' : `; nearest library entry: ${nearest}`) +
       (belowDetection.length ? `; below detection (treated as missing): ${belowDetection.join(', ')}` : ''),
     cipwNorm: report.cipwNorm,
     stoichiometry: report.stoichiometry,
@@ -282,8 +329,9 @@ export function processBatchCSV(
   columnMap?: ColumnMap
 ): BatchRowResult[] {
   const targetRows = rows.slice(0, limit);
+  const auto = autoColumnMap(Object.keys(rows[0] ?? {}));
   const mapFor = (hdr: string): { key: string; isElement: boolean } | null => {
-    const key = columnMap && hdr in columnMap ? columnMap[hdr] : autoColumnMap([hdr])[hdr];
+    const key = columnMap && hdr in columnMap ? columnMap[hdr] : auto[hdr];
     return key ? { key, isElement: ELEMENT_KEYS.has(key) } : null;
   };
 
@@ -448,6 +496,12 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
     'Cr2O3_raw',
     'NiO_raw',
     'CO2_raw',
+    'H2O_raw',
+    'H2O+_raw',
+    'SO3_raw',
+    'BaO_raw',
+    'SrO_raw',
+    'ZrO2_raw',
     'LOI_raw',
     // Normalized Anhydrous Oxides (100% Volatile-Free)
     'SiO2_norm',
@@ -490,7 +544,7 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
   const rows = results.map((r) => {
     const raw = r.rawOxides || {};
     const norm = r.normalizedOxides || {};
-    const stoich = r.stoichiometry || { cations: {}, oxygenBasis: 6, totalCations: 0 };
+    const stoich = r.stoichiometry || { cations: {}, oxygenBasis: 6, totalCations: 0, apfuApplicable: false };
     const cipw = r.cipwNorm || {};
     // Atoms per formula unit mean nothing for a whole rock, so they are left
     // blank unless the analysis is a single mineral.
@@ -525,6 +579,12 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
       raw.Cr2O3 ?? '',
       raw.NiO ?? '',
       raw.CO2 ?? '',
+      raw.H2O ?? '',
+      raw['H2O+'] ?? '',
+      raw.SO3 ?? '',
+      raw.BaO ?? '',
+      raw.SrO ?? '',
+      raw.ZrO2 ?? '',
       raw.LOI ?? '',
       // Norm Oxides
       norm.SiO2 ?? '',

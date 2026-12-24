@@ -39,7 +39,9 @@ import {
   MAJOR_OXIDES,
   analyticalTotal,
   anhydrousTotal,
+  CLOSE_MATCH_MIN,
   identifyGeochemicalSample,
+  NO_CLOSE_MATCH,
   type RockContext,
 } from '../utils/geochemEngine';
 import { resolveIron } from '../utils/iron';
@@ -512,7 +514,8 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
   const isRock = bestMatch.type === 'rock';
   const hasData = Object.values(oxides).some((v) => (v ?? 0) > 0);
   // Below this the leader is only the least bad of the library, not an identification.
-  const closeMatch = bestMatch.similarity >= 10;
+  const closeMatch = bestMatch.similarity >= CLOSE_MATCH_MIN;
+  const bestName = closeMatch ? bestMatch.reference.name : NO_CLOSE_MATCH;
   // Mineral scores for a whole rock are noise; hide them unless asked.
   const [showMineralsForRock, setShowMineralsForRock] = useState(false);
   // The runner-up from the SAME pool the winner came from, so the reported
@@ -541,7 +544,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
           isOpen={isSaveModalOpen}
           onClose={() => setIsSaveModalOpen(false)}
           defaultName={sampleName}
-          identifiedName={bestMatch.reference.name}
+          identifiedName={bestName}
           identifiedType={isRock ? 'rock' : 'mineral'}
           confidence={bestMatch.similarity}
           oxides={oxides}
@@ -1153,7 +1156,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-100 tracking-tight">
-                  {closeMatch ? bestMatch.reference.name : 'No close match'}
+                  {bestName}
                 </h2>
                 {!closeMatch && (
                   <p className="text-sm text-stone-400 mt-1">
@@ -1163,7 +1166,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 {/* Results update as you type: tell screen readers when the
                     classification itself changes (not on every score tick). */}
                 <p className="sr-only" aria-live="polite">
-                  {!hasData ? 'No analysis yet' : closeMatch ? `Best match: ${bestMatch.reference.name}` : 'No close match'}
+                  {!hasData ? 'No analysis yet' : closeMatch ? `Best match: ${bestName}` : bestName}
                 </p>
               </div>
 
@@ -1299,7 +1302,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                     new CustomEvent('open-rockmin-share', {
                       detail: {
                         sampleName,
-                        summary: `Geochemical analysis for ${sampleName}: Identified as ${bestMatch.reference.name} (${isRock ? 'Rock' : 'Mineral'}) with a similarity score of ${bestMatch.similarity}/100 (compositional distance ${bestMatch.distance}) via RockMin ID.`,
+                        summary: `Geochemical analysis for ${sampleName}: Identified as ${bestName} (${isRock ? 'Rock' : 'Mineral'}) with a similarity score of ${bestMatch.similarity}/100 (compositional distance ${bestMatch.distance}) via RockMin ID.`,
                       },
                     })
                   );
@@ -1321,7 +1324,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                     new CustomEvent('open-rockmin-feedback', {
                       detail: {
                         sampleName,
-                        context: `Sample: ${sampleName} | Classified: ${bestMatch.reference.name} (similarity ${bestMatch.similarity}/100) | Oxides: [${oxideSummary}]`,
+                        context: `Sample: ${sampleName} | Classified: ${bestName} (similarity ${bestMatch.similarity}/100) | Oxides: [${oxideSummary}]`,
                       },
                     })
                   );

@@ -338,7 +338,7 @@ export interface BatchRowResult {
   rawOxides: OxideComposition;
   normalizedOxides: OxideComposition;
   totalWt: number;
-  identifiedCategory: 'Rock' | 'Mineral';
+  identifiedCategory: 'Rock' | 'Mineral' | 'None';
   primaryName: string;
   primaryConfidence: number;
   secondaryName: string;

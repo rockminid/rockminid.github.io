@@ -452,7 +452,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['11', 'Ternary Systems & Projections', 'Eleven projections: AFM, ACF, QAPF, APF, pyroxene, feldspar, basalt, ultramafic'],
     ['12', 'Mineral Identification by Structural Formula', 'APFU recasting, oxygen bases, site requirements, and end-members'],
     ['13', 'The GEOROC Reference Library', 'Provenance, percentile distributions, grouping rules, and citation duty'],
-    ['14', 'Batch Geochemical Processor', 'CSV ingestion, header aliases, 100-row limit, and range filters'],
+    ['14', 'Batch Geochemical Processor', 'CSV ingestion, header aliases, 1,000-row limit, and range filters'],
     ['15', 'Dataset Explorer & External Databases', 'Curated benchmark specimens and authoritative cross-references'],
     ['16', 'Saved Collection & Cloud Sync', 'Local-first storage, optional Firestore sync, and Local Mode'],
     ['17', 'Custom Plotting & Figure Export', 'Vector SVG and high-resolution raster export for publication'],
@@ -683,7 +683,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     [36, 24, 114]
   );
   renderParagraph(
-    'A small agreement bonus of 3 points is added when the sample TAS field matches the reference field, applied before the cap so that it can never manufacture a perfect score. Only an exact compositional match reaches 100; everything else is capped at 99.'
+    'A small agreement bonus of 3 points is added when the sample TAS field matches the reference field, applied before the cap so that it can never manufacture a perfect score. Only an exact compositional match reaches 100; everything else is capped at 99. Below 10 the nearest entry is not offered as a name: the result reads "No close match".'
   );
 
   renderCallout(
@@ -1292,31 +1292,34 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['Target field', 'Accepted header forms'],
     [
       ['sample_id', 'Sample, SampleID, Sample No, ID, Name, SampleName, Specimen, Analysis No, Spot No'],
-      ['Oxides', 'Any header beginning with the oxide formula, e.g. SiO2, SiO2 (wt%), Al2O3_pct, MgO wt%'],
+      ['Oxides', 'Any header beginning with the oxide formula, e.g. SiO2, SiO2 (wt%), Al2O3_pct, MgO wt%. Not read: errors (SiO2 err, 1SD), detection limits, mol%, ppm, sums and ratios'],
       ['FeOT', 'FeOT, FeO(T), FeOtot, FeO*, TFeO, TotalFe, FeTotal'],
       ['Fe2O3T', 'Fe2O3T, Fe2O3(T), Fe2O3tot, Fe2O3*, TFe2O3'],
       ['Mineral oxides', 'SO3, BaO, SrO, ZrO2 (needed for sulfates, barium feldspar and zircon)'],
       ['FeO', 'FeO, FeO wt%'],
       ['LOI', 'LOI, LossOnIgnition'],
-      ['Water and CO2', 'H2O, H2O+, H2O-, CO2; kept apart from LOI, and not counted again when LOI is given'],
-      ['Elements', 'Si, Ti, Al, Fe, Mn, Mg, Ca, Na, K, P, Cr, Ni, or their full element names']
+      ['Water and CO2', 'H2O, H2O+, H2O-, CO2, and the GEOROC H2OP, H2OM, H2OT; kept apart from LOI, and not counted again when LOI is given'],
+      ['Elements', 'Si, Ti, Al, Fe, Mn, Mg, Ca, Na, K, P, Cr, Ni, or their full names, with or without wt%']
     ],
     [30, 144]
   );
 
   renderParagraph(
-    'After upload, the Column mapping panel lists every column and what it was read as. Any ignored column can be assigned to an oxide, an element or a trace element, and the batch is re-run. Below-detection entries (<0.01, bdl, b.d.l., n.d., <LOD, or a negative number, the usual not-detected code) are treated as missing, never as zero, and are listed in the row notes.'
+    'Lines above the header (a title, notes) are skipped. When two columns hold the same oxide the first is read, and a normalized column (SiO2_norm) only when there is no other, so an exported results file can be uploaded again. A row without any oxide value is listed as "No oxide data".'
+  );
+  renderParagraph(
+    'After upload, the Column mapping panel lists every column and what it was read as. Any ignored column can be assigned to an oxide, an element or a trace element, and the batch is re-run. Below-detection entries (<0.01, bdl, b.d.l., n.d., tr., <LOD, or a negative number, the usual not-detected code) are treated as missing, never as zero, and are listed in the row notes.'
   );
 
   renderSubheader('14.2 Global Range Filters & Quick Presets');
   renderParagraph(
-    'The batch table can be filtered with live minimum/maximum sliders on SiO2, MgO, Al2O3, CaO, total alkalis and total iron, or with one of the quick geochemical presets:'
+    'The batch table can be filtered with live minimum and maximum values for SiO2, MgO, Al2O3, CaO, total alkalis and total iron, or with one of the quick geochemical presets:'
   );
-  renderBullet('Basaltic Suite', 'SiO2 between 45.0 and 52.0 wt%, MgO above 4.0 wt%.');
-  renderBullet('Intermediate Suite', 'SiO2 between 52.0 and 63.0 wt%.');
-  renderBullet('Felsic Suite', 'SiO2 above 63.0 wt%, total alkalis above 4.0 wt%.');
-  renderBullet('Ultramafic Suite', 'SiO2 below 45.0 wt%, MgO above 18.0 wt%.');
-  renderBullet('Alkaline Suite', 'Total alkalis (Na2O + K2O) above 7.0 wt%.');
+  renderBullet('Basaltic Suite', 'SiO2 from 45 to 52 wt%.');
+  renderBullet('Intermediate Suite', 'SiO2 from 52 to 63 wt%.');
+  renderBullet('Felsic Suite', 'SiO2 of 63 wt% or more.');
+  renderBullet('Ultramafic Suite', 'MgO of 18 wt% or more.');
+  renderBullet('Alkaline Suite', 'Total alkalis (Na2O + K2O) of 7 wt% or more. All limits apply to the volatile-free values.');
 
   renderSubheader('14.3 Names in the Exported CSV');
   renderParagraph(

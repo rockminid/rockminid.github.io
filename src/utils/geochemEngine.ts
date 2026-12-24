@@ -635,6 +635,10 @@ function rockKind(category: string | undefined): RockContext | undefined {
  */
 const ISOCHEMICAL_WINDOW = 10;
 
+/** Below this similarity (0-100) the nearest library entry is not offered as a name. */
+export const CLOSE_MATCH_MIN = 10;
+export const NO_CLOSE_MATCH = 'No close match';
+
 /** TAS field reported for a mineral, peridotite or cumulate. */
 export const TAS_NOT_APPLICABLE = 'Not applicable';
 

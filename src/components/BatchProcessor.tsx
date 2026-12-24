@@ -268,6 +268,9 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
     recordHistory();
     const results = processBatchCSV(rows, BATCH_LIMIT, map);
     setBatchResults(results);
+    if (results.every((r) => r.identifiedCategory === 'None')) {
+      setUploadNotice('No oxide values were recognised. Check that the first row holds the column names, or assign the columns below.');
+    }
   };
 
   // File Upload Handler
@@ -428,7 +431,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
     const rockCount = batchResults.filter((r) => r.identifiedCategory === 'Rock').length;
     const mineralCount = batchResults.filter((r) => r.identifiedCategory === 'Mineral').length;
     const avgConfidence = Math.round(
-      batchResults.reduce((acc, r) => acc + r.primaryConfidence, 0) / batchResults.length
+      batchResults.reduce((acc, r) => acc + r.primaryConfidence, 0) / Math.max(1, rockCount + mineralCount)
     );
     const goodQualityCount = batchResults.filter((r) => r.qualityStatus.includes('Good') || r.qualityStatus.includes('Acceptable')).length;
 
@@ -1082,17 +1085,19 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                               ) : (
                                 <span className="font-semibold text-stone-200">{row.primaryName}</span>
                               )}
-                              <span
-                                className={`px-1.5 py-px rounded text-[10px] font-mono font-bold ${
-                                  row.primaryConfidence >= 85
-                                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50'
-                                    : row.primaryConfidence >= 65
-                                    ? 'bg-amber-950 text-amber-300 border border-amber-800/50'
-                                    : 'bg-stone-800 text-stone-400'
-                                }`}
-                              >
-                                {row.primaryConfidence}<span className="text-stone-500">/100</span>
-                              </span>
+                              {row.identifiedCategory !== 'None' && (
+                                <span
+                                  className={`px-1.5 py-px rounded text-[10px] font-mono font-bold ${
+                                    row.primaryConfidence >= 85
+                                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50'
+                                      : row.primaryConfidence >= 65
+                                      ? 'bg-amber-950 text-amber-300 border border-amber-800/50'
+                                      : 'bg-stone-800 text-stone-400'
+                                  }`}
+                                >
+                                  {row.primaryConfidence}<span className="text-stone-500">/100</span>
+                                </span>
+                              )}
                             </div>
                           );
                         })()}
