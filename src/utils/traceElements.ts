@@ -102,7 +102,9 @@ export function traceRatios(trace: TraceElements): TraceRatios {
 
 /** Maps a CSV header to a trace element symbol, or null. */
 export function mapHeaderToTrace(rawHeader: string): string | null {
-  const m = rawHeader.trim().match(/^([A-Z][a-z]?)(?:\s*[_(\[]?\s*(?:ppm|µg\/g|ug\/g)\s*[)\]]?)?$/);
-  if (!m) return null;
-  return (TRACE_INPUTS as readonly string[]).includes(m[1]) ? m[1] : null;
+  const m = rawHeader.trim().match(/^([A-Z][a-z]?)(?:\s*[_(\[]?\s*(?:ppm|PPM|µg\/g|ug\/g)\s*[)\]]?)?$/);
+  // GEOROC writes LA(PPM). Capitals are read only with the unit: a bare SM or NB could be anything.
+  const caps = rawHeader.trim().match(/^([A-Z]{2})\s*[_(\[]?\s*ppm\s*[)\]]?$/i);
+  const el = m?.[1] ?? (caps && caps[1][0].toUpperCase() + caps[1][1].toLowerCase());
+  return el && (TRACE_INPUTS as readonly string[]).includes(el) ? el : null;
 }

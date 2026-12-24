@@ -209,7 +209,7 @@ function coreOxides(oxides: OxideComposition, mode: IronMode): string[] {
   const iron = totals.length ? totals : present.length ? IRON_MODE_FIELDS.split : IRON_MODE_FIELDS[mode];
   return ['SiO2', 'Al2O3', ...iron, 'MgO', 'CaO', 'Na2O', 'K2O'];
 }
-const MINOR_OXIDES = ['TiO2', 'MnO', 'P2O5', 'Cr2O3', 'NiO', 'LOI'];
+const MINOR_OXIDES = ['TiO2', 'MnO', 'P2O5', 'Cr2O3', 'NiO', 'LOI', 'CO2', 'SO3', 'BaO', 'ZrO2'];
 
 /**
  * TAS is defined for volcanic rocks only (Le Bas et al. 1986). Plutonic rocks
@@ -378,10 +378,10 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
       updatedElements[elKey] = Math.max(0, val);
     }
     const convertedOxides = elementsToOxides(updatedElements);
-    // Element input has no volatile fields; carry LOI, H2O and CO2 over.
+    // Element input has no volatile, Ba, Sr or Zr fields; carry those oxides over.
     setOxides((prev) => {
       const next: OxideComposition = { ...convertedOxides };
-      for (const v of VOLATILE_FIELDS) if (prev[v] !== undefined) next[v] = prev[v];
+      for (const v of [...VOLATILE_FIELDS, 'BaO', 'SrO', 'ZrO2']) if (prev[v] !== undefined) next[v] = prev[v];
       return next;
     });
   };
@@ -987,7 +987,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 <span className="text-xs text-stone-400">Total Sum:</span>
                 <span
                   className={`text-sm font-mono font-bold px-2 py-0.5 rounded ${
-                    rawTotal >= 98.5 && rawTotal <= 101.5
+                    rawTotal >= 98 && rawTotal <= 102
                       ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60'
                       : rawTotal >= 95.0 && rawTotal <= 105.0
                       ? 'bg-amber-950 text-amber-300 border border-amber-800/60'
@@ -996,14 +996,14 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 >
                   {rawTotal.toFixed(2)} wt%
                 </span>
-                {rawTotal >= 98.5 && rawTotal <= 101.5 ? (
+                {rawTotal >= 98 && rawTotal <= 102 ? (
                   <span className="text-[11px] text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> High Quality
                   </span>
                 ) : (
                   <span className="text-[11px] text-amber-400 flex items-center gap-1">
                     <AlertTriangle className="w-3.5 h-3.5" />
-                    {rawTotal < 98.5 ? 'Volatiles/Unmeasured' : 'Over 100%'}
+                    {rawTotal < 98 ? 'Volatiles/Unmeasured' : 'Over 100%'}
                   </span>
                 )}
               </div>
@@ -1046,7 +1046,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="bg-stone-950/80 border border-stone-800/80 rounded-lg p-2">
-                <div className="text-[10px] text-stone-400 font-medium" title="Shand's alumina saturation index, molar Al2O3 / (CaO − 1.67 P2O5 + Na2O + K2O), read with A/NK = molar Al2O3 / (Na2O + K2O)">ASI (A/CNK)</div>
+                <div className="text-[10px] text-stone-400 font-medium" title="Shand's alumina saturation index, molar Al2O3 / (CaO − 10/3 P2O5 + Na2O + K2O), read with A/NK = molar Al2O3 / (Na2O + K2O)">ASI (A/CNK)</div>
                 <div className="text-xs font-bold font-mono text-stone-100 mt-0.5">
                   {geochemicalIndices.asi}
                 </div>

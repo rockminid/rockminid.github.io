@@ -1,3 +1,4 @@
+import { structuralFormula, structureSpecFor } from './mineralStoichiometry';
 import { describe, expect, it } from 'vitest';
 import {
   autoColumnMap,
@@ -42,6 +43,24 @@ describe('iron headers', () => {
       expect(key(h)).toBe('Fe2O3T');
     }
   );
+});
+
+describe('header variants', () => {
+  it.each([
+    ['SiO₂ (wt%)', 'SiO2'], ['TFe₂O₃', 'Fe2O3T'], ['T-FeO', 'FeOT'], ['Sample No.', 'sample_id'],
+    ['SO3', 'SO3'], ['BaO (wt%)', 'BaO'], ['ZrO2', 'ZrO2'], ['H₂O⁺', 'H2O+'],
+  ])('reads %s as %s', (h, k) => expect(key(h)).toBe(k));
+
+  it('identifies zircon and anhydrite, and leaves a bare ppm column out', () => {
+    const rows = parseCSV('Sample,SiO2,ZrO2,CaO,SO3,Cr\nz,32.8,67.2,,,\na,,,41.2,58.8,\nq,99.8,,,,250').rows;
+    const [z, a, q] = processBatchCSV(rows);
+    expect(z.primaryName).toMatch(/zircon/i);
+    expect(structuralFormula(z.rawOxides, structureSpecFor('Zircon')!)?.cationSum).toBeCloseTo(2, 1);
+    expect(a.primaryName).toMatch(/anhydrite/i);
+    // A trace of CaO must not turn barite into a rock.
+    expect(processBatchCSV(parseCSV('Sample,BaO,SO3,CaO\nb,65.7,34.3,0.14').rows)[0].primaryName).toMatch(/barite/i);
+    expect(q.totalWt).toBeCloseTo(99.8, 3);
+  });
 });
 
 describe('volatile headers', () => {

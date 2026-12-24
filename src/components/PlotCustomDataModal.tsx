@@ -75,7 +75,6 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
         TiO2: parseFloat(tio2) || 0,
         Al2O3: parseFloat(al2o3) || 0,
         FeOT: parseFloat(feot) || 0,
-        FeO: parseFloat(feot) || 0,
         MgO: parseFloat(mgo) || 0,
         CaO: parseFloat(cao) || 0,
         Na2O: parseFloat(na2o) || 0,

@@ -79,6 +79,7 @@ export function parseCSV(content: string): { headers: string[]; rows: Record<str
  */
 export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement: boolean } | null {
   const clean = rawHeader
+    .normalize('NFKC') // SiO₂ -> SiO2
     .trim()
     .toLowerCase()
     .replace(/[\s_\-%()\[\]\/\\]/g, '');
@@ -90,7 +91,8 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
     clean === 'id' ||
     clean === 'name' ||
     clean === 'samplename' ||
-    clean === 'specimen'
+    clean === 'specimen' ||
+    /^(sample|analysis|spot)(no\.?|nr\.?|number|#)$/.test(clean)
   ) {
     return { key: 'sample_id', isElement: false };
   }
@@ -103,9 +105,10 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   // "Fe2O3T" and "Fe2O3(T)" start with "fe2o3" and are read as MEASURED
   // ferric iron, making every sample appear fully oxidized, while GEOROC's
   // own "FEOT(WT%)" header matched nothing and its iron was silently dropped.
-  if (/^fe2o3(t|tot|total|\*)/.test(clean)) return { key: 'Fe2O3T', isElement: false };
+  if (/^fe2o3(t|tot|total|\*)/.test(clean) || /^(t|tot|total)fe2o3/.test(clean)) return { key: 'Fe2O3T', isElement: false };
   if (
     /^feo(t|tot|total|\*)/.test(clean) ||
+    /^(t|tot|total)feo/.test(clean) ||
     clean === 'totalfe' ||
     clean === 'fetotal' ||
     clean === 'fet'
@@ -122,6 +125,8 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   if (clean.startsWith('p2o5')) return { key: 'P2O5', isElement: false };
   if (clean.startsWith('cr2o3')) return { key: 'Cr2O3', isElement: false };
   if (clean.startsWith('nio')) return { key: 'NiO', isElement: false };
+  const extra = clean.match(/^(so3|bao|sro|zro2)(wt.*|pct)?$/);
+  if (extra) return { key: { so3: 'SO3', bao: 'BaO', sro: 'SrO', zro2: 'ZrO2' }[extra[1]]!, isElement: false };
   if (clean.startsWith('loi') || clean === 'lossonignition') {
     return { key: 'LOI', isElement: false };
   }
@@ -155,7 +160,7 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
 /** Everything a column can be assigned to, for the column-mapping panel. */
 export const MAPPABLE_OXIDES = [
   'SiO2', 'TiO2', 'Al2O3', 'Fe2O3', 'FeO', 'FeOT', 'Fe2O3T', 'MnO', 'MgO', 'CaO', 'Na2O', 'K2O',
-  'P2O5', 'Cr2O3', 'NiO', 'LOI', 'H2O+', 'H2O', 'CO2',
+  'P2O5', 'Cr2O3', 'NiO', 'LOI', 'H2O+', 'H2O', 'CO2', 'SO3', 'BaO', 'SrO', 'ZrO2',
 ] as const;
 export const MAPPABLE_ELEMENTS = ['Si', 'Ti', 'Al', 'Fe', 'Mn', 'Mg', 'Ca', 'Na', 'K', 'P', 'Cr', 'Ni'] as const;
 const ELEMENT_KEYS = new Set<string>(MAPPABLE_ELEMENTS);
@@ -327,14 +332,17 @@ export function processBatchCSV(
 
     // If elements are present and oxides are scarce, convert elements to oxides
     let finalOxides = { ...rawOxides };
-    if (hasElements && Object.keys(rawOxides).length <= 2) {
+    // Above 100 the bare Cr or Ni column is a trace element in ppm, not wt%.
+    const elementSum = Object.values(rawElements).reduce((a, v) => a + v, 0);
+    const useElements = hasElements && Object.keys(rawOxides).length <= 2 && elementSum <= 105;
+    if (useElements) {
       const converted = elementsToOxides(rawElements);
       for (const k in converted) converted[k] = Number(converted[k]!.toFixed(3));
       finalOxides = { ...converted, ...rawOxides };
     }
 
     return classifyBatchRow(index + 1, sampleId, finalOxides, {
-      mode: hasElements ? 'element' : 'oxide',
+      mode: useElements ? 'element' : 'oxide',
       trace,
       belowDetection,
     });

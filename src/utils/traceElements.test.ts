@@ -46,6 +46,9 @@ describe('trace element normalization (Sun & McDonough 1989)', () => {
     expect(mapHeaderToTrace('La')).toBe('La');
     expect(mapHeaderToTrace('Ba (ppm)')).toBe('Ba');
     expect(mapHeaderToTrace('Zr_ppm')).toBe('Zr');
+    expect(mapHeaderToTrace('LA(PPM)')).toBe('La');
+    expect(mapHeaderToTrace('Y(PPM)')).toBe('Y');
+    expect(mapHeaderToTrace('SM')).toBeNull();
     expect(mapHeaderToTrace('Si')).toBeNull();
     expect(mapHeaderToTrace('SiO2')).toBeNull();
   });
