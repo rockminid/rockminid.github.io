@@ -33,6 +33,7 @@ const FACTORS: Record<string, { mw: number; cat: number; oxy: number; el: string
   NiO: { mw: 74.693, cat: 1, oxy: 1, el: 'Ni' },
   BaO: { mw: 153.326, cat: 1, oxy: 1, el: 'Ba' },
   SrO: { mw: 103.619, cat: 1, oxy: 1, el: 'Sr' },
+  ZrO2: { mw: 123.223, cat: 1, oxy: 2, el: 'Zr' },
   Na2O: { mw: 61.979, cat: 2, oxy: 1, el: 'Na' },
   K2O: { mw: 94.196, cat: 2, oxy: 1, el: 'K' },
   P2O5: { mw: 141.945, cat: 2, oxy: 5, el: 'P' },
@@ -303,17 +304,20 @@ export function structuralFormula(
 
   // Droop (1987): with all iron as Fe2+, a cation excess S > T on X oxygens
   // means some iron is ferric, Fe3+ = 2X(1 - T/S) on a T-cation formula.
-  // Applied only when the iron present can absorb the whole excess, with a
-  // 2% margin: in an all-ferric phase (aegirine, andradite, hematite) the
-  // estimate lands a hair above the iron available through rounding alone.
+  // When that asks for up to 20% more than the iron present, as analytical error
+  // does in an all-ferric phase (aegirine, andradite), all of it is made ferric
+  // and the excess left counts as misfit. A larger excess is not error but the
+  // wrong structure (an amphibole read as garnet), so the iron stays ferrous.
   if (spec.ferricByCharge && !hasBoth && cationSum > spec.idealCations && raw.Fe2) {
-    const t = spec.idealCations / cationSum;
-    const fe3 = Math.min(2 * spec.oxygenBasis * (1 - t), raw.Fe2 * t);
-    if (2 * spec.oxygenBasis * (1 - t) <= raw.Fe2 * t * 1.02) {
+    const x = spec.oxygenBasis;
+    const tIdeal = spec.idealCations / cationSum;
+    if (2 * x * (1 - tIdeal) <= raw.Fe2 * tIdeal * 1.2) {
+      const t = Math.max(tIdeal, x / (x + raw.Fe2 / 2)); // the second is all iron ferric
       for (const el of Object.keys(raw)) raw[el] *= t;
+      const fe3 = Math.min(2 * x * (1 - t), raw.Fe2);
       raw.Fe2 -= fe3;
       raw.Fe3 = (raw.Fe3 || 0) + fe3;
-      cationSum = spec.idealCations;
+      cationSum *= t;
     }
   }
 

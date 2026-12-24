@@ -82,6 +82,9 @@ export function suggestedFe2O3FeORatio(sio2: number | undefined): number {
  * Fe2O3 reported on its own, with no FeO and no total, is read as total
  * iron: that is how XRF reports it, and taking it as measured ferric iron
  * turned such basalts into hematite-normative rocks.
+ *
+ * One component beside a larger total (titrated FeO with an XRF Fe2O3T) gives
+ * the other by difference; using the component alone lost the rest of the iron.
  */
 export function resolveIron(
   oxides: OxideComposition,
@@ -89,15 +92,27 @@ export function resolveIron(
 ): ResolvedIron {
   const tolerance = options.tolerance ?? 0.02;
 
-  const feo = num(oxides.FeO);
-  const fe2o3 = num(oxides.Fe2O3);
+  let feo = num(oxides.FeO);
+  let fe2o3 = num(oxides.Fe2O3);
   const feot = num(oxides.FeOT);
   const loneFe2O3 =
     num(oxides.Fe2O3) !== undefined && feo === undefined && feot === undefined && num(oxides.Fe2O3T) === undefined;
   const fe2o3t = loneFe2O3 ? num(oxides.Fe2O3) : num(oxides.Fe2O3T);
 
-  const hasComponents = !loneFe2O3 && (feo !== undefined || fe2o3 !== undefined);
-  const hasTotal = feot !== undefined || fe2o3t !== undefined;
+  const total = feot ?? (fe2o3t !== undefined ? FE2O3_TO_FEO * fe2o3t : undefined);
+  const hasTotal = total !== undefined;
+  let hasComponents = !loneFe2O3 && (feo !== undefined || fe2o3 !== undefined);
+
+  if (hasComponents && total) {
+    const partial = (feo ?? 0) + FE2O3_TO_FEO * (fe2o3 ?? 0);
+    const agrees = Math.abs(total - partial) / total <= tolerance;
+    if (partial === 0 || (feo === undefined && agrees)) {
+      hasComponents = false; // blanks filled with 0, or Fe2O3 and the total both stating all the iron
+    } else if (!agrees && total > partial) {
+      if (!fe2o3) fe2o3 = (total - partial) / FE2O3_TO_FEO;
+      else if (!feo) feo = total - partial;
+    }
+  }
 
   let FeOT: number;
   let basis: IronBasis;
@@ -116,13 +131,12 @@ export function resolveIron(
 
     // If a total was ALSO reported, check it rather than adding it.
     if (hasTotal) {
-      const reported = feot ?? FE2O3_TO_FEO * (fe2o3t as number);
-      if (FeOT > 0 && Math.abs(reported - FeOT) / Math.max(FeOT, 1e-9) > tolerance) {
+      if (FeOT > 0 && Math.abs(total - FeOT) / Math.max(FeOT, 1e-9) > tolerance) {
         ambiguous = true;
       }
     }
   } else if (hasTotal) {
-    FeOT = feot ?? FE2O3_TO_FEO * (fe2o3t as number);
+    FeOT = total;
     basis = feot !== undefined ? 'FeOT' : 'Fe2O3T';
 
     const ratio = options.fe2o3FeoRatio;

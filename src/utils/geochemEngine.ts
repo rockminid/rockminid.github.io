@@ -80,7 +80,7 @@ export function analyticalTotal(oxides: OxideComposition): number {
 
   // Add iron once, in whichever form was actually measured.
   if (iron.basis === 'FeO+Fe2O3' || iron.basis === 'FeO' || iron.basis === 'Fe2O3') {
-    total += (oxides.FeO || 0) + (oxides.Fe2O3 || 0);
+    total += iron.FeO + iron.Fe2O3;
   } else if (iron.basis === 'FeOT') {
     total += oxides.FeOT || 0;
   } else if (iron.basis === 'Fe2O3T') {
@@ -171,13 +171,14 @@ export function normalizeOxides(
 
   // Add iron back once, in whichever form was measured.
   if (iron.basis === 'FeO+Fe2O3' || iron.basis === 'FeO' || iron.basis === 'Fe2O3') {
-    if (oxides.FeO !== undefined) {
-      cleaned.FeO = oxides.FeO;
-      total += oxides.FeO;
+    // From the resolver, so a component found by difference is included.
+    if (oxides.FeO !== undefined || iron.FeO > 0) {
+      cleaned.FeO = iron.FeO;
+      total += iron.FeO;
     }
-    if (oxides.Fe2O3 !== undefined) {
-      cleaned.Fe2O3 = oxides.Fe2O3;
-      total += oxides.Fe2O3;
+    if (oxides.Fe2O3 !== undefined || iron.Fe2O3 > 0) {
+      cleaned.Fe2O3 = iron.Fe2O3;
+      total += iron.Fe2O3;
     }
   } else if (iron.basis === 'FeOT' || iron.basis === 'Fe2O3T') {
     cleaned.FeOT = iron.FeOT;
@@ -396,6 +397,11 @@ function scoreRock(
     ([oxide]) => !ironKeys.includes(oxide)
   );
   if (refFeOT > 0) refEntries.push(['FeOT', refFeOT]);
+  // A major oxide the reference does not list counts against it. Skipping it matched a
+  // barite with 0.1% CaO to a quartz arenite on its CaO alone.
+  for (const [oxide, v] of Object.entries(sample)) {
+    if (v !== undefined && v > 5 && !ironKeys.includes(oxide) && refOxides[oxide] === undefined) refEntries.push([oxide, 0]);
+  }
 
   for (const [oxide, refValRaw] of refEntries) {
     if (VOLATILES.includes(oxide)) continue;
@@ -925,8 +931,9 @@ export function calculateStoichiometry(
   const feoMol = iron.FeOT / 71.844;
   const mgNumber = mgoMol + feoMol > 0 ? (mgoMol / (mgoMol + feoMol)) * 100 : undefined;
 
-  // ASI (Shand's index, A/CNK) = molar Al2O3 / (CaO - 1.67 x P2O5 + Na2O + K2O)
-  // The apatite correction removes Ca locked in apatite. The previous
+  // ASI (Shand's index, A/CNK) = molar Al2O3 / (CaO - 10/3 x P2O5 + Na2O + K2O)
+  // The apatite correction removes Ca locked in Ca5(PO4)3: 1.67 Ca per P atom,
+  // which is 3.33 CaO per P2O5, as in the norm. The previous
   // implementation used cation ratios without doubling Ca, systematically
   // under-reporting ASI for calcic rocks.
   const alOx = (oxides.Al2O3 || 0) / 101.961;
@@ -935,7 +942,7 @@ export function calculateStoichiometry(
   const kOx = (oxides.K2O || 0) / 94.196;
   const pOx = (oxides.P2O5 || 0) / 141.945;
 
-  const caCorrected = Math.max(0, caOx - 1.67 * pOx);
+  const caCorrected = Math.max(0, caOx - (10 / 3) * pOx);
   const cnk = caCorrected + naOx + kOx;
   const nk = naOx + kOx;
 

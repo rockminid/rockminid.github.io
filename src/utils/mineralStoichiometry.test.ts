@@ -255,6 +255,18 @@ describe('every curated mineral identifies itself', () => {
     expect([m.id, IDENTICAL_ANHYDROUS[m.id]]).toContain(top);
   });
 
+  it('keeps a mineral a mineral when 0.2 wt% of a foreign oxide is added', () => {
+    const flips: string[] = [];
+    for (const m of MINERALS_DATASET) {
+      for (const ox of ['SiO2', 'CaO', 'Na2O', 'K2O', 'P2O5']) {
+        if (m.idealOxides[ox]) continue;
+        const r = identifyGeochemicalSample({ ...m.idealOxides, [ox]: 0.2 }, m.name);
+        if (r.bestOverall.type !== 'mineral') flips.push(`${m.name} + ${ox}`);
+      }
+    }
+    expect(flips).toEqual([]);
+  });
+
   it('separates a carbonate from the oxide of the same cation by its low total', () => {
     // Microprobe calcite: CaO only, CO2 not measured, total ~56 wt%.
     const r = identifyGeochemicalSample({ CaO: 55.8, MgO: 0.4 }, 'Cc', 'oxide', { sampleType: 'mineral' });

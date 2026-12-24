@@ -72,6 +72,22 @@ describe('resolveIron', () => {
     expect(fe.ambiguous).toBe(true);
   });
 
+  it('finds the missing iron component from a reported total', () => {
+    const a = resolveIron({ FeO: 8, Fe2O3T: 11.1136 }); // FeO* = 10
+    expect(a.FeOT).toBeCloseTo(10, 3);
+    expect(a.Fe2O3).toBeCloseTo(2 / 0.8998, 3);
+    expect(a.ambiguous || a.isSplitEstimated).toBe(false);
+    expect(resolveIron({ Fe2O3: 2, FeOT: 10 }).FeO).toBeCloseTo(10 - 0.8998 * 2, 5);
+    // Zeros or a repeated total do not displace the total.
+    expect(resolveIron({ FeO: 0, Fe2O3: 0, FeOT: 10 }).basis).toBe('FeOT');
+    expect(resolveIron({ Fe2O3: 11.11, FeOT: 10 }).basis).toBe('FeOT');
+    // Measured fully ferric iron survives normalization.
+    const f = normalizeOxides({ SiO2: 50, FeO: 0, Fe2O3: 50 }).normalized;
+    expect(resolveIron(f).Fe2O3).toBeCloseTo(50, 4);
+    const n = normalizeOxides({ SiO2: 50, MgO: 40, FeO: 8, FeOT: 10 });
+    expect(n.normalized.FeOT).toBeCloseTo((10 / n.rawTotal) * 100, 3);
+  });
+
   it('uses FeOT directly when no component iron is present', () => {
     const fe = resolveIron({ FeOT: 9.85 });
     expect(fe.FeOT).toBeCloseTo(9.85, 4);
@@ -412,6 +428,9 @@ describe('calculateStoichiometry — indices', () => {
     const withoutP = calculateStoichiometry({ ...S_TYPE_GRANITE, P2O5: 0 });
     // Removing Ca into apatite raises ASI.
     expect(withP.asi as number).toBeGreaterThan(withoutP.asi as number);
+    // Apatite takes 10/3 CaO per P2O5, so adding pure apatite leaves ASI at 1.
+    const ap = { CaO: 56.077 * (10 / 3) * 0.02, P2O5: 141.945 * 0.02 };
+    expect(calculateStoichiometry({ ...ANORTHITE, CaO: (ANORTHITE.CaO || 0) + ap.CaO, P2O5: ap.P2O5 }).asi).toBeCloseTo(1.0, 2);
   });
 
   it('gives A/NK = 1.00 for pure albite', () => {

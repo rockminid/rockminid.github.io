@@ -324,7 +324,7 @@ export interface SampleStoichiometry {
    */
   apfuApplicable?: boolean;
   mgNumber?: number; // Mg# = Mg / (Mg + Fe_total) x 100, molar
-  asi?: number; // ASI / A-CNK = molar Al2O3 / (CaO - 1.67 P2O5 + Na2O + K2O)
+  asi?: number; // ASI / A-CNK = molar Al2O3 / (CaO - 10/3 P2O5 + Na2O + K2O)
   ank?: number; // A/NK = molar Al2O3 / (Na2O + K2O)
   feIndex?: number; // FeO* / (FeO* + MgO) wt%
   totalAlkalis?: number; // Na2O + K2O wt%

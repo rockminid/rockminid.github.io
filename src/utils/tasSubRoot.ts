@@ -217,6 +217,15 @@ export function refineTASName(
         }
         break;
       }
+      // Leucitite: a potassic foidite in which leucite, not nepheline, is the
+      // dominant feldspathoid. Tested first so the reasons name one rock only.
+      if (lc > ne && lc > 10) {
+        result.name = kp > 0 ? 'Kalsilite-bearing Leucitite' : 'Leucitite';
+        reasons.push(
+          `Normative leucite ${lc.toFixed(1)}% exceeds nepheline ${ne.toFixed(1)}%, so the dominant feldspathoid is leucite.`
+        );
+        break;
+      }
       // Le Bas (1989), quoted in Le Maitre (2002) p.36.
       if (ne > 20) {
         result.name = 'Nephelinite';
@@ -227,14 +236,6 @@ export function refineTASName(
         result.name = 'Melanephelinite';
         reasons.push(
           `Normative nepheline ${ne.toFixed(1)}% (<= 20%) with albite ${ab.toFixed(1)}% (< 5%), so melanephelinite.`
-        );
-      }
-      // Leucitite: a potassic foidite in which leucite, not nepheline, is the
-      // dominant feldspathoid.
-      if (lc > ne && lc > 10) {
-        result.name = kp > 0 ? 'Kalsilite-bearing Leucitite' : 'Leucitite';
-        reasons.push(
-          `Normative leucite ${lc.toFixed(1)}% exceeds nepheline ${ne.toFixed(1)}%, so the dominant feldspathoid is leucite.`
         );
       }
       break;
