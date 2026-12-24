@@ -72,7 +72,7 @@ never receives sample data. See the Privacy Policy in the app for details.
 | Fe³⁺ in oxides by charge balance | Droop (1987), *Mineral. Mag.* 51, 431–435 |
 | Reference distributions | GEOROC (DIGIS, University of Göttingen) |
 
-The engine is covered by 472 automated tests anchored on exact stoichiometry
+The engine is covered by more than 500 automated tests anchored on exact stoichiometry
 and the published classification boundaries. Its mineral identification and
 whole-rock results have been checked against withheld natural GEOROC analyses
 and against the independent package pyrolite.

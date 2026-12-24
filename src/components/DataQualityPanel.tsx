@@ -57,7 +57,7 @@ const FLAG_REFERENCE: Record<string, string> = {
   'high-loi': 'Manual §6.3. Alteration mobilizes alkalis, and alkalis are half of TAS.',
   'silica-deficit': 'Manual §8.3. Silica ran out even after the full desilication sequence.',
   'sample-type-mineral':
-    'Manual §12.5. TAS, the CIPW norm and the whole-rock ternaries are undefined here.',
+    'Manual §6.3. TAS, the CIPW norm and the whole-rock ternaries are undefined here.',
 };
 
 interface Props {

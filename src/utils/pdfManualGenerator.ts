@@ -556,7 +556,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   );
 
   renderSubheader('3.1 Input Modes');
-  renderBullet('Oxide wt%', 'Default mode for whole-rock XRF, wet chemistry, or EPMA oxide analyses: SiO2, TiO2, Al2O3, FeO, Fe2O3, FeOT, MnO, MgO, CaO, Na2O, K2O, P2O5, Cr2O3, NiO, LOI.');
+  renderBullet('Oxide wt%', 'Default mode for whole-rock XRF, wet chemistry, or EPMA oxide analyses: SiO2, TiO2, Al2O3, FeO, Fe2O3, FeOT, MnO, MgO, CaO, Na2O, K2O, P2O5, Cr2O3, NiO, LOI. CO2, SO3, BaO and ZrO2 are under Minor Oxides, for carbonates, sulfates and zircon.');
   renderBullet('Element wt%', 'For elemental measurements such as SEM-EDS or EPMA elemental output. Converted to oxide stoichiometry using the formula weights listed in Section 21.');
 
   renderSubheader('3.2 Oxide Groups & Roles');
@@ -586,8 +586,8 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['TAS field and code', 'Le Bas root name plus its field code (B, O1, S2, U1, ...).'],
       ['TAS sub-root name', 'The refined IUGS name, e.g. Alkali Basalt, Basanite, Hawaiite, Trachydacite, Comenditic Rhyolite.'],
       ['Alkali affinity', 'Subalkaline, Alkaline or High-K, from the Irvine & Baragar Fig. 3 criterion.'],
-      ['CIPW norm', 'All 22 normative phases in wt%, plus normSum and silicaBalance.'],
-      ['Differentiation index', 'Thornton & Tuttle (1960): Q + Or + Ab + Ne + Lc.'],
+      ['CIPW norm', 'All 23 normative phases in wt%, plus normSum and silicaBalance.'],
+      ['Differentiation index', 'Thornton & Tuttle (1960): Q + Or + Ab + Ne + Lc + Kp.'],
       ['Stoichiometry', 'Mg#, ASI (A/CNK), A/NK, Fe-index, total alkalis, silica saturation, alumina saturation.'],
       ['Top rocks / top minerals', 'Five ranked candidates each, with distance, analyte count and per-oxide contributions.'],
       ['Score separation', 'The similarity gap between the leader and the runner-up. A small gap means the match is ambiguous.'],
@@ -619,7 +619,8 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Fe2O3 only', 'Fe2O3T', 'Read as total iron, the way XRF reports it: converted to FeO* by x 0.8998, then split as for FeOT and flagged as estimated.'],
       ['FeOT only', 'FeOT', 'Split into FeO and Fe2O3 using the Middlemost (1989) silica-dependent ratio, flagged as estimated.'],
       ['Fe2O3T only', 'Fe2O3T', 'Converted to FeO* by x 0.8998, then split as above.'],
-      ['Components AND a total', 'component basis', 'The total is used to CHECK the components, not to add to them. A disagreement over 2% raises the iron-ambiguous flag.'],
+      ['One component AND a larger total', 'FeO+Fe2O3', 'The other component is found by difference, e.g. titrated FeO with an XRF Fe2O3T. This is a measured split, not an estimated one.'],
+      ['Both components AND a total', 'component basis', 'The total is used to CHECK the components, not to add to them. A disagreement over 2% raises the iron-ambiguous flag.'],
       ['No iron at all', 'none', 'FeO* = 0 and the iron-missing flag is raised; norm, Mg# and AFM will be unreliable.']
     ],
     [32, 30, 112]
@@ -661,7 +662,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('4.4 Similarity Scoring for Rocks');
   renderParagraph(
-    'A sample is compared to each rock reference by a weighted Euclidean distance in oxide space. Iron is compared once, as total iron. Missing analytes are skipped rather than treated as zero, and the number actually used is reported alongside the score.'
+    'A sample is compared to each rock reference by a weighted Euclidean distance in oxide space. Iron is compared once, as total iron. Missing analytes are skipped rather than treated as zero, an oxide above 5 wt% that the reference does not list counts as a difference, and the number actually used is reported alongside the score.'
   );
   renderCallout(
     'Distance and similarity',
@@ -699,7 +700,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['Parameter', 'Formula as implemented', 'Geological Interpretation'],
     [
       ['Mg# (Magnesium Number)', '100 x n(MgO) / [n(MgO) + n(FeO*)], molar on the oxide basis', 'Primitive mantle derivation (> 70) versus evolved or crustally contaminated melts (< 50)'],
-      ['ASI / A/CNK (Shand)', 'n(Al2O3) / [n(CaO) - 1.67 x n(P2O5) + n(Na2O) + n(K2O)], molar oxide ratio', 'The 1.67 term is the apatite correction, removing Ca locked in Ca5(PO4)3. Omitting it systematically under-reports ASI for apatite-bearing calcic rocks.'],
+      ['ASI / A/CNK (Shand)', 'n(Al2O3) / [n(CaO) - 10/3 x n(P2O5) + n(Na2O) + n(K2O)], molar oxide ratio', 'The P2O5 term is the apatite correction, removing Ca locked in Ca5(PO4)3: 1.67 Ca per P atom, or 3.33 CaO per P2O5. Omitting it systematically under-reports ASI for apatite-bearing calcic rocks.'],
       ['A/NK', 'n(Al2O3) / [n(Na2O) + n(K2O)], molar oxide ratio', 'Alumina against alkalis alone; used with A/CNK on the Shand diagram'],
       ['Fe-index', 'FeO* / (FeO* + MgO), weight ratio', 'Ferroan versus magnesian differentiation suites (Frost et al. 2001)'],
       ['Total alkalis', 'Na2O + K2O, wt%', 'The TAS y-axis coordinate'],
@@ -740,7 +741,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   renderTable(
     ['Raw Total Range', 'Status', 'Recommended Interpretation & Action'],
     [
-      ['98.50 - 101.50 wt%', 'Good', 'Within standard laboratory acceptance limits for anhydrous rock and mineral analyses'],
+      ['98.00 - 102.00 wt%', 'Good', 'Within standard laboratory acceptance limits for anhydrous rock and mineral analyses'],
       ['97.00 - 103.00 wt%', 'Acceptable for TAS', 'The window used by the GEOROC ingest and by the TAS applicability test'],
       ['95.00 - 105.00 wt%', 'Acceptable for screening', 'Usable for preliminary work; investigate minor volatiles or light elements'],
       ['< 95.00 wt%', 'Low total', 'Missing elements, unmeasured volatiles, hydrous alteration, or beam defocus'],
@@ -969,7 +970,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   renderSubheader('9.1 Derived Cation-Norm Quantities');
   renderCallout(
     'Irvine & Baragar Table 1 definitions',
-    "Ab' = Ab + (5/3) Ne\nP  = 100 x An / (An + Ab')        normative plagioclase composition\nCI = Ol + Opx + Cpx + Mt + Il + Hm   normative colour index\n\nAll four quantities are cation percentages, not weight percentages.",
+    "Ab' = Ab + (5/3) Ne\nP  = 100 x An / (An + Ab')        normative plagioclase composition\nCI = Ol + Opx + Cpx + Mt + Il + Hm   normative colour index\n\nAll of these are cation percentages, not weight percentages.",
     'blue'
   );
   renderParagraph(
@@ -1148,7 +1149,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('12.1 The Structural Test');
   renderParagraph(
-    'Total oxygen is computed from the analysis, the composition is rescaled so that oxygen equals the species basis, and the resulting cation sum is compared to the ideal. Iron is split into Fe2+ and Fe3+ as reported when the analysis gives both; otherwise all iron is first carried as Fe2+, the usual EPMA convention. For the spinel group, ilmenite and hematite, a cation excess on that basis is then converted to Fe3+ by charge balance (Droop 1987): Fe3+ = 2X(1 - T/S) on a formula of T cations, where X is the oxygen basis and S the cation sum, applied only when the iron present can account for the whole excess. In garnet the tetrahedral test counts Si alone, because Al occupies the octahedral site. Apatite is normalized to 12.5 O, the oxide-only basis of Ca5(PO4)3X.'
+    'Total oxygen is computed from the analysis, the composition is rescaled so that oxygen equals the species basis, and the resulting cation sum is compared to the ideal. Iron is split into Fe2+ and Fe3+ as reported when the analysis gives both; otherwise all iron is first carried as Fe2+, the usual EPMA convention. For the spinel group, ilmenite, hematite, garnet, pyroxene, epidote and riebeckite, a cation excess on that basis is then converted to Fe3+ by charge balance (Droop 1987): Fe3+ = 2X(1 - T/S) on a formula of T cations, where X is the oxygen basis and S the cation sum. When the excess asks for up to 20% more iron than is present, which analytical error can do, all the iron is made ferric and the rest of the excess counts as misfit; beyond that the iron is left ferrous. In garnet the tetrahedral test counts Si alone, because Al occupies the octahedral site. Apatite is normalized to 12.5 O, the oxide-only basis of Ca5(PO4)3X.'
   );
   renderCallout(
     'Fit function',
@@ -1175,6 +1176,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Tremolite / actinolite', '23', '15', '0.50', 'Ca >= 1.5; Si + Al tetrahedral 7.4-8.4'],
       ['Pargasite', '23', '16', '0.30', 'Ca >= 1.5, Na + K >= 0.5; Al fills T after Si (8 sites)'],
       ['Glaucophane', '23', '15', '0.50', 'Na >= 1.5, Mg + Fe2+ >= 2.5; Al fills T after Si (8 sites)'],
+      ['Riebeckite', '23', '15', '0.50', 'Na >= 1.5; Fe3+ by charge balance; Al fills T after Si (8 sites)'],
       ['Cummingtonite / anthophyllite', '23', '15', '0.50', 'Mg + Fe2+ >= 5'],
       ['Feldspar', '8', '5', '0.07', 'Na + K + Ca + Ba >= 0.7; tetrahedral 3.9-4.1'],
       ['Plagioclase', '8', '5', '0.07', 'Na + Ca >= 0.7'],
@@ -1194,7 +1196,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Carbonates (calcite, magnesite, siderite, rhodochrosite)', '1', '1', '0.05', 'CO2 not counted: one cation per oxygen'],
       ['Dolomite / ankerite', '2', '2', '0.10', 'Ca >= 0.7 and Mg + Fe2+ >= 0.5'],
       ['Kaolinite / serpentine / talc / chlorite', '7 / 7 / 11 / 14', '4 / 5 / 7 / 10', '0.15-0.40', 'Anhydrous oxygen basis'],
-      ['Kyanite group / staurolite', '5 / 23', '3 / 15', '0.08 / 0.60', 'Al >= 1.7 / 8'],
+      ['Kyanite group / staurolite', '5 / 23.5', '3 / 15', '0.08 / 0.60', 'Al >= 1.7 / 8'],
       ['Cordierite', '18', '11', '0.30', 'Mg + Fe2+ >= 1.4'],
       ['Melilite, epidote, lawsonite, prehnite', '7 / 12.5 / 8 / 11', '5 / 8 / 5 / 7', '0.15-0.30', 'Ca required'],
       ['Corundum / periclase', '3 / 1', '2 / 1', '0.05', '-']
@@ -1289,11 +1291,14 @@ export async function generateRockMinManualPDF(): Promise<void> {
   renderTable(
     ['Target field', 'Accepted header forms'],
     [
-      ['sample_id', 'Sample, SampleID, ID, Name, SampleName, Specimen'],
+      ['sample_id', 'Sample, SampleID, Sample No, ID, Name, SampleName, Specimen, Analysis No, Spot No'],
       ['Oxides', 'Any header beginning with the oxide formula, e.g. SiO2, SiO2 (wt%), Al2O3_pct, MgO wt%'],
-      ['FeOT', 'FeOT, FeOtot, TotalFe, FeTotal'],
+      ['FeOT', 'FeOT, FeO(T), FeOtot, FeO*, TFeO, TotalFe, FeTotal'],
+      ['Fe2O3T', 'Fe2O3T, Fe2O3(T), Fe2O3tot, Fe2O3*, TFe2O3'],
+      ['Mineral oxides', 'SO3, BaO, SrO, ZrO2 (needed for sulfates, barium feldspar and zircon)'],
       ['FeO', 'FeO, FeO wt%'],
-      ['LOI', 'LOI, H2O, H2O+, LossOnIgnition'],
+      ['LOI', 'LOI, LossOnIgnition'],
+      ['Water and CO2', 'H2O, H2O+, H2O-, CO2; kept apart from LOI, and not counted again when LOI is given'],
       ['Elements', 'Si, Ti, Al, Fe, Mn, Mg, Ca, Na, K, P, Cr, Ni, or their full element names']
     ],
     [30, 144]
@@ -1312,6 +1317,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
   renderBullet('Felsic Suite', 'SiO2 above 63.0 wt%, total alkalis above 4.0 wt%.');
   renderBullet('Ultramafic Suite', 'SiO2 below 45.0 wt%, MgO above 18.0 wt%.');
   renderBullet('Alkaline Suite', 'Total alkalis (Na2O + K2O) above 7.0 wt%.');
+
+  renderSubheader('14.3 Names in the Exported CSV');
+  renderParagraph(
+    'TAS_Field holds the Le Bas field name (for example Trachybasalt) and IUGS_Name the refined name (for example Hawaiite). Both read "Not applicable" or are empty for minerals, and for peridotites, pyroxenites and other cumulates, because TAS is a diagram for volcanic rocks.'
+  );
 
   // ==================== SECTION 15: DATASET EXPLORER ====================
   renderSectionHeader('15', 'Dataset Explorer & External Databases', 'Curated benchmark specimens and authoritative cross-references');
@@ -1360,7 +1370,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   // ==================== SECTION 17: FIGURE EXPORT ====================
   renderSectionHeader('17', 'Custom Plotting & Figure Export', 'Publication-quality vector and raster output');
   renderParagraph(
-    'Every diagram — TAS, both AFM variants, both QAPF variants, both APF variants, the pyroxene quadrilateral, the feldspar ternary, the basalt tetrahedron and the ultramafic triangle — can be exported directly for presentations, theses and peer-reviewed journals.'
+    'Every diagram — TAS, both AFM variants, both QAPF variants, both APF variants, ACF, the pyroxene quadrilateral, the feldspar ternary, the basalt tetrahedron and the ultramafic triangle — can be exported directly for presentations, theses and peer-reviewed journals.'
   );
 
   renderTable(
@@ -1386,11 +1396,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
   );
 
   renderSubheader('18.1 Information Transmitted');
-  renderBullet('Sample identifier and mode', 'Sample name, analytical total, and measurement mode (oxide wt% or element wt%).');
+  renderBullet('Sample identifier and mode', 'Sample name and measurement mode (oxide wt% or element wt%).');
   renderBullet('Major oxide chemistry', 'Normalized weight percentages of the core and minor oxides.');
-  renderBullet('Leading candidates', 'Top rock and mineral candidates ranked by weighted compositional distance. The similarity score orders candidates and is not a probability.');
-  renderBullet('TAS field and indices', 'Assigned field and sub-root name, alkali affinity, Mg#, ASI, and silica saturation.');
-  renderBullet('CIPW assemblage', 'Normative phase percentages and the differentiation index.');
+  renderBullet('Leading candidates', 'The name and similarity score of the best rock and the best mineral.');
+  renderBullet('TAS field', 'The assigned field name.');
+  renderBullet('CIPW assemblage', 'Normative phase percentages. Nothing else is sent, and nothing at all when no backend is configured.');
 
   renderCallout(
     'Scientific governance',
@@ -1413,7 +1423,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['silicaBalance is non-zero', 'The composition cannot be accommodated even after full desilication', 'Check for a transcription error in SiO2 or in the alkalis; check the iron basis.'],
       ['normSum far from 100', 'Large unallocated component or an incomplete analysis', 'This is diagnostic information, not an error to be hidden. Inspect which oxides are missing.'],
       ['Missing ternary node', 'A required component is zero, e.g. MgO in AFM or normative foids in APF', 'Verify the oxide inputs and the analytical detection limits.'],
-      ['Batch rows rejected', 'Header mismatch or non-numeric cells', 'Use the standard headers in Section 14.1; strip "<dl", "n.d." and similar strings.']
+      ['Batch rows rejected', 'Header mismatch or non-numeric cells', 'Open the Column mapping panel and assign the ignored columns, or use the headers in Section 14.1. Below-detection entries need no editing.']
     ],
     [38, 58, 78]
   );
@@ -1432,7 +1442,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   ]);
 
   renderBullet('Step 1: Preserve raw laboratory data', 'Retain pristine XRF, ICP-MS or EPMA export files with instrument metadata and detection limits.');
-  renderBullet('Step 2: Validate totals and the iron convention', 'Screen totals against the 98.5-101.5 wt% window. Establish whether the laboratory reported FeO, Fe2O3, FeOT or Fe2O3T, and enter only what was measured.');
+  renderBullet('Step 2: Validate totals and the iron convention', 'Screen totals against the 98-102 wt% window. Establish whether the laboratory reported FeO, Fe2O3, FeOT or Fe2O3T, and enter only what was measured.');
   renderBullet('Step 3: Geochemical screening', 'Run the Single Analyzer or Batch Processor. Record candidate rankings WITH their distances, analyte counts and score separation — not the score alone.');
   renderBullet('Step 4: Multi-diagram cross-validation', 'Examine the sample on TAS, AFM, and the relevant ternary projections. Check that Fig. 3 and Fig. 4 agree; the engine says so explicitly when they do not.');
   renderBullet('Step 5: Petrographic ground-truthing', 'Compare the CIPW normative assemblage against observed modal mineralogy from thin section or XRD. They are not the same thing and are not expected to match exactly.');
@@ -1458,7 +1468,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['CaO', 'wt%', 'Calcite, apatite, anorthite, diopside, wollastonite, larnite'],
       ['Na2O', 'wt%', 'TAS y-axis; albite, then acmite and sodium metasilicate; nepheline on desilication'],
       ['K2O', 'wt%', 'TAS y-axis; orthoclase; the K-series qualifier; leucite on desilication'],
-      ['P2O5', 'wt%', 'Apatite, and the 1.67 apatite correction in ASI'],
+      ['P2O5', 'wt%', 'Apatite, and the apatite correction in ASI'],
       ['Cr2O3', 'wt%', 'Chromite; Cr# for spinel-group minerals'],
       ['NiO', 'wt%', 'Added to FeO for the oxide phases; joins MgO and FeO in the silicates'],
       ['CO2', 'wt%', 'Volatile, excluded from the normalization denominator, but drives normative calcite'],
@@ -1476,7 +1486,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['MgO', '40.304', 'CaO', '56.077', 'Na2O', '61.979'],
       ['K2O', '94.196', 'P2O5', '141.945', 'Cr2O3', '151.990'],
       ['NiO', '74.693', 'BaO', '153.326', 'SrO', '103.619'],
-      ['CO2', '44.009', 'SO3', '80.063', '-', '-']
+      ['CO2', '44.009', 'SO3', '80.063', 'ZrO2', '123.223']
     ],
     [29, 29, 29, 29, 29, 29]
   );
@@ -1493,7 +1503,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['tasOutOfRange', 'True when the point falls outside every published polygon'],
       ['alkaliAffinity', 'Subalkaline | Alkaline | High-K'],
       ['cipwNorm', 'All normative phases in wt%, plus normSum, silicaBalance, ironBasis, ironSplitEstimated'],
-      ['differentiationIndex', 'Q + Or + Ab + Ne + Lc'],
+      ['differentiationIndex', 'Q + Or + Ab + Ne + Lc + Kp'],
       ['normativeAn', '100 An / (An + Ab), weight norm'],
       ['stoichiometry', 'Mg#, asi, ank, feIndex, totalAlkalis, silicaSaturation, aluminaSaturation, cations, apfuApplicable'],
       ['topRocks / topMinerals', 'Five ranked candidates with similarity, distance, analytesUsed and per-oxide contributions'],
@@ -1522,9 +1532,9 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Samples outside the TAS polygons are not forced into a field', 'Reporting "Outside TAS range" with a reason is more useful than a wrong name. TAS is only defined over the published diagram.'],
       ['The similarity score is capped at 99', 'Only an exact compositional match reaches 100, so the display never implies certainty.'],
       ['The basalt tetrahedron is a visualization proxy', 'The silica-saturation apex is a composite index built from normative Q, Ne, Hy and Ab, not a strict projection of the Yoder & Tilley tetrahedron. Use the Ne\'-Ol\'-Q\' projection of Section 10.4 for a rigorous normative discriminant.'],
-      ['The ultramafic Ol-Opx-Cpx partition is approximate', 'It is derived from molar CaO, MgO, FeO and SiO2 for orientation on the peridotite triangle. Prefer modal or measured pyroxene data where available.'],
+      ['The ultramafic Ol-Opx-Cpx partition is approximate', 'It is read from the CIPW norm (Hy as Opx, Di as Cpx), so Al and Ca held in real pyroxenes are allotted to normative feldspar. Prefer modal or measured pyroxene data where available.'],
       ['APFU is computed for whole rocks but marked not applicable', 'A structural formula is only meaningful for a single mineral analysis. The number is available but the interface suppresses it.'],
-      ['Coverage is engine-level', 'The deterministic calculation layer is unit-tested; there are no component or end-to-end interface tests.']
+      ['Tests cover the engine first', 'The calculation layer is unit-tested throughout. Only a few interface components have tests, and there are no automated end-to-end tests.']
     ],
     [50, 124]
   );
@@ -1616,7 +1626,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Analytical units (oxide wt% versus element wt%) have been independently confirmed.',
     'The total-iron reporting convention has been verified, and iron has been entered in one form only.',
     'The reported iron basis in the output matches what the laboratory actually measured.',
-    'Raw analytical total falls within the laboratory screening window (98.50-101.50 wt%).',
+    'Raw analytical total falls within the laboratory screening window (98-102 wt%).',
     'All data-quality flags have been read, not just the totals.',
     'The volatile-free normalization basis is documented in the manuscript methods.',
     'Candidate rankings were recorded with distance, analyte count and score separation, never the score alone.',

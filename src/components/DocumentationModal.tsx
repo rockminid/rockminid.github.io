@@ -325,7 +325,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs font-medium text-center">
                   {[
                     { step: '1', title: 'Enter Composition', desc: 'Input oxides or element wt%' },
-                    { step: '2', title: 'Check Raw Total', desc: 'Verify 98.5%–101.5% bounds' },
+                    { step: '2', title: 'Check Raw Total', desc: 'Within 98–102 wt%' },
                     { step: '3', title: 'Review Matches', desc: 'Inspect candidate similarity' },
                     { step: '4', title: 'Inspect Diagrams', desc: 'TAS, AFM, QAPF, CIPW norm' },
                     { step: '5', title: 'Save / Export', desc: 'CSV, high-res figures & PDF' },
@@ -406,8 +406,8 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     <div className="font-bold text-stone-200">3.2 Reading the Primary Results:</div>
                     <ul className="list-disc list-inside text-stone-400 space-y-1">
                       <li><strong>Best overall match:</strong> Highest-ranked rock or mineral under the application&apos;s decision rules.</li>
-                      <li><strong>Match score:</strong> Distance-derived similarity score (5–99 range). Treat as a similarity metric, not a calibrated probability.</li>
-                      <li><strong>TAS Field:</strong> Piecewise IUGS volcanic field assignment.</li>
+                      <li><strong>Match score:</strong> Similarity from 0 to 100; only an exact match reaches 100. It ranks the candidates and is not a probability.</li>
+                      <li><strong>TAS Field:</strong> IUGS volcanic field, with the refined name where one applies (for example hawaiite in the trachybasalt field). Not given for minerals, peridotites or cumulates.</li>
                     </ul>
                   </div>
                 </div>
@@ -463,12 +463,12 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     </thead>
                     <tbody className="divide-y divide-stone-850 text-stone-400">
                       <tr><td className="p-2 font-bold text-stone-200">APFU / Cations</td><td className="p-2">Oxide molecular proportions normalized to oxygen basis</td><td className="p-2">Approximate structural cation proportions</td></tr>
-                      <tr><td className="p-2 font-bold text-stone-200">Mg#</td><td className="p-2">100 * Mg / (Mg + Fe) molar</td><td className="p-2">Relative Mg enrichment / primitive magma fraction</td></tr>
-                      <tr><td className="p-2 font-bold text-stone-200">ASI</td><td className="p-2">Al / (Ca + Na + K) molar cations</td><td className="p-2">Alumina saturation screening (&gt;1.0 = peraluminous)</td></tr>
-                      <tr><td className="p-2 font-bold text-stone-200">A/NK</td><td className="p-2">Al / (Na + K) molar cations</td><td className="p-2">Alkali-related alumina ratio</td></tr>
+                      <tr><td className="p-2 font-bold text-stone-200">Mg#</td><td className="p-2">100 × Mg / (Mg + Fe) molar, all iron as Fe²⁺</td><td className="p-2">Relative Mg enrichment / primitive magma fraction</td></tr>
+                      <tr><td className="p-2 font-bold text-stone-200">ASI</td><td className="p-2">Al₂O₃ / (CaO − 10/3 P₂O₅ + Na₂O + K₂O), molar oxides</td><td className="p-2">Alumina saturation screening (&gt;1.0 = peraluminous)</td></tr>
+                      <tr><td className="p-2 font-bold text-stone-200">A/NK</td><td className="p-2">Al₂O₃ / (Na₂O + K₂O), molar oxides</td><td className="p-2">Alkali-related alumina ratio</td></tr>
                       <tr><td className="p-2 font-bold text-stone-200">Fe-index</td><td className="p-2">FeO* / (FeO* + MgO) wt%</td><td className="p-2">Relative Fe enrichment (ferroan vs magnesian)</td></tr>
                       <tr><td className="p-2 font-bold text-stone-200">Total Alkalis</td><td className="p-2">Na₂O + K₂O wt%</td><td className="p-2">TAS Y coordinate</td></tr>
-                      <tr><td className="p-2 font-bold text-stone-200">Silica Saturation</td><td className="p-2">Normative Q versus Ne balance</td><td className="p-2">Oversaturated / Saturated / Undersaturated</td></tr>
+                      <tr><td className="p-2 font-bold text-stone-200">Silica Saturation</td><td className="p-2">Normative Q, or Ne + Lc</td><td className="p-2">Oversaturated / Saturated / Undersaturated</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -508,7 +508,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                 <div className="p-3.5 bg-stone-950 rounded-xl border border-stone-800 text-xs space-y-1.5">
                   <div className="font-bold text-amber-300">Field Assignment &amp; Boundaries:</div>
                   <p className="text-stone-300">
-                    The engine uses piecewise SiO₂ intervals and total-alkali thresholds to assign fields such as Picrobasalt, Basalt, Basaltic Andesite, Andesite, Dacite, Rhyolite, Trachybasalt, Tephrite/Basanite, Phonotephrite, Tephriphonolite and Phonolite. An alkaline/subalkaline boundary (Miyashiro, 1978; Irvine &amp; Baragar, 1971) is also implemented.
+                    The engine tests each analysis against the published field polygons to assign fields such as Picrobasalt, Basalt, Basaltic Andesite, Andesite, Dacite, Rhyolite, Trachybasalt, Tephrite/Basanite, Phonotephrite, Tephriphonolite and Phonolite. The alkaline/subalkaline boundary follows Irvine &amp; Baragar (1971).
                   </p>
                 </div>
               </section>
@@ -613,7 +613,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     Sample_ID, SiO2, TiO2, Al2O3, FeO, Fe2O3, MnO, MgO, CaO, Na2O, K2O, P2O5, Cr2O3, NiO, LOI
                   </code>
                   <p className="text-stone-400 text-[11px]">
-                    Features search, rock/mineral filtering, inline cell editing with undo history, global oxide range sliders, and dual export modes (Summary CSV vs Full CSV + Stoichiometry).
+                    Features search, rock/mineral filtering, inline cell editing with undo history, global oxide range sliders, and dual export modes (Summary CSV vs Full CSV + Stoichiometry). Both give the TAS field in TAS_Field and the refined name in IUGS_Name.
                   </p>
                 </div>
               </section>
@@ -664,7 +664,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <h3>13. AI Petrogenesis and Tectonic Interpretation</h3>
                 </div>
                 <p className="text-xs">
-                  Optional AI service called via <code>/api/georoc/interpret</code>. It receives sample chemistry, leading candidates, TAS field, and CIPW norm to generate hypothesis-provoking petrogenetic narratives. Always treat AI outputs as screening hypotheses requiring independent verification.
+                  Without a server, as on the public site, this panel writes a rule-based summary in your browser from the calculated values. A self-hosted copy can add an optional AI service, called via <code>/api/georoc/interpret</code>. It receives sample chemistry, leading candidates, TAS field, and CIPW norm to generate hypothesis-provoking petrogenetic narratives. Always treat AI outputs as screening hypotheses requiring independent verification.
                 </p>
               </section>
 
@@ -677,7 +677,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                 <div className="p-3 bg-stone-950 rounded-xl border border-stone-800 text-xs space-y-1">
                   <div className="font-bold text-stone-200">Missing Data vs. Zero:</div>
                   <p className="text-stone-400">
-                    Several scoring routines treat an absent oxide as zero. Scientifically, not measured is not necessarily equivalent to 0 wt%. If missing-data handling materially affects your project, verify whether unmeasured oxides (e.g. minor alkalis or volatiles) bias composition-distance scores.
+                    Matching skips an oxide that was not measured and reports how many it used. The norm, the TAS alkali sum and the diagram coordinates have to take it as zero, so a missing Na₂O or K₂O moves a point just as a real zero would. Leave unmeasured oxides blank, and check the analyte count beside the score.
                   </p>
                 </div>
               </section>

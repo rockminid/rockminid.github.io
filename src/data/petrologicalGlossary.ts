@@ -130,7 +130,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
     acronym: 'Mg#',
     category: 'Geochemical Indices',
     definition:
-      'The molar ratio of magnesium to magnesium plus divalent iron in a rock or mafic mineral.',
+      'The molar ratio of magnesium to magnesium plus divalent iron in a rock or mafic mineral. RockMin ID counts all iron as Fe²⁺, which gives a slightly lower value than one calculated from measured FeO.',
     formula: 'Mg# = 100 × [Mg²⁺ / (Mg²⁺ + Fe²⁺)]',
     significance:
       'Primary mantle melts in equilibrium with peridotite have Mg# of 68–75. Lower values (<65) diagnose prior olivine ± pyroxene fractional crystallization or crustal assimilation.',
@@ -143,8 +143,8 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
     acronym: 'ASI / A/CNK',
     category: 'Geochemical Indices',
     definition:
-      'The molar ratio of alumina to the sum of calcium and alkali oxides in granitic and felsic rocks. RockMin ID applies the apatite correction, subtracting 1.67 × P₂O₅ to remove the calcium locked in Ca₅(PO₄)₃; omitting it systematically under-reports ASI for apatite-bearing calcic rocks. A rock is reported as peraluminous only when ASI > 1 AND the CIPW norm actually yields corundum.',
-    formula: 'A/CNK = Al₂O₃ / (CaO − 1.67·P₂O₅ + Na₂O + K₂O) (molar oxide ratio)',
+      'The molar ratio of alumina to the sum of calcium and alkali oxides in granitic and felsic rocks. RockMin ID applies the apatite correction, subtracting 10/3 mol CaO per mol P₂O₅ (1.67 Ca per P atom) to remove the calcium locked in Ca₅(PO₄)₃; omitting it systematically under-reports ASI for apatite-bearing calcic rocks. A rock is reported as peraluminous only when ASI > 1 AND the CIPW norm actually yields corundum.',
+    formula: 'A/CNK = Al₂O₃ / (CaO − 10/3·P₂O₅ + Na₂O + K₂O) (molar oxide ratio)',
     significance:
       'Distinguishes Peraluminous (ASI > 1.0, typical of S-type granites from pelitic crustal sources; contains corundum/biotite/garnet) from Metaluminous (ASI < 1.0 and A/NK > 1.0; I-type hornblende-bearing) and Peralkaline (A/NK < 1.0; aegirine/riebeckite).',
     reference: 'Shand (1927); Chappell & White (1974)',
@@ -199,7 +199,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
       'The chemical activity of silica relative to feldspars and pyroxenes, classified into Silica-Oversaturated, Silica-Saturated, and Silica-Undersaturated.',
     formula: 'Evaluated via presence of normative Quartz (Q > 0) vs. Nepheline (Ne > 0)',
     significance:
-      'Acts as a fundamental thermal divide in petrology (thermal divide at low pressures across the Albite-Orthoclase plane). Normal fractional crystallization cannot cross from subalkaline (quartz normative) to silica-undersaturated (nepheline normative).',
+      'At low pressure the olivine-clinopyroxene-plagioclase plane of the basalt tetrahedron is a thermal divide, so fractional crystallization cannot take a silica-saturated basalt to a nepheline-normative liquid, or the reverse. In felsic melts the albite-orthoclase join plays the same part.',
     reference: 'Yoder & Tilley (1962)',
     tags: ['Quartz', 'Nepheline', 'Equilibrium', 'Thermal Divide'],
   },
@@ -334,7 +334,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
       'The mathematical recalculation of major oxide concentrations so their sum equals exactly 100.00 wt%, excluding volatiles such as H₂O⁺, H₂O⁻, CO₂, and Loss on Ignition (LOI).',
     formula: 'Oxide_normalized = (Oxide_measured / Sum_anhydrous) × 100',
     significance:
-      'Mandated by the IUGS Subcommission prior to plotting on classification diagrams (TAS, AFM, QAPF) to eliminate distortion from post-magmatic weathering, hydration, and secondary alteration.',
+      'Required by the IUGS Subcommission before plotting on the TAS diagram, so that analyses with different volatile contents can be compared. It does not undo alteration: alkalis lost or gained during weathering stay lost or gained.',
     reference: 'Le Bas et al. (1986); Le Maitre (2002)',
     tags: ['Normalization', 'IUGS', 'Volatiles', 'LOI', 'QA/QC'],
   },
@@ -357,7 +357,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
       'The arithmetic sum of all major oxide weight percentages determined from an EPMA spot or XRF bulk analysis.',
     formula: 'Total = ∑(Oxide_wt%) + LOI',
     significance:
-      'Key geochemical QA/QC metric. High-quality EPMA and XRF analyses should yield totals between 98.50% and 101.50%. Totals outside this range suggest unmeasured elements (F, Cl, B, Li), variable oxidation states, poor beam focus, or surface roughness.',
+      'Key geochemical QA/QC metric. High-quality EPMA and XRF analyses should yield totals between 98% and 102%. Totals outside this range suggest unmeasured elements (F, Cl, B, Li), variable oxidation states, poor beam focus, or surface roughness.',
     tags: ['QA/QC', 'Data Verification', 'EPMA', 'Accuracy'],
   },
   {
