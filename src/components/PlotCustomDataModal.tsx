@@ -24,14 +24,14 @@ interface PlotCustomDataModalProps {
 }
 
 const PRESET_COLORS = [
-  '#f59e0b', // Amber
-  '#38bdf8', // Sky Blue
-  '#10b981', // Emerald
-  '#f43f5e', // Rose
-  '#a855f7', // Purple
-  '#eab308', // Yellow
-  '#06b6d4', // Cyan
-  '#ffffff', // White
+  ['#f59e0b', 'Amber'],
+  ['#38bdf8', 'Sky Blue'],
+  ['#10b981', 'Emerald'],
+  ['#f43f5e', 'Rose'],
+  ['#a855f7', 'Purple'],
+  ['#eab308', 'Yellow'],
+  ['#06b6d4', 'Cyan'],
+  ['#ffffff', 'White'],
 ];
 
 export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
@@ -65,21 +65,22 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
   useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
+  const oxideFields = { SiO2: sio2, TiO2: tio2, Al2O3: al2o3, FeOT: feot, MgO: mgo, CaO: cao, Na2O: na2o, K2O: k2o };
+  // What the diagram needs to place a point: silica for TAS, anything at all for a ternary.
+  const entered =
+    entryMode === 'oxides'
+      ? diagramType === 'tas' ? [sio2] : Object.values(oxideFields)
+      : diagramType === 'tas' ? [directSio2] : [coordA, coordB, coordC];
+  const hasValues = entered.some((v) => parseFloat(v) > 0);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const id = `custom-user-point-${Date.now()}`;
 
     if (entryMode === 'oxides') {
-      const oxides: OxideComposition = {
-        SiO2: parseFloat(sio2) || 0,
-        TiO2: parseFloat(tio2) || 0,
-        Al2O3: parseFloat(al2o3) || 0,
-        FeOT: parseFloat(feot) || 0,
-        MgO: parseFloat(mgo) || 0,
-        CaO: parseFloat(cao) || 0,
-        Na2O: parseFloat(na2o) || 0,
-        K2O: parseFloat(k2o) || 0,
-      };
+      // A blank field is not measured, which is not the same as zero.
+      const oxides: OxideComposition = {};
+      for (const [key, v] of Object.entries(oxideFields)) if (v !== '') oxides[key] = parseFloat(v);
 
       onAddPoint({
         id,
@@ -163,11 +164,14 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
             <div>
               <label className="block font-semibold text-stone-300 mb-1">Plot Marker Color</label>
               <div className="flex items-center gap-1.5 mt-1">
-                {PRESET_COLORS.map((col) => (
+                {PRESET_COLORS.map(([col, colorName]) => (
                   <button
                     key={col}
                     type="button"
                     onClick={() => setSelectedColor(col)}
+                    aria-label={colorName}
+                    title={colorName}
+                    aria-pressed={selectedColor === col}
                     className={`w-6 h-6 rounded-full border-2 transition-transform ${
                       selectedColor === col ? 'scale-125 border-white' : 'border-transparent hover:scale-110'
                     }`}
@@ -217,7 +221,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">SiO₂</label>
                   <input aria-label="SiO₂"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={sio2}
                     onChange={(e) => setSio2(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -227,7 +231,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">TiO₂</label>
                   <input aria-label="TiO₂"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={tio2}
                     onChange={(e) => setTio2(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -237,7 +241,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">Al₂O₃</label>
                   <input aria-label="Al₂O₃"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={al2o3}
                     onChange={(e) => setAl2o3(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -247,7 +251,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">FeO*</label>
                   <input aria-label="FeO* (total iron)"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={feot}
                     onChange={(e) => setFeot(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -257,7 +261,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">MgO</label>
                   <input aria-label="MgO"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={mgo}
                     onChange={(e) => setMgo(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -267,7 +271,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">CaO</label>
                   <input aria-label="CaO"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={cao}
                     onChange={(e) => setCao(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -277,7 +281,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">Na₂O</label>
                   <input aria-label="Na₂O"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={na2o}
                     onChange={(e) => setNa2o(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -287,7 +291,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                   <label className="text-[10px] text-stone-400 block">K₂O</label>
                   <input aria-label="K₂O"
                     type="number" inputMode="decimal"
-                    step="any"
+                    min="0" step="any"
                     value={k2o}
                     onChange={(e) => setK2o(e.target.value)}
                     className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -307,7 +311,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                       <label className="text-[10px] text-stone-400 block">Apex A (Top %)</label>
                       <input aria-label="Apex A (Top %)"
                         type="number" inputMode="decimal"
-                        step="any"
+                        min="0" step="any"
                         value={coordA}
                         onChange={(e) => setCoordA(e.target.value)}
                         className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -317,7 +321,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                       <label className="text-[10px] text-stone-400 block">Apex B (Bottom-Left %)</label>
                       <input aria-label="Apex B (Bottom-Left %)"
                         type="number" inputMode="decimal"
-                        step="any"
+                        min="0" step="any"
                         value={coordB}
                         onChange={(e) => setCoordB(e.target.value)}
                         className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -327,7 +331,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                       <label className="text-[10px] text-stone-400 block">Apex C (Bottom-Right %)</label>
                       <input aria-label="Apex C (Bottom-Right %)"
                         type="number" inputMode="decimal"
-                        step="any"
+                        min="0" step="any"
                         value={coordC}
                         onChange={(e) => setCoordC(e.target.value)}
                         className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -345,7 +349,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                       <label className="text-[10px] text-stone-400 block">SiO₂ (wt%)</label>
                       <input aria-label="SiO₂ (wt%)"
                         type="number" inputMode="decimal"
-                        step="any"
+                        min="0" step="any"
                         value={directSio2}
                         onChange={(e) => setDirectSio2(e.target.value)}
                         className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -355,7 +359,7 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
                       <label className="text-[10px] text-stone-400 block">Na₂O + K₂O (wt%)</label>
                       <input aria-label="Na₂O + K₂O (wt%)"
                         type="number" inputMode="decimal"
-                        step="any"
+                        min="0" step="any"
                         value={directAlk}
                         onChange={(e) => setDirectAlk(e.target.value)}
                         className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-200"
@@ -378,7 +382,9 @@ export const PlotCustomDataModal: React.FC<PlotCustomDataModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg shadow transition-colors flex items-center gap-1.5"
+              disabled={!hasValues}
+              title={hasValues ? undefined : diagramType === 'tas' ? 'Enter SiO₂ first' : 'Enter at least one value first'}
+              className="disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg shadow transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Plot on Diagram</span>
