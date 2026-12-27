@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { exportCollectionToCSV, parseCSV, processBatchCSV } from './csv';
+import { exportBatchComprehensiveCSV, exportCollectionToCSV, parseCSV, processBatchCSV } from './csv';
+import { traceFromSaved, traceToSaved } from './traceElements';
 import { saveSampleToCollection } from '../services/collectionService';
 
 const oxides = { SiO2: 50.3, Al2O3: 15.4, FeOT: 9.85, MgO: 7.8, CaO: 11.4, Na2O: 2.7, CO2: 0.1 };
@@ -18,6 +19,18 @@ describe('collection CSV', () => {
     expect(headers).toContain('FeOT');
     expect(first.sampleId).toBe('Site #3, "upper"');
     expect(first.rawOxides).toEqual(oxides);
+  });
+});
+
+describe('trace elements', () => {
+  it('stay with a saved sample and with both exports', () => {
+    const trace = { La: 4.2, Ba: 70 };
+    const elements = { Si: 23.5, ...traceToSaved(trace) };
+    expect(traceFromSaved(elements)).toEqual(trace);
+    expect(traceFromSaved({ Si: 23.5 })).toBeUndefined();
+    const [row] = processBatchCSV(parseCSV(exportCollectionToCSV([{ id: '1', name: 'a', type: 'rock', oxides, elements }])).rows);
+    expect(row.traceElements).toEqual(trace);
+    expect(processBatchCSV(parseCSV(exportBatchComprehensiveCSV([row])).rows)[0].traceElements).toEqual(trace);
   });
 });
 

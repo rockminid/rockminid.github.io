@@ -56,7 +56,7 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
   onSavedSuccess,
 }) => {
   const { user, cloudEnabled } = useAuth();
-  const [name, setName] = useState(defaultName || identifiedName);
+  const [name, setName] = useState((defaultName || identifiedName).slice(0, 120));
   const [sampleType, setSampleType] = useState<'rock' | 'mineral' | 'custom'>(identifiedType);
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState<string[]>(['Field Specimen']);

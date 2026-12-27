@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Activity, ChevronRight } from 'lucide-react';
 import { OxideComposition } from '../types/geochem';
 import {
@@ -8,6 +8,7 @@ import {
   REE,
   TRACE_INPUTS,
   TraceElements,
+  defaultPlot,
   normalize,
   traceRatios,
   withMajorElements,
@@ -26,16 +27,19 @@ export const TraceElementsPanel: React.FC<{
   sampleName: string;
   /** Values read from a CSV row, ppm. */
   initial?: Record<string, number>;
+  /** Told about every change, so the values can be saved with the sample. */
+  onTraceChange?: (trace: TraceElements) => void;
 }> = ({
   oxides,
   sampleName,
   initial,
+  onTraceChange,
 }) => {
   const [open, setOpen] = useState(!!initial);
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(initial ?? {}).map(([k, v]) => [k, String(v)]))
   );
-  const [plot, setPlot] = useState<'ree' | 'pm'>('ree');
+  const [plot, setPlot] = useState<'ree' | 'pm'>(() => defaultPlot([initial ?? {}]));
 
   const trace: TraceElements = useMemo(() => {
     const t: TraceElements = {};
@@ -45,6 +49,8 @@ export const TraceElementsPanel: React.FC<{
     }
     return t;
   }, [values]);
+
+  useEffect(() => onTraceChange?.(trace), [trace, onTraceChange]);
 
   const entered = Object.keys(trace).length;
   const ratios = traceRatios(trace);

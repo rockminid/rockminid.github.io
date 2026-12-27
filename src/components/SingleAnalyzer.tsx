@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { TraceElementsPanel } from './TraceElementsPanel';
+import { TraceElements, traceToSaved } from '../utils/traceElements';
 import { ChemFormula } from './ChemFormula';
 import {
   Sparkles,
@@ -316,6 +317,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
   // the formatted value does not overwrite "1." mid-entry.
   // Another sample starts with empty trace elements.
   const [traceKey, setTraceKey] = useState(0);
+  const [trace, setTrace] = useState<TraceElements>(initialTrace ?? {});
   const [elementDrafts, setElementDrafts] = useState<Record<string, string>>({});
   const clearDraft = (el: string) =>
     setElementDrafts((d) => {
@@ -548,7 +550,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
           identifiedType={isRock ? 'rock' : 'mineral'}
           confidence={bestMatch.similarity}
           oxides={oxides}
-          elements={elements}
+          elements={{ ...elements, ...traceToSaved(trace) }}
           databaseRefs={enrichedBest.databaseRefs}
         />
       )}
@@ -1615,6 +1617,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 oxides={oxides}
                 sampleName={sampleName}
                 initial={traceKey === 0 ? initialTrace : undefined}
+                onTraceChange={setTrace}
               />
             </div>
 

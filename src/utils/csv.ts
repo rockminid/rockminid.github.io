@@ -1,4 +1,4 @@
-import { mapHeaderToTrace } from './traceElements';
+import { mapHeaderToTrace, TRACE_INPUTS, traceFromSaved } from './traceElements';
 import { BatchRowResult, OxideComposition, SavedSample } from '../types/geochem';
 import { elementsToOxides } from '../data/stoichiometry';
 import { CLOSE_MATCH_MIN, identifyGeochemicalSample, NO_CLOSE_MATCH, TAS_NOT_APPLICABLE } from './geochemEngine';
@@ -406,6 +406,10 @@ const escapeCSV = (val: any) => {
   return str;
 };
 
+/** ppm columns for the trace elements that occur in at least one row. */
+const traceColumns = (rows: Array<Record<string, number> | undefined>) =>
+  TRACE_INPUTS.filter((el) => rows.some((t) => t?.[el] !== undefined));
+
 /**
  * Generates an exportable CSV string with classified outcomes
  */
@@ -467,6 +471,7 @@ export function exportBatchToCSV(results: BatchRowResult[]): string {
  * and CIPW normative mineralogy.
  */
 export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
+  const traces = traceColumns(results.map((r) => r.traceElements));
   const headers = [
     'Sample_ID',
     'Classification_Primary',
@@ -538,6 +543,7 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
     // All 23 normative phases, in allocation order, and the unrescaled total.
     ...CIPW_PHASE_ORDER.map(([key]) => `CIPW_${key}`),
     'CIPW_Total',
+    ...traces.map((el) => `${el}_ppm`),
     'Notes',
   ];
 
@@ -620,6 +626,7 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
       // CIPW Norm
       ...CIPW_PHASE_ORDER.map(([key]) => cipw[key] ?? ''),
       cipw.normSum ?? '',
+      ...traces.map((el) => r.traceElements?.[el] ?? ''),
       escapeCSV(r.notes),
     ];
   });
@@ -632,14 +639,17 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
  * that was not measured stays blank, so the file loads back through Bulk CSV unchanged.
  */
 export function exportCollectionToCSV(samples: SavedSample[]): string {
-  const headers = ['Name', 'Type', 'IdentifiedAs', 'Similarity', ...MAPPABLE_OXIDES, 'Tags', 'Notes', 'SavedAt'];
-  const rows = samples.map((s) =>
+  const saved = samples.map((s) => traceFromSaved(s.elements));
+  const traces = traceColumns(saved);
+  const headers = ['Name', 'Type', 'IdentifiedAs', 'Similarity', ...MAPPABLE_OXIDES, ...traces.map((el) => `${el}_ppm`), 'Tags', 'Notes', 'SavedAt'];
+  const rows = samples.map((s, i) =>
     [
       s.name,
       s.type || s.sampleType || 'custom',
       s.identifiedAs || s.identifiedName,
       s.confidence,
       ...MAPPABLE_OXIDES.map((ox) => s.oxides[ox]),
+      ...traces.map((el) => saved[i]?.[el]),
       s.tags?.join('; '),
       s.notes,
       s.savedAt || s.createdAt,

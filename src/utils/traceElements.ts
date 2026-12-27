@@ -71,6 +71,10 @@ export function normalize(
   return out;
 }
 
+/** The REE plot, unless there are trace elements and none of them is a REE. */
+export const defaultPlot = (rows: TraceElements[]): 'ree' | 'pm' =>
+  rows.some((t) => Object.keys(t).length) && !rows.some((t) => REE.some((el) => t[el])) ? 'pm' : 'ree';
+
 export interface TraceRatios {
   /** Europium anomaly, Eu_N / sqrt(Sm_N x Gd_N), chondrite-normalized. */
   euAnomaly?: number;
@@ -98,6 +102,18 @@ export function traceRatios(trace: TraceElements): TraceRatios {
     nbLa: raw('Nb') && raw('La') ? raw('Nb')! / raw('La')! : undefined,
     zrY: raw('Zr') && raw('Y') ? raw('Zr')! / raw('Y')! : undefined,
   };
+}
+
+/**
+ * A saved sample keeps its trace elements in its `elements` map as La_ppm, beside the
+ * major elements in wt%: the cloud rules accept no field they do not already know.
+ */
+export const traceToSaved = (trace: TraceElements = {}): Record<string, number> =>
+  Object.fromEntries(Object.entries(trace).map(([el, v]) => [`${el}_ppm`, v as number]));
+
+export function traceFromSaved(elements: Partial<Record<string, number>> = {}): Record<string, number> | undefined {
+  const found = TRACE_INPUTS.filter((el) => typeof elements[`${el}_ppm`] === 'number');
+  return found.length ? Object.fromEntries(found.map((el) => [el, elements[`${el}_ppm`] as number])) : undefined;
 }
 
 /** Maps a CSV header to a trace element symbol, or null. */

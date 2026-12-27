@@ -6,6 +6,7 @@ import {
   PM_ORDER,
   PRIMITIVE_MANTLE_SM89,
   REE,
+  defaultPlot,
   normalize,
   withMajorElements,
 } from '../utils/traceElements';
@@ -16,8 +17,9 @@ const COLORS = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00'
 
 /** Spider diagrams of every batch row that carries trace elements. */
 export const BatchSpiderPanel: React.FC<{ results: BatchRowResult[] }> = ({ results }) => {
-  const [plot, setPlot] = useState<'ree' | 'pm'>('ree');
+  const [chosen, setPlot] = useState<'ree' | 'pm' | null>(null);
   const rows = results.filter((r) => r.traceElements);
+  const plot = chosen ?? defaultPlot(rows.map((r) => r.traceElements!));
 
   const series = rows.map((r, i) => ({
     name: r.sampleId,
