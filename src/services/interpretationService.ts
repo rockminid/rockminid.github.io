@@ -15,7 +15,8 @@
  * deterministic engine; this only narrates results already computed.
  */
 
-import { ClassificationReport } from '../types/geochem';
+import { ClassificationReport, RockReference } from '../types/geochem';
+import { CLOSE_MATCH_MIN } from '../utils/geochemEngine';
 import { apiBaseUrl, isAiBackendConfigured } from '../lib/firebaseConfig';
 
 export interface InterpretationResult {
@@ -102,8 +103,11 @@ export function buildRuleBasedInterpretation(report: ClassificationReport): stri
         : `placing it in the **${report.tasField}** field of the TAS diagram${report.tasCode ? ` (Le Bas field ${report.tasCode})` : ''}`
     }.`
   );
-  lines.push(
-    `The closest reference composition is **${report.bestOverall?.reference.name ?? 'none'}** (similarity ${report.bestOverall?.similarity ?? 0}/100 over ${report.bestOverall?.analytesUsed ?? 0} analytes${report.scoreSeparation !== undefined ? `, ${report.scoreSeparation.toFixed(0)} points clear of the runner-up` : ''}). Similarity ranks candidates; it is not a probability.`
+  const closeMatch = (report.bestOverall?.similarity ?? 0) >= CLOSE_MATCH_MIN;
+  if (!closeMatch) {
+    lines.push('Nothing in the reference library resembles this analysis, so no name is proposed.');
+  } else lines.push(
+    `The closest reference composition is **${report.bestOverall?.reference.name ?? 'none'}** (similarity ${report.bestOverall?.similarity ?? 0}/100 over ${plural(report.bestOverall?.analytesUsed ?? 0, 'analyte')}${report.scoreSeparation !== undefined ? `, ${report.scoreSeparation.toFixed(0)} points clear of the runner-up` : ''}). Similarity ranks candidates; it is not a probability.`
   );
   if (report.tasWarnings?.length) {
     lines.push(`\n> ⚠ ${report.tasWarnings.join(' ')}`);
@@ -115,50 +119,69 @@ export function buildRuleBasedInterpretation(report: ClassificationReport): stri
     if (m?.structuralFormula) {
       lines.push(`\n### 2. Structural formula`);
       lines.push(
-        `Recast on ${m.structuralFormula.oxygenBasis} oxygens the analysis gives **${m.structuralFormula.text}**, with ${m.structuralFormula.cationSum.toFixed(3)} cations (structural fit ${(100 * (m.structuralFit ?? 0)).toFixed(0)}%).`
+        `Recast on ${plural(m.structuralFormula.oxygenBasis, 'oxygen')} the analysis gives **${m.structuralFormula.text}**, with ${m.structuralFormula.cationSum.toFixed(3)} cations (structural fit ${(100 * (m.structuralFit ?? 0)).toFixed(0)}%).`
       );
     }
     lines.push(...dataQualityLines(report, m?.structuralFormula ? 3 : 2));
     return lines.join('\n');
   }
 
+  // Differentiation and melting describe igneous rocks; a limestone or a schist has no such history.
+  const rockClass = closeMatch ? (report.bestOverall?.reference as RockReference | undefined)?.category : undefined;
+  const igneous = !!rockClass && rockClass !== 'Sedimentary' && rockClass !== 'Metamorphic';
+  const undersaturated = st?.silicaSaturation === 'Undersaturated';
+
   lines.push(`\n### 2. Silica and alumina saturation`);
   lines.push(
     `The norm is **${st?.silicaSaturation ?? 'undetermined'}**${
       (norm?.Q || 0) > 0
         ? ` with ${(norm?.Q as number).toFixed(1)} wt% normative quartz`
-        : (norm?.Ne || 0) > 0
+        : undersaturated && (norm?.Ne || 0) > 0
         ? ` with ${(norm?.Ne as number).toFixed(1)} wt% normative nepheline`
         : ''
     }, and **${st?.aluminaSaturation ?? 'undetermined'}** (ASI ${st?.asi?.toFixed(2) ?? 'n/a'}, A/NK ${st?.ank?.toFixed(2) ?? 'n/a'}).`
   );
-  if ((norm?.C || 0) > 0) {
+  const corundum = (norm?.C as number) || 0;
+  if (corundum >= 0.1) {
     lines.push(
-      `Normative corundum (${(norm?.C as number).toFixed(1)} wt%) indicates aluminium in excess of the feldspar components, typical of S-type granites and of aluminous metasedimentary protoliths.`
+      `Normative corundum (${corundum.toFixed(1)} wt%) indicates aluminium in excess of the feldspar components.${
+        rockClass === 'Sedimentary' || rockClass === 'Metamorphic'
+          ? ' In sediments and their metamorphic equivalents this reflects clay, that is, loss of Ca and Na by weathering.'
+          : igneous && sio2 > 63
+          ? corundum > 1
+            ? ' More than 1 wt% is the usual guide to S-type (sediment-derived) granitic magma, although fractionated I-type granites can also reach it.'
+            : ' Below about 1 wt% it is within the range of I-type granites.'
+          : ''
+      }`
     );
   }
   if ((norm?.Ac || 0) > 0) {
     lines.push(
-      `Normative acmite (${(norm?.Ac as number).toFixed(1)} wt%) indicates alkalis in excess of aluminium, characteristic of peralkaline magmas (comendite / pantellerite).`
+      `Normative acmite (${(norm?.Ac as number).toFixed(1)} wt%) indicates alkalis in excess of aluminium, characteristic of peralkaline ${undersaturated ? 'phonolites and nepheline syenites' : 'magmas such as comendite and pantellerite'}.`
     );
   }
 
   lines.push(`\n### 3. Mafic character and differentiation`);
   lines.push(
-    `Mg# is ${st?.mgNumber?.toFixed(1) ?? 'n/a'} and the Fe-index (FeO*/(FeO*+MgO)) is ${st?.feIndex?.toFixed(3) ?? 'n/a'}. The Thornton-Tuttle differentiation index is ${report.differentiationIndex?.toFixed(1) ?? 'n/a'}, indicating ${
-      (report.differentiationIndex ?? 0) > 70
-        ? 'a highly evolved, felsic composition'
+    `Mg# is ${st?.mgNumber?.toFixed(1) ?? 'n/a'} and the Fe-index (FeO*/(FeO*+MgO)) is ${st?.feIndex?.toFixed(3) ?? 'n/a'}. The Thornton-Tuttle differentiation index is ${report.differentiationIndex?.toFixed(1) ?? 'n/a'}${
+      !igneous || report.isMantleOrCumulate
+        ? ''
+        : (report.differentiationIndex ?? 0) > 70
+        ? ', indicating a highly evolved, felsic composition'
         : (report.differentiationIndex ?? 0) > 35
-        ? 'a moderately fractionated composition'
-        : 'a primitive, weakly fractionated composition'
+        ? ', indicating a moderately fractionated composition'
+        : ', indicating a mafic, weakly fractionated composition'
     }.`
   );
-  if (report.normativeAn !== undefined) {
+  // A trace of normative feldspar does not deserve a name.
+  if (report.normativeAn !== undefined && ((norm?.An as number) || 0) + ((norm?.Ab as number) || 0) > 5) {
     lines.push(
       `Normative plagioclase is An${report.normativeAn.toFixed(0)}, i.e. ${plagName(report.normativeAn)}.`
     );
   }
-  if ((st?.mgNumber ?? 0) > 68) {
+  if (report.isMantleOrCumulate && igneous && (st?.mgNumber ?? 0) > 68) {
+    lines.push('The high Mg# reflects abundant olivine and pyroxene (a mantle residue, a cumulate or crystals carried by the magma), so it is not by itself evidence of a primary melt.');
+  } else if (igneous && sio2 < 55 && (st?.mgNumber ?? 0) > 68) {
     lines.push(
       `An Mg# above about 68 is consistent with a near-primary melt in equilibrium with mantle olivine; consider whether accumulation of olivine or pyroxene could also produce this value.`
     );
@@ -167,6 +190,8 @@ export function buildRuleBasedInterpretation(report: ClassificationReport): stri
   lines.push(...dataQualityLines(report, 4));
   return lines.join('\n');
 }
+
+const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 function plagName(an: number): string {
   if (an < 10) return 'albite';
@@ -194,7 +219,7 @@ function dataQualityLines(report: ClassificationReport, section: number): string
   }
 
   lines.push(
-    `\n*Generated by the deterministic rule engine. Configure an AI backend (VITE_API_BASE_URL) for narrative petrogenetic and tectonic modelling. Treat any AI output as a hypothesis to verify, never as a result.*`
+    `\n*Written by fixed rules from the values above; no AI was used.*`
   );
 
   return lines;
