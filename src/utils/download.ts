@@ -10,5 +10,6 @@ export function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+/** The byte-order mark makes Excel read UTF-8, so Åkermanite keeps its Å; the importer strips it. */
 export const downloadCSV = (csv: string, filename: string) =>
-  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename);
+  downloadBlob(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' }), filename);

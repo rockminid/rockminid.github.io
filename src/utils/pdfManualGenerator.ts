@@ -1322,6 +1322,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   renderBullet('Alkaline Suite', 'Total alkalis (Na2O + K2O) of 7 wt% or more. All limits apply to the volatile-free values.');
 
   renderSubheader('14.3 Names in the Exported CSV');
+  renderParagraph('CSV files are written in UTF-8 with a byte-order mark, so Excel shows names such as Åkermanite correctly.');
   renderParagraph(
     'TAS_Field holds the Le Bas field name (for example Trachybasalt) and IUGS_Name the refined name (for example Hawaiite). Both read "Not applicable" or are empty for minerals, and for peridotites, pyroxenites and other cumulates, because TAS is a diagram for volcanic rocks.'
   );

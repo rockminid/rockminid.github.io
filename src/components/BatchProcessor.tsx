@@ -1051,7 +1051,10 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
                     >
                       <td className="py-2.5 px-3 font-mono text-stone-500">{row.rowNumber}</td>
                       <td className="py-2.5 px-3 font-medium text-stone-100 font-mono">
-                        {row.sampleId}
+                        {/* The keyboard's way to the row's click: highlight it on the TAS plot. */}
+                        <button type="button" aria-pressed={isSelected} className="text-left">
+                          {row.sampleId}
+                        </button>
                       </td>
                       <td className="py-2.5 px-3">
                         <span
