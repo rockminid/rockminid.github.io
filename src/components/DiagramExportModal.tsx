@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, X, Image as ImageIcon, Sparkles, Check, FileCode, Sliders } from 'lucide-react';
 import { FIGURE_BACKGROUND, figureSvg, type FigureBackground } from '../utils/figureSvg';
 import { downloadBlob } from '../utils/download';
+import { withDpi } from '../utils/imageDpi';
 import { useDialogKeys } from '../hooks/useDialogKeys';
 
 interface DiagramExportModalProps {
@@ -34,11 +35,11 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
   useDialogKeys(isOpen, onClose);
   if (!isOpen) return null;
 
-  const resolutionScaleMap: Record<ExportResolution, { scale: number; label: string; dpi: string }> = {
-    '1x': { scale: 1, label: 'Standard Web (1x)', dpi: '72 DPI (800 px wide)' },
-    '2x': { scale: 2, label: 'High Resolution (2x)', dpi: '150 DPI (1600 px wide)' },
-    '3x': { scale: 3, label: 'Publication Quality (3x)', dpi: '300 DPI (2400 px wide - Recommended for Papers)' },
-    '4x': { scale: 4, label: 'Archival Ultra-HD (4x)', dpi: '600 DPI (3200 px wide)' },
+  const resolutionScaleMap: Record<ExportResolution, { scale: number; ppi: number; label: string; dpi: string }> = {
+    '1x': { scale: 1, ppi: 72, label: 'Standard Web (1x)', dpi: '72 DPI (800 px wide)' },
+    '2x': { scale: 2, ppi: 150, label: 'High Resolution (2x)', dpi: '150 DPI (1600 px wide)' },
+    '3x': { scale: 3, ppi: 300, label: 'Publication Quality (3x)', dpi: '300 DPI (2400 px wide - Recommended for Papers)' },
+    '4x': { scale: 4, ppi: 600, label: 'Archival Ultra-HD (4x)', dpi: '600 DPI (3200 px wide)' },
   };
 
   const handleExport = async () => {
@@ -77,7 +78,7 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
         if (includeHeader) {
           ctx.fillStyle = background === 'dark' ? '#f5f5f4' : '#1c1917';
           ctx.font = `bold ${14 * scale}px "Plus Jakarta Sans", sans-serif`;
-          ctx.fillText(diagramTitle, 24 * scale, 30 * scale);
+          ctx.fillText(diagramTitle, 24 * scale, 30 * scale, canvas.width - 48 * scale);
 
           ctx.fillStyle = background === 'dark' ? '#a8a29e' : '#78716c';
           ctx.font = `${10 * scale}px "Plus Jakarta Sans", sans-serif`;
@@ -104,13 +105,14 @@ export const DiagramExportModal: React.FC<DiagramExportModalProps> = ({
 
           const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
           canvas.toBlob(
-            (blob) => {
+            async (blob) => {
               if (!blob) {
                 setIsExporting(false);
                 setExportError('This browser could not create an image that large. Try a lower resolution or SVG.');
                 return;
               }
-              downloadBlob(blob, `${customFilename || 'diagram'}.${format}`);
+              const bytes = withDpi(new Uint8Array(await blob.arrayBuffer()), resolutionScaleMap[resolution].ppi);
+              downloadBlob(new Blob([bytes as BlobPart], { type: mimeType }), `${customFilename || 'diagram'}.${format}`);
               setIsExporting(false);
               setExportSuccess(true);
               setTimeout(() => setExportSuccess(false), 2500);
