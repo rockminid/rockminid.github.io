@@ -26,6 +26,8 @@ interface DatasetExplorerProps {
 const plain = (text: string) =>
   text.toLowerCase().replace(/[₀-₉]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x2080 + 48));
 
+const matches = (q: string, ...fields: Array<string | undefined>) => !q || fields.some((f) => f && plain(f).includes(q));
+
 export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectComposition }) => {
   const [activeTab, setActiveTab] = useState<'rocks' | 'minerals'>('rocks');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -56,42 +58,19 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
     return MINERALS_DATASET.map(getEnrichedMineral);
   }, []);
 
-  // Filtered Rocks
-  const filteredRocks = useMemo(() => {
-    return enrichedRocks.filter((rock) => {
-      const q = plain(searchQuery.trim());
-      const matchesSearch =
-        !q ||
-        rock.name.toLowerCase().includes(q) ||
-        rock.category.toLowerCase().includes(q) ||
-        rock.description.toLowerCase().includes(q) ||
-        (rock.formula && plain(rock.formula).includes(q)) ||
-        (rock.typicalOccurrence && rock.typicalOccurrence.toLowerCase().includes(q)) ||
-        (rock.tasField && rock.tasField.toLowerCase().includes(q));
-
-      if (!matchesSearch) return false;
-      if (selectedCategory !== 'all' && rock.category !== selectedCategory) return false;
-      return true;
-    });
-  }, [enrichedRocks, searchQuery, selectedCategory]);
-
-  // Filtered Minerals
-  const filteredMinerals = useMemo(() => {
-    return enrichedMinerals.filter((min) => {
-      const q = plain(searchQuery.trim());
-      const matchesSearch =
-        !q ||
-        min.name.toLowerCase().includes(q) ||
-        min.group.toLowerCase().includes(q) ||
-        plain(min.formula).includes(q) ||
-        min.description.toLowerCase().includes(q) ||
-        (min.typicalOccurrence && min.typicalOccurrence.toLowerCase().includes(q));
-
-      if (!matchesSearch) return false;
-      if (selectedCategory !== 'all' && !min.group.toLowerCase().includes(selectedCategory.toLowerCase())) return false;
-      return true;
-    });
-  }, [enrichedMinerals, searchQuery, selectedCategory]);
+  // Searched first, then narrowed by class, so each tab can show how many entries match the text.
+  const q = plain(searchQuery.trim());
+  const foundRocks = useMemo(
+    () => enrichedRocks.filter((r) => matches(q, r.name, r.category, r.description, r.formula, r.typicalOccurrence, r.tasField)),
+    [enrichedRocks, q]
+  );
+  const foundMinerals = useMemo(
+    () => enrichedMinerals.filter((m) => matches(q, m.name, m.group, m.formula, m.description, m.typicalOccurrence)),
+    [enrichedMinerals, q]
+  );
+  const filteredRocks = foundRocks.filter((r) => selectedCategory === 'all' || r.category === selectedCategory);
+  const filteredMinerals = foundMinerals.filter((m) => selectedCategory === 'all' || m.group === selectedCategory);
+  const elsewhere = activeTab === 'rocks' ? foundMinerals.length : foundRocks.length;
 
   // Spotlight Specimen (changes or highlights a classic archetype)
   const spotlightSpecimen = useMemo(() => {
@@ -142,7 +121,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Rocks ({enrichedRocks.length})</span>
+              <span>Rocks ({foundRocks.length})</span>
             </button>
             <button
               onClick={() => {
@@ -157,7 +136,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
               }`}
             >
               <FlaskConical className="w-3.5 h-3.5" />
-              <span>Minerals ({enrichedMinerals.length})</span>
+              <span>Minerals ({foundMinerals.length})</span>
             </button>
           </div>
         </div>
@@ -168,6 +147,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
             <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-3" />
             <input
               type="text"
+              aria-label="Search the reference library"
               placeholder={`Search by name, chemical formula, occurrence, or setting...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -180,6 +160,7 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
               <button
                 key={`cat-${cat}`}
                 onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
                 className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
                   selectedCategory === cat
                     ? activeTab === 'rocks'
@@ -351,6 +332,17 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
           <Info className="w-8 h-8 text-stone-500 mx-auto mb-2" />
           <p className="text-sm font-medium text-stone-300">No matching specimens found</p>
           <p className="text-xs text-stone-500 mt-1">Try searching with a broader keyword or resetting filters.</p>
+          {q && elsewhere > 0 && (
+            <button
+              onClick={() => {
+                setActiveTab(activeTab === 'rocks' ? 'minerals' : 'rocks');
+                setSelectedCategory('all');
+              }}
+              className="px-4 py-1.5 mr-2 text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white rounded-lg transition-colors"
+            >
+              Show {elsewhere} {activeTab === 'rocks' ? (elsewhere === 1 ? 'mineral' : 'minerals') : elsewhere === 1 ? 'rock' : 'rocks'}
+            </button>
+          )}
           <button
             onClick={() => {
               setSearchQuery('');
