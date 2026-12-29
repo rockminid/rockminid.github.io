@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { __setGeorocLibraryForTests, toMineralReference, toRockReference } from '../data/georocReference';
 import { classifyBatchRow, parseCSV, processBatchCSV } from './csv';
 
 describe('batch rows', () => {
@@ -27,4 +29,19 @@ it('classifies a row as what the user declared', () => {
   const row = classifyBatchRow(1, 'a', morb, { declaredAs: 'plutonic' });
   expect(row.notes).toContain('stated by the user to be plutonic');
   expect([row.rockClass, row.declaredAs]).toEqual(['Igneous Plutonic', 'plutonic']);
+});
+
+it('names a species, not the bare GEOROC label of its group', () => {
+  const read = (f: string) => JSON.parse(readFileSync(`public/data/georoc-${f}.json`, 'utf8')).entries;
+  __setGeorocLibraryForTests(read('rocks').map(toRockReference), read('minerals').map(toMineralReference));
+  try {
+    const cpx = { SiO2: 50.7, TiO2: 0.66, Al2O3: 3, Cr2O3: 0.13, FeOT: 8.84, CaO: 20.01, MgO: 14.62, MnO: 0.25, Na2O: 0.28 };
+    const neph = { SiO2: 43, Al2O3: 33.9, FeOT: 0.5, K2O: 4.8, Na2O: 15.9 };
+    const row = (o: Record<string, number>) => classifyBatchRow(1, 'a', o, { declaredAs: 'mineral' });
+    expect(row(cpx).primaryName).toMatch(/clinopyroxene|augite/i);
+    expect([row(neph).primaryName, row(neph).secondaryName]).not.toContain('Feldspathoid');
+    expect(row(neph).primaryName).toBe('Nepheline');
+  } finally {
+    __setGeorocLibraryForTests([], []);
+  }
 });

@@ -765,7 +765,7 @@ export function identifyGeochemicalSample(
     }
   }
 
-  const mineralScores = mineralLibrary.map((ref) => {
+  let mineralScores = mineralLibrary.map((ref) => {
     const s = scoreMineral(normalized, ref, inputAnhydrousTotal);
     return {
       reference: ref,
@@ -787,16 +787,13 @@ export function identifyGeochemicalSample(
   }).sort((a, b) => b.similarity - a.similarity || a.distance - b.distance || a.totalGap - b.totalGap);
 
   // GEOROC also has populations labelled only "Pyroxene" or "Feldspar". When a species of
-  // the same group scores as well, name the species.
+  // the same group scores about as well, the bare label adds nothing and is left out.
   const umbrella = /^(pyroxene|feldspar|mica|carbonate|feldspathoid)$/i;
   const lead = mineralScores[0];
   if (lead && umbrella.test(lead.reference.name)) {
-    const i = mineralScores.findIndex(
-      (m) => m.reference.group === lead.reference.group && !umbrella.test(m.reference.name)
-    );
-    if (i > 0 && mineralScores[i].similarity >= lead.similarity - 5) {
-      mineralScores.unshift(...mineralScores.splice(i, 1));
-    }
+    const species = mineralScores.filter((m) => !umbrella.test(m.reference.name));
+    const next = species.find((m) => m.reference.group === lead.reference.group);
+    if (next && next.similarity >= lead.similarity - 5) mineralScores = species;
   }
 
   const topRock = rockScores[0];
