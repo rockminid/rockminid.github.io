@@ -104,7 +104,8 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
     .replace(/_/g, ' ');
   const clean = plain
     .toLowerCase()
-    .replace(/[\s_\-%()\[\]\/\\]/g, '');
+    .replace(/[\s_\-%()\[\]\/\\]/g, '')
+    .replace(/raw$/, ''); // FeO_raw, as the full results file writes it
 
   // Sample ID
   if (
@@ -190,12 +191,17 @@ export function autoColumnMap(headers: string[]): ColumnMap {
   const map: ColumnMap = {};
   const taken = new Set<string>();
   // Each quantity is read from one column, the first; a normalized one only when there is no other.
-  const isNorm = (h: string) => /norm|anhydrous|volatile.?free/i.test(h);
+  // A bare ID beside a sample name is usually a row number, so it waits too.
+  const isNorm = (h: string) => /norm|anhydrous|volatile.?free|^\s*id\s*$/i.test(h);
   for (const h of [...headers.filter((h) => !isNorm(h)), ...headers.filter(isNorm)]) {
     const trace = mapHeaderToTrace(h);
     const key = mapHeaderToGeochem(h)?.key ?? (trace ? `trace:${trace}` : null);
-    map[h] = key && key !== 'sample_id' && taken.has(key) ? null : key;
+    map[h] = key && taken.has(key) ? null : key;
     if (key) taken.add(key);
+  }
+  if (!taken.has('sample_id')) {
+    const label = headers.find((h) => !map[h] && /sample|specimen|label|name|\bid\b/i.test(h.replace(/_/g, ' ')));
+    if (label !== undefined) map[label] = 'sample_id';
   }
   return map;
 }
@@ -355,12 +361,7 @@ export function processBatchCSV(
         if (mapping) belowDetection.push(mapping.key.replace(/^trace:/, ''));
         continue;
       }
-      if (parsed === undefined) {
-        if (!columnMap && (rawHdr.toLowerCase().includes('sample') || rawHdr.toLowerCase().includes('id') || rawHdr.toLowerCase().includes('name'))) {
-          sampleId = valStr.trim();
-        }
-        continue;
-      }
+      if (parsed === undefined) continue;
       const num = parsed;
       if (!mapping) continue;
       if (mapping.key.startsWith('trace:')) {
@@ -368,9 +369,7 @@ export function processBatchCSV(
         continue;
       }
 
-      if (mapping.key === 'sample_id') {
-        sampleId = valStr.trim();
-      } else if (mapping.isElement) {
+      if (mapping.isElement) {
         rawElements[mapping.key] = num;
         hasElements = true;
       } else {

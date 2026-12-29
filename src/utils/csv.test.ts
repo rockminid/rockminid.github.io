@@ -210,3 +210,22 @@ describe('comprehensive export', () => {
     expect(lines.rows[0].Si_apfu).toBe('');
   });
 });
+
+describe('sample names and re-import', () => {
+  it('keeps the sample ID when a later text column mentions a name or an id', () => {
+    const ids = (csv: string) => processBatchCSV(parseCSV(csv).rows).map((r) => r.sampleId);
+    expect(ids('Sample,SiO2,Rock name,Residue\nKT-1,50,basalt,none')).toEqual(['KT-1']);
+    expect(ids('ID,Sample,SiO2\n1,KT-1,50')).toEqual(['KT-1']);
+    expect(ids('ID,SiO2\n7,50')).toEqual(['7']);
+    expect(ids('Rock label,SiO2,Width\nKT-1,50,wide')).toEqual(['KT-1']);
+  });
+
+  it('reads every oxide back from its own full export', () => {
+    const oxides = { SiO2: 40, FeO: 9, Fe2O3: 2, MgO: 20, CaO: 12, CO2: 6, H2O: 3, 'H2O+': 2, SO3: 0.5, BaO: 0.2, SrO: 0.1, ZrO2: 0.05 };
+    const csv = `Sample,${Object.keys(oxides).join()}\nKT-1,${Object.values(oxides).join()}`;
+    const first = processBatchCSV(parseCSV(csv).rows);
+    const [again] = processBatchCSV(parseCSV(exportBatchComprehensiveCSV(first)).rows);
+    expect(again.rawOxides).toEqual(oxides);
+    expect([again.sampleId, again.primaryName]).toEqual(['KT-1', first[0].primaryName]);
+  });
+});
