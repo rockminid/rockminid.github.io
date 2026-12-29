@@ -46,6 +46,7 @@ import {
   type RockContext,
 } from '../utils/geochemEngine';
 import { resolveIron } from '../utils/iron';
+import { sameCompositionPhases } from '../utils/polymorphs';
 import { STOICHIOMETRY_TABLE, oxidesToElements, elementsToOxides } from '../data/stoichiometry';
 import { TasDiagram, TASPoint } from './TasDiagram';
 import { TernaryDiagram } from './TernaryDiagram';
@@ -1243,6 +1244,14 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 {classificationReport.isochemicalAlternatives!.length > 1 ? 'score' : 'scores'} within 10 points. Major
                 elements cannot tell these apart; grain size, texture and metamorphic grade can. Set the Texture / Field
                 Context to choose between them.
+              </div>
+            )}
+
+            {!isRock && sameCompositionPhases(bestMatch.reference.name).length > 0 && (
+              <div className="p-3 bg-amber-950/30 border border-amber-900/50 rounded-xl text-xs text-amber-100/90 leading-relaxed">
+                <span className="font-semibold text-amber-300">Same composition: </span>
+                {sameCompositionPhases(bestMatch.reference.name).join('; ')}. An oxide analysis cannot tell these apart;
+                Raman spectroscopy or diffraction can.
               </div>
             )}
 

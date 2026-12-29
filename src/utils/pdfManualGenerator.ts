@@ -1232,6 +1232,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'When the user declares the sample type, that decides. Otherwise the STRUCTURAL test decides, which is exactly what it is good for: a single mineral normalizes cleanly to its formula while a whole rock normalizes to no mineral formula at all. Compositional similarity cannot make this call, because a pure olivine analysis is compositionally almost identical to a dunite. The engine treats a sample as a mineral grain when the best mineral candidate has a structural fit of at least 0.75 and scores at least as high as the best rock candidate, unless the analysis has 0.1 wt% P2O5 or more with a rock scoring at least half as high, and the mineral is not a phosphate: silicates and oxides hold next to no phosphorus, while most basalts have 0.1-0.5 wt% in apatite. Declare the sample type for a P-bearing feldspar or olivine. It also does so when the best mineral scores 60 or more while no rock reaches 30, which covers minerals without a formula test, such as pyrite, barite and gypsum. In both cases it reports that the type was inferred rather than declared.'
   );
 
+  renderSubheader('12.7 Phases with the Same Composition');
+  renderParagraph(
+    'Polymorphs share a composition, so no oxide analysis separates them, however high the score. Quartz, coesite and stishovite are all SiO2; olivine, wadsleyite and ringwoodite are all (Mg,Fe)2SiO4. The single-sample result lists these phases under the matched mineral, including the high-pressure ones found in shocked meteorites (Tomioka and Miyahara, 2017). Use Raman spectroscopy or electron or X-ray diffraction to choose between them.'
+  );
+
   // ==================== SECTION 13: GEOROC LIBRARY ====================
   renderSectionHeader('13', 'The GEOROC Reference Library', 'Provenance, construction and citation duty');
   renderParagraph(
@@ -1611,6 +1616,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Streckeisen, A. (1978). IUGS Subcommission: Classification and nomenclature of volcanic rocks. Neues Jahrbuch fur Mineralogie, 134, 1-14.',
     'Thompson, J. B. (1957). The graphical analysis of mineral assemblages in pelitic schists. American Mineralogist, 42(11-12), 842-858. [Metamorphic AFM]',
     'Thornton, C. P., & Tuttle, O. F. (1960). Chemistry of the igneous rocks; I, Differentiation index. American Journal of Science, 258(9), 664-684.',
+    'Tomioka, N., & Miyahara, M. (2017). High-pressure minerals in shocked meteorites. Meteoritics & Planetary Science, 52(9), 2017-2039. https://doi.org/10.1111/maps.12902 [Phases with the same composition]',
     'Wager, L. R., & Deer, W. A. (1939). Geological investigations in East Greenland, Part III: The petrology of the Skaergaard intrusion. Meddelelser om Gronland, 105(4), 1-352. [Origin of the AFM diagram]',
     'Winter, J. D. (2010). Principles of Igneous and Metamorphic Petrology (2nd ed.). Prentice Hall. [ACF projection]',
     'Yoder, H. S., & Tilley, C. E. (1962). Origin of basalt magmas: an experimental study of natural and synthetic rock systems. Journal of Petrology, 3(3), 342-532. [Basalt tetrahedron]',
