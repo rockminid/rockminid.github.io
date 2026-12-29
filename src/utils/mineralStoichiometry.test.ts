@@ -320,3 +320,26 @@ describe('every curated mineral identifies itself', () => {
     expect(p.topMinerals[0].reference.name).toBe('Periclase');
   });
 });
+
+describe('each mineral is tested against its own structure', () => {
+  it('reads the species before the group in brackets', () => {
+    expect(structureSpecFor('Pigeonite (Low-Ca Clinopyroxene)', 'Inosilicate')).toBe(STRUCTURE_SPECS.pigeonite);
+    expect(structureSpecFor('Andradite', 'Nesosilicate')?.oxygenBasis).toBe(12);
+    expect(structureSpecFor('Kalsilite', 'Tectosilicate')?.oxygenBasis).toBe(4);
+  });
+
+  it('rejects compositions that only share a cation total', () => {
+    // The engine takes a mineral at a fit of 0.75 or more.
+    const fit = (name: string, ox: Record<string, number>) => structuralFormula(ox, STRUCTURE_SPECS[name]).fit;
+    const sanidine = { SiO2: 65.2, Al2O3: 19.6, CaO: 0.9, K2O: 5.0, Na2O: 9.1 };
+    const muscovite = { SiO2: 47, Al2O3: 36, FeOT: 1.5, MgO: 0.8, Na2O: 0.6, K2O: 10 };
+    expect(fit('mica', sanidine)).toBeLessThan(0.5);
+    expect(fit('sericite', sanidine)).toBeLessThan(0.5);
+    expect(fit('mica', muscovite)).toBeGreaterThan(0.8);
+    expect(fit('sericite', muscovite)).toBeGreaterThan(0.8);
+    const komatiite = { SiO2: 47.6, TiO2: 0.5, Al2O3: 5.3, FeOT: 12, CaO: 8.1, MgO: 24.2, MnO: 0.2 };
+    const bronzite = { SiO2: 55, Al2O3: 1.5, FeOT: 10, CaO: 1.8, MgO: 31 };
+    expect(fit('orthopyroxene', komatiite)).toBeLessThan(0.5);
+    expect(fit('orthopyroxene', bronzite)).toBeGreaterThan(0.8);
+  });
+});

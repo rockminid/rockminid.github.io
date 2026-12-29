@@ -95,7 +95,7 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   fayalite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, formula: 'Fe2SiO4' },
   garnet: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, max: { K: 0.1 }, formula: 'X3Y2(SiO4)3' },
   // GEOROC's bare "Andradite" would otherwise fall back to olivine.
-  andradite: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, max: { K: 0.1 }, formula: 'Ca3Fe2(SiO4)3' },
+  andradite: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.5 }], max: { K: 0.1 }, formula: 'Ca3Fe2(SiO4)3' },
   // Al2SiO5 polymorphs and staurolite would otherwise fall back to olivine.
   kyanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.08, requires: [{ el: 'Al', min: 1.7 }], formula: 'Al2SiO5' },
   // 23.5 O: the oxide-only basis of Fe2Al9Si4O23(OH).
@@ -107,11 +107,12 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   // --- Inosilicates ------------------------------------------------------
   pyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'XYZ2O6' },
   clinopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Ca,Mg,Fe)2Si2O6' },
-  orthopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe)2Si2O6' },
+  // Opx holds under 5% Wo; the Ca limit keeps a komatiite (4 cations on 6 O, too) out.
+  orthopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05, Ca: 0.2 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe)2Si2O6' },
   // Morimoto (1988): augite has more than 20% Wo, pigeonite more than 5%.
   augite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, requires: [{ el: 'Ca', min: 0.4 }], tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Ca,Mg,Fe)2Si2O6' },
   diopside: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'CaMgSi2O6' },
-  enstatite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'Mg2Si2O6' },
+  enstatite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05, Ca: 0.2 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'Mg2Si2O6' },
   // Sodic pyroxenes carry Al on M1, so Al fills T only after Si. Their Na
   // requirement keeps a whole-rock basalt (about 4 cations on 6 O, too)
   // from fitting once that split is allowed; ordinary pyroxenes keep the
@@ -150,7 +151,8 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   microcline: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
   anorthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, requires: [{ el: 'K', min: 0.1 }], formula: '(Na,K)AlSi3O8' },
   quartz: { oxygenBasis: 2, idealCations: 1, cationTolerance: 0.04, formula: 'SiO2' },
-  nepheline: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.1, requires: [{ el: ['Na', 'K'], min: 0.6 }], formula: 'NaAlSiO4' },
+  // Natural nepheline holds excess Si with vacancies, so its cation total falls below 3.
+  nepheline: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.15, requires: [{ el: ['Na', 'K'], min: 0.6 }], formula: 'NaAlSiO4' },
   leucite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, requires: [{ el: 'K', min: 0.5 }], formula: 'KAlSi2O6' },
   kalsilite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.15, requires: [{ el: 'K', min: 0.6 }], formula: 'KAlSiO4' },
   feldspathoid: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.15, requires: [{ el: ['Na', 'K'], min: 0.6 }], formula: '(Na,K)AlSiO4' },
