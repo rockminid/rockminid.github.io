@@ -125,16 +125,29 @@ function totalAgreement(sampleTotal: number, mineralTotal: number): number {
   return excess <= 0 ? 1 : Math.exp(-((excess / TOTAL_BAND) ** 2));
 }
 
-const anhydrousIdeal = new WeakMap<MineralReference, { oxides: OxideComposition; total: number }>();
+/** The composition with its iron, however reported, as total FeO. */
+function ironAsFeO(oxides: OxideComposition): OxideComposition {
+  const { FeO: _2, Fe2O3: _3, FeOT: _t, Fe2O3T: _u, ...rest } = oxides;
+  const { FeOT } = resolveIron(oxides);
+  return FeOT > 0 ? { ...rest, FeOT } : rest;
+}
 
-/** The reference on the same volatile-free basis as the sample, cached. */
-function idealVolatileFree(mineral: MineralReference) {
+type Ideal = { oxides: OxideComposition; total: number };
+const anhydrousIdeal = new WeakMap<MineralReference, { measured: Ideal; totalIron: Ideal }>();
+
+/**
+ * The reference on the same volatile-free basis as the sample, cached. For a sample
+ * without both FeO and Fe2O3 the reference's iron is recast as FeO too: a microprobe
+ * magnetite (FeO 93) otherwise lay 62 wt% from its own reference (FeO 31, Fe2O3 69).
+ */
+function idealVolatileFree(mineral: MineralReference, totalIron: boolean): Ideal {
   let v = anhydrousIdeal.get(mineral);
   if (!v) {
-    v = { oxides: normalizeOxides(mineral.idealOxides, true).normalized, total: anhydrousTotal(mineral.idealOxides) };
+    const on = (o: OxideComposition) => ({ oxides: normalizeOxides(o, true).normalized, total: anhydrousTotal(o) });
+    v = { measured: on(mineral.idealOxides), totalIron: on(ironAsFeO(mineral.idealOxides)) };
     anhydrousIdeal.set(mineral, v);
   }
-  return v;
+  return totalIron ? v.totalIron : v.measured;
 }
 
 /**
@@ -488,6 +501,7 @@ function scoreMineral(
   contributions: Array<{ oxide: string; delta: number; contribution: number }>;
   structural?: ReturnType<typeof structuralFormula>;
   structuralFit?: number;
+  totalGap: number;
 } {
   const criteria: string[] = [];
   const deltas: Record<string, number> = {};
@@ -500,7 +514,8 @@ function scoreMineral(
   // Compare like with like: the sample has been made volatile-free, so the
   // reference is too. A calcite reference of CaO 56 + CO2 44 against a
   // measured calcite (CaO 100 once volatile-free) otherwise never matched.
-  const ideal = idealVolatileFree(mineral);
+  const totalIron = !(sample.FeO && sample.Fe2O3);
+  const ideal = idealVolatileFree(mineral, totalIron);
   const totalFactor = totalAgreement(sampleAnhydrousTotal, ideal.total);
   for (const [oxide, idealVal] of Object.entries(ideal.oxides)) {
     const sampVal = sample[oxide];
@@ -527,7 +542,8 @@ function scoreMineral(
   for (const [oxide, val] of Object.entries(sample)) {
     if (!val || val <= 3.0) continue;
     if (oxide in ideal.oxides) continue;
-    if (VOLATILES.includes(oxide) || IRON_TOTALS.includes(oxide)) continue;
+    // Iron counts once: as the total, or as the two measured oxides.
+    if (VOLATILES.includes(oxide) || (totalIron ? oxide === 'FeO' || oxide === 'Fe2O3' : IRON_TOTALS.includes(oxide))) continue;
     const w = 2.0;
     const contribution = w * val * val;
     sumWeightedSq += contribution;
@@ -594,6 +610,7 @@ function scoreMineral(
     contributions: contributions.slice(0, 8),
     structural,
     structuralFit,
+    totalGap: Math.abs(sampleAnhydrousTotal - ideal.total),
   };
 }
 
@@ -654,7 +671,7 @@ export function identifyGeochemicalSample(
 ): ClassificationReport {
   const sampleType = options.sampleType ?? 'unknown';
   const { normalized, rawTotal } = normalizeOxides(input, true);
-  const inputAnhydrousTotal = anhydrousTotal(input);
+  const inputAnhydrousTotal = anhydrousTotal(input.FeO && input.Fe2O3 ? input : ironAsFeO(input));
   const elements = oxidesToElements(normalized);
 
   const sio2 = normalized.SiO2 || 0;
@@ -734,7 +751,7 @@ export function identifyGeochemicalSample(
     }
   }
 
-  const mineralScores: MatchScore[] = mineralLibrary.map((ref) => {
+  const mineralScores = mineralLibrary.map((ref) => {
     const s = scoreMineral(normalized, ref, inputAnhydrousTotal);
     return {
       reference: ref,
@@ -746,11 +763,14 @@ export function identifyGeochemicalSample(
       contributions: s.contributions,
       structuralFormula: s.structural,
       structuralFit: s.structuralFit,
+      totalGap: s.totalGap,
       deltaOxides: s.deltas,
       matchedCriteria: s.criteria,
       notes: `${ref.formula} (${ref.group})`,
     };
-  }).sort((a, b) => b.similarity - a.similarity);
+    // Equal scores are settled by composition, then by the analytical total, which is all
+    // that separates hematite (90 wt% as FeO) from magnetite (93).
+  }).sort((a, b) => b.similarity - a.similarity || a.distance - b.distance || a.totalGap - b.totalGap);
 
   const topRock = rockScores[0];
   const topMineral = mineralScores[0];

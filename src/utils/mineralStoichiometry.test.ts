@@ -8,7 +8,7 @@ import {
   endMembers,
   STRUCTURE_SPECS,
 } from './mineralStoichiometry';
-import { identifyGeochemicalSample } from './geochemEngine';
+import { identifyGeochemicalSample, resolveIron } from './geochemEngine';
 import { OxideComposition } from '../types/geochem';
 import {
   ALBITE, ANORTHITE, APATITE_OXIDES, DIOPSIDE, ENSTATITE, FAYALITE, FORSTERITE,
@@ -253,6 +253,20 @@ describe('every curated mineral identifies itself', () => {
     const r = identifyGeochemicalSample(m.idealOxides, m.name, 'oxide', { sampleType: 'mineral' });
     const top = r.topMinerals[0].reference.id;
     expect([m.id, IDENTICAL_ANHYDROUS[m.id]]).toContain(top);
+  });
+
+  it('is named the same however its iron is reported', () => {
+    const wrong: string[] = [];
+    for (const m of MINERALS_DATASET) {
+      const { FeO: _2, Fe2O3: _3, FeOT: _t, Fe2O3T: _u, ...rest } = m.idealOxides;
+      const fe = resolveIron(m.idealOxides).FeOT;
+      if (fe < 1) continue;
+      for (const iron of [{ FeO: fe }, { FeOT: fe }, { Fe2O3T: fe / 0.8998 }] as OxideComposition[]) {
+        const top = identifyGeochemicalSample({ MnO: 0.3, ...rest, ...iron }, m.name, 'oxide', { sampleType: 'mineral' }).topMinerals[0];
+        if (top.reference.id !== m.id) wrong.push(`${m.name} as ${Object.keys(iron)[0]}: ${top.reference.name}`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it('keeps a mineral a mineral when 0.2 wt% of a foreign oxide is added', () => {
