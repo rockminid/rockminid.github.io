@@ -24,11 +24,11 @@ it also works offline.
 | **CIPW and cation norms** | 23 normative phases, mass-conserving, with the unrescaled normative total and differentiation index |
 | **Mineral identification** | Structural formula on the correct oxygen basis, end-member proportions (Fo, An-Ab-Or, Wo-En-Fs, Cr#) |
 | **Diagrams** | TAS; AFM (igneous and metamorphic), ACF, QAPF and APF (plutonic and volcanic), pyroxene quadrilateral, feldspar, ultramafic and basalt tetrahedron. Plot your own data alone and export figures (PNG, JPEG, SVG) |
-| **Batch processing** | Upload a CSV of up to 1,000 analyses, check or correct how each column is read, and download the classified results; below-detection values are treated as missing |
+| **Batch processing** | Upload a CSV or paste cells with up to 1,000 analyses, samples in rows or in columns, check or correct how each column is read, and download the classified results; below-detection values are treated as missing |
 | **Trace elements** | Optional ppm input; chondrite-normalized REE and primitive-mantle spider diagrams (Sun & McDonough 1989) with Eu/Eu*, (La/Yb)N, Nb/La, Zr/Y |
 | **Field context** | Tell the analyzer whether a rock is volcanic, plutonic or metamorphic; without it, chemically equivalent rocks (basalt, gabbro, amphibolite) are flagged |
 | **Data-quality checks** | Flags for low or high totals, iron reporting, sparse analyses, loss on ignition and ambiguous matches |
-| **Reference library** | 128 curated rock and mineral compositions (39 rocks, 89 minerals) and 147 GEOROC distributions built from 1,331,856 analyses |
+| **Reference library** | 146 curated rock and mineral compositions (39 rocks, 107 minerals) and 147 GEOROC distributions built from 1,331,856 analyses |
 | **Saved samples** | Kept in your browser; synced across devices if you sign in with Google (optional) |
 | **User manual** | Full documentation of every formula and reference, downloadable as PDF from the app |
 

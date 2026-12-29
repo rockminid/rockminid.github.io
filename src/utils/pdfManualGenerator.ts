@@ -1157,7 +1157,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'blue'
   );
   renderParagraph(
-    'Required occupancies matter. A mica without interlayer K is not a mica however well its cation total adds up, and an apatite without P is not an apatite. Without those requirements, loose-tolerance groups such as amphibole and mica act as catch-alls and a whole-rock analysis "fits" them.'
+    'Required occupancies matter. A mica without interlayer K is not a mica however well its cation total adds up, and an apatite without P is not an apatite. Without those requirements, loose-tolerance groups such as amphibole and mica act as catch-alls and a whole-rock analysis "fits" them. Garnet and pyroxene also have an upper limit for K, because an iron-rich biotite gives 8 cations on 12 oxygens, as a garnet does.'
   );
 
   renderSubheader('12.2 Oxygen Bases and Ideal Cation Totals');
@@ -1165,23 +1165,25 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['Group', 'Oxygens', 'Ideal cations', 'Tolerance', 'Required occupancy'],
     [
       ['Olivine', '4', '3', '0.06', 'Mg + Fe2+ + Mn >= 1.5'],
-      ['Garnet', '12', '8', '0.15', 'Si alone tetrahedral 2.85-3.15; Fe3+ by charge balance'],
+      ['Garnet', '12', '8', '0.15', 'Si alone tetrahedral 2.85-3.15; K <= 0.1; Fe3+ by charge balance'],
       ['Zircon', '4', '2', '0.08', '-'],
       ['Titanite', '5', '3', '0.12', '-'],
-      ['Pyroxene (cpx / opx)', '6', '4', '0.08', 'Si + Al tetrahedral 1.90-2.10; Fe3+ by charge balance'],
+      ['Pyroxene (cpx / opx)', '6', '4', '0.08', 'Si + Al tetrahedral 1.90-2.10; K <= 0.05; Fe3+ by charge balance'],
+      ['Augite / pigeonite / aegirine', '6', '4', '0.08', 'Ca >= 0.4 / Ca >= 0.1 / Na >= 0.5'],
       ['Jadeite / omphacite', '6', '4', '0.08-0.10', 'Na >= 0.6 / 0.3; Al fills T after Si (2 sites)'],
       ['Amphibole', '23', '15.5', '0.70', 'Ca + Na + K >= 1.2; tetrahedral 7.4-8.4'],
       ['Hornblende', '23', '15.5', '0.70', 'Ca >= 1.2'],
       ['Kaersutite', '23', '15.5', '0.70', 'Ca >= 1.2 and Ti >= 0.2'],
       ['Tremolite / actinolite', '23', '15', '0.50', 'Ca >= 1.5; Si + Al tetrahedral 7.4-8.4'],
       ['Pargasite', '23', '16', '0.30', 'Ca >= 1.5, Na + K >= 0.5; Al fills T after Si (8 sites)'],
+      ['Richterite / arfvedsonite', '23', '15.5', '0.70', 'Na >= 1.0 / 1.5'],
       ['Glaucophane', '23', '15', '0.50', 'Na >= 1.5, Mg + Fe2+ >= 2.5; Al fills T after Si (8 sites)'],
       ['Riebeckite', '23', '15', '0.50', 'Na >= 1.5; Fe3+ by charge balance; Al fills T after Si (8 sites)'],
       ['Cummingtonite / anthophyllite', '23', '15', '0.50', 'Mg + Fe2+ >= 5'],
       ['Feldspar', '8', '5', '0.07', 'Na + K + Ca + Ba >= 0.7; tetrahedral 3.9-4.1'],
       ['Plagioclase', '8', '5', '0.07', 'Na + Ca >= 0.7'],
       ['Quartz', '2', '1', '0.04', '-'],
-      ['Nepheline', '4', '3', '0.10', '-'],
+      ['Nepheline', '4', '3', '0.10', 'Na + K >= 0.6'],
       ['Leucite', '6', '4', '0.10', '-'],
       ['Mica (generic)', '22', '14', '0.80', 'K + Na >= 1.0'],
       ['Biotite / phlogopite', '22', '15.5', '0.90', 'K >= 1.0 and Mg (+Fe2+) >= 3.0'],
@@ -1190,16 +1192,16 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Ilmenite', '3', '2', '0.07', '-'],
       ['Rutile', '2', '1', '0.05', '-'],
       ['Hematite', '3', '2', '0.07', '-'],
-      ['Perovskite', '3', '2', '0.10', '-'],
+      ['Perovskite', '3', '2', '0.10', 'Ca >= 0.5'],
       ['Apatite', '12.5', '8', '0.30', 'P >= 2.0 and Ca >= 3.5'],
       ['Merrillite', '28', '18', '0.50', 'P >= 6 and Ca >= 7'],
-      ['Carbonates (calcite, magnesite, siderite, rhodochrosite)', '1', '1', '0.05', 'CO2 not counted: one cation per oxygen'],
+      ['Carbonates (calcite, magnesite, siderite, rhodochrosite)', '1', '1', '0.05', 'Own cation >= 0.5-0.8; CO2 not counted'],
       ['Dolomite / ankerite', '2', '2', '0.10', 'Ca >= 0.7 and Mg + Fe2+ >= 0.5'],
       ['Kaolinite / serpentine / talc / chlorite', '7 / 7 / 11 / 14', '4 / 5 / 7 / 10', '0.15-0.40', 'Anhydrous oxygen basis'],
       ['Kyanite group / staurolite', '5 / 23.5', '3 / 15', '0.08 / 0.60', 'Al >= 1.7 / 8'],
       ['Cordierite', '18', '11', '0.30', 'Mg + Fe2+ >= 1.4'],
       ['Melilite, epidote, lawsonite, prehnite', '7 / 12.5 / 8 / 11', '5 / 8 / 5 / 7', '0.15-0.30', 'Ca required'],
-      ['Corundum / periclase', '3 / 1', '2 / 1', '0.05', '-']
+      ['Corundum / periclase / wustite', '3 / 1 / 1', '2 / 1 / 1', '0.05', '-']
     ],
     [46, 20, 24, 24, 60]
   );
@@ -1209,6 +1211,9 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Mineral similarity',
     'similarity = 100 x (structural fit)^0.7 x (compositional similarity)^0.3\n\nStructure is weighted far above composition because that is the way round these two pieces of evidence actually work. Fo90 against an Fo80 reference is 4.95 units of oxide distance while the structure is untouched, so a composition-led score buries correct identifications; structure, by contrast, excludes wrong candidates cleanly. Where no structural expectation is on file, the score falls back to composition alone and is discounted by 20%, because the identification rests on weaker evidence.',
     'blue'
+  );
+  renderParagraph(
+    'Wide Fe-Mg series have reference members between their end-members (for example olivine Fo55 and Fo30, orthopyroxene En80 and En35, Fe-rich augite and pigeonite, magnesiowustite), so that an intermediate composition is compared with a mineral of its own series.'
   );
 
   renderSubheader('12.4 End-Member Reporting');
@@ -1286,17 +1291,17 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'emerald'
   );
   renderParagraph(
-    'Delimiters are detected automatically: comma, semicolon or tab. Header matching is case-insensitive and ignores spaces, underscores, hyphens, percent signs, brackets and slashes.'
+    'Delimiters are detected automatically: comma, semicolon or tab. Header matching is case-insensitive and ignores spaces, underscores, hyphens, points, percent signs, brackets and slashes. Samples may be in rows or in columns: a table with the oxides down the first column, as most papers print it, is turned round on reading. Cells copied from a spreadsheet can be read directly with Paste Cells.'
   );
   renderTable(
     ['Target field', 'Accepted header forms'],
     [
-      ['sample_id', 'Sample, SampleID, Sample No, ID, Name, SampleName, Specimen, Analysis No, Spot No'],
-      ['Oxides', 'Any header beginning with the oxide formula, e.g. SiO2, SiO2 (wt%), Al2O3_pct, MgO wt%. Not read: errors (SiO2 err, 1SD), detection limits, mol%, ppm, sums and ratios'],
+      ['sample_id', 'Sample, SampleID, Sample No, ID, Name, SampleName, Specimen, Analysis No, Spot No; Comment when there is no other name'],
+      ['Oxides', 'Any header beginning with the oxide formula, e.g. SiO2, SiO2 (wt%), SiO2(Mass%), Al2O3_pct, MgO wt%. Not read: errors (SiO2 err, 1SD), detection limits, mol%, ppm, sums and ratios'],
       ['FeOT', 'FeOT, FeO(T), FeOtot, FeO*, TFeO, TotalFe, FeTotal'],
       ['Fe2O3T', 'Fe2O3T, Fe2O3(T), Fe2O3tot, Fe2O3*, TFe2O3'],
       ['Mineral oxides', 'SO3, BaO, SrO, ZrO2 (needed for sulfates, barium feldspar and zircon)'],
-      ['FeO', 'FeO, FeO wt%'],
+      ['FeO', 'FeO, FeO wt%, FeO(Mass%)'],
       ['LOI', 'LOI, LossOnIgnition'],
       ['Water and CO2', 'H2O, H2O+, H2O-, CO2, and the GEOROC H2OP, H2OM, H2OT; kept apart from LOI, and not counted again when LOI is given'],
       ['Elements', 'Si, Ti, Al, Fe, Mn, Mg, Ca, Na, K, P, Cr, Ni, or their full names, with or without wt%']
@@ -1308,7 +1313,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Lines above the header (a title, notes) are skipped. When two columns hold the same oxide the first is read, and a normalized column (SiO2_norm) only when there is no other, so an exported results file can be uploaded again. A row without any oxide value is listed as "No oxide data".'
   );
   renderParagraph(
-    'After upload, the Column mapping panel lists every column and what it was read as. Any ignored column can be assigned to an oxide, an element or a trace element, and the batch is re-run. Below-detection entries (<0.01, bdl, b.d.l., n.d., tr., <LOD, or a negative number, the usual not-detected code) are treated as missing, never as zero, and are listed in the row notes.'
+    'After upload, the Column mapping panel lists every column and what it was read as. Any ignored column can be assigned to an oxide, an element or a trace element, and the batch is re-run. Below-detection entries (<0.01, bdl, b.d.l., n.d., tr., <LOD, or a negative number, the usual not-detected code) are treated as missing, never as zero, and are listed in the row notes. An uncertainty or mark behind a number is left out: 52.3(4), 52.3 +/- 0.2 and 52.3* are read as 52.3. In a file that writes decimals with a point, 1,250 ppm is read as 1250.'
   );
 
   renderSubheader('14.2 Global Range Filters & Quick Presets');

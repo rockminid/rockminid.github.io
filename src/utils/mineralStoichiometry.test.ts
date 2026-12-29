@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { MINERALS_DATASET } from '../data/mineralsDataset';
+import { oxidesFromMoles } from '../data/mineralsExtended';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -8,7 +9,7 @@ import {
   endMembers,
   STRUCTURE_SPECS,
 } from './mineralStoichiometry';
-import { identifyGeochemicalSample, resolveIron } from './geochemEngine';
+import { CLOSE_MATCH_MIN, identifyGeochemicalSample, resolveIron } from './geochemEngine';
 import { OxideComposition } from '../types/geochem';
 import {
   ALBITE, ANORTHITE, APATITE_OXIDES, DIOPSIDE, ENSTATITE, FAYALITE, FORSTERITE,
@@ -253,6 +254,26 @@ describe('every curated mineral identifies itself', () => {
     const r = identifyGeochemicalSample(m.idealOxides, m.name, 'oxide', { sampleType: 'mineral' });
     const top = r.topMinerals[0].reference.id;
     expect([m.id, IDENTICAL_ANHYDROUS[m.id]]).toContain(top);
+  });
+
+  it('names every member of the wide Fe-Mg series', () => {
+    // Moles of oxide per formula at Mg/(Mg + Fe) = x. Fo50 was "Andradite" and En30 "Aegirine".
+    const series: Array<[RegExp, (x: number) => Record<string, number>, number[]?]> = [
+      [/olivine|forsterite|fayalite/i, (x) => ({ MgO: 2 * x, FeO: 2 - 2 * x, SiO2: 1 })],
+      [/orthopyroxene/i, (x) => ({ MgO: 2 * x, FeO: 2 - 2 * x, SiO2: 2 })],
+      [/pigeonite/i, (x) => ({ CaO: 0.24, MgO: 1.76 * x, FeO: 1.76 - 1.76 * x, SiO2: 2 }), [0.2, 0.7]],
+      [/phlogopite|biotite|annite/i, (x) => ({ K2O: 0.5, MgO: 3 * x, FeO: 3 - 3 * x, Al2O3: 0.5, SiO2: 3, H2O: 1 })],
+      [/chlorite/i, (x) => ({ MgO: 5 * x, FeO: 5 - 5 * x, Al2O3: 1, SiO2: 3, H2O: 4 })],
+      [/periclase|w[üu]stite/i, (x) => ({ MgO: x, FeO: 1 - x })],
+    ];
+    const wrong: string[] = [];
+    for (const [name, moles, [from, to] = [0, 1.01]] of series) {
+      for (let x = from; x < to; x += 0.1) {
+        const top = identifyGeochemicalSample(oxidesFromMoles(moles(x)), 's', 'oxide', { sampleType: 'mineral' }).topMinerals[0];
+        if (!name.test(top.reference.name) || top.similarity < CLOSE_MATCH_MIN) wrong.push(`${name} x=${x.toFixed(1)}: ${top.reference.name} ${top.similarity}`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it('is named the same however its iron is reported', () => {

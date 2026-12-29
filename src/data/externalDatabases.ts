@@ -417,7 +417,7 @@ export function getDatabaseRefs(id: string, name?: string): DatabaseReferences {
   }
 
   // Generic fallback links based on name
-  const queryName = encodeURIComponent(name || id.replace(/^(rock|min)-/, ''));
+  const queryName = encodeURIComponent(name?.split(/ [(/]/)[0] || id.replace(/^(rock|min)-/, ''));
   return {
     mindatUrl: `https://www.mindat.org/search.php?search=${queryName}`,
     webmineralUrl: `https://webmineral.com/search/search.php?sa=Search&q=${queryName}`,
