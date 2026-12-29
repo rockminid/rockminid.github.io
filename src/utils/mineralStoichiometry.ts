@@ -94,14 +94,15 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   forsterite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, formula: 'Mg2SiO4' },
   fayalite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, formula: 'Fe2SiO4' },
   garnet: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, max: { K: 0.1 }, formula: 'X3Y2(SiO4)3' },
+  // GEOROC's bare "Andradite" would otherwise fall back to olivine.
+  andradite: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, max: { K: 0.1 }, formula: 'Ca3Fe2(SiO4)3' },
   // Al2SiO5 polymorphs and staurolite would otherwise fall back to olivine.
   kyanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.08, requires: [{ el: 'Al', min: 1.7 }], formula: 'Al2SiO5' },
   // 23.5 O: the oxide-only basis of Fe2Al9Si4O23(OH).
   staurolite: { oxygenBasis: 23.5, idealCations: 15, cationTolerance: 0.6, requires: [{ el: 'Al', min: 8 }], formula: 'Fe2Al9Si4O23(OH)' },
   zircon: { oxygenBasis: 4, idealCations: 2, cationTolerance: 0.08, formula: 'ZrSiO4' },
-  titanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, formula: 'CaTiSiO5' },
-  'titanite (sphene)': { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, formula: 'CaTiSiO5' },
-  sphene: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, formula: 'CaTiSiO5' },
+  titanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, requires: [{ el: 'Ca', min: 0.7 }, { el: 'Ti', min: 0.5 }], formula: 'CaTiSiO5' },
+  sphene: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, requires: [{ el: 'Ca', min: 0.7 }, { el: 'Ti', min: 0.5 }], formula: 'CaTiSiO5' },
 
   // --- Inosilicates ------------------------------------------------------
   pyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'XYZ2O6' },
@@ -114,14 +115,11 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   // Sodic pyroxenes carry Al on M1, so Al fills T only after Si. Their Na
   // requirement keeps a whole-rock basalt (about 4 cations on 6 O, too)
   // from fitting once that split is allowed; ordinary pyroxenes keep the
-  // strict Si + Al test for the same reason. Exact names win over the
-  // generic "clinopyroxene" key.
+  // strict Si + Al test for the same reason.
   omphacite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, ferricByCharge: true, requires: [{ el: 'Na', min: 0.3 }], formula: '(Ca,Na)(Mg,Fe,Al)Si2O6' },
-  'omphacite (hp clinopyroxene)': { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, ferricByCharge: true, requires: [{ el: 'Na', min: 0.3 }], formula: '(Ca,Na)(Mg,Fe,Al)Si2O6' },
   // Without the Na requirement an iron-rich pigeonite is nearest to aegirine.
   aegirine: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, requires: [{ el: 'Na', min: 0.5 }], formula: 'NaFe3+Si2O6' },
   jadeite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, requires: [{ el: 'Na', min: 0.6 }], formula: 'NaAlSi2O6' },
-  'jadeite (na-clinopyroxene)': { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, requires: [{ el: 'Na', min: 0.6 }], formula: 'NaAlSi2O6' },
   pigeonite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, requires: [{ el: 'Ca', min: 0.1 }], tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe,Ca)2Si2O6' },
   // Amphiboles are hydrous; the anhydrous analysis is normalized to 23 O.
   amphibole: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: ['Ca', 'Na', 'K'], min: 1.2 }], formula: 'A0-1B2C5T8O22(OH)2' },
@@ -150,21 +148,24 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   sanidine: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
   orthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
   microcline: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
-  albite: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'NaAlSi3O8' },
-  anorthite: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'CaAl2Si2O8' },
   anorthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, requires: [{ el: 'K', min: 0.1 }], formula: '(Na,K)AlSi3O8' },
   quartz: { oxygenBasis: 2, idealCations: 1, cationTolerance: 0.04, formula: 'SiO2' },
   nepheline: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.1, requires: [{ el: ['Na', 'K'], min: 0.6 }], formula: 'NaAlSiO4' },
-  leucite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, formula: 'KAlSi2O6' },
+  leucite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, requires: [{ el: 'K', min: 0.5 }], formula: 'KAlSi2O6' },
+  kalsilite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.15, requires: [{ el: 'K', min: 0.6 }], formula: 'KAlSiO4' },
   feldspathoid: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.15, requires: [{ el: ['Na', 'K'], min: 0.6 }], formula: '(Na,K)AlSiO4' },
 
   // --- Phyllosilicates ---------------------------------------------------
-  mica: { oxygenBasis: 22, idealCations: 14, cationTolerance: 0.8, requires: [{ el: ['K', 'Na'], min: 1.0 }], formula: 'X2Y4-6Z8O20(OH)4' },
+  // A feldspar on 22 O has 2.75 alkalis and 13.75 cations, so alkalis alone do not make a mica:
+  // it also needs more Al + Mg + Fe than a feldspar has, and next to no Ca.
+  mica: { oxygenBasis: 22, idealCations: 14, cationTolerance: 0.8, requires: [{ el: ['K', 'Na'], min: 1.0 }, { el: ['Al', 'Mg', 'Fe2', 'Fe3'], min: 5 }], max: { Ca: 0.5 }, formula: 'X2Y4-6Z8O20(OH)4' },
   biotite: { oxygenBasis: 22, idealCations: 15.5, cationTolerance: 0.9, requires: [{ el: 'K', min: 1.0 }, { el: ['Mg', 'Fe2'], min: 3.0 }], formula: 'K2(Mg,Fe)6(Si,Al)8O20(OH)4' },
   // Annite is the Fe end-member of biotite, not a generic mica.
   annite: { oxygenBasis: 22, idealCations: 15.5, cationTolerance: 0.9, requires: [{ el: 'K', min: 1.0 }, { el: ['Mg', 'Fe2'], min: 3.0 }], formula: 'K2Fe6(Si,Al)8O20(OH)4' },
   phlogopite: { oxygenBasis: 22, idealCations: 15.5, cationTolerance: 0.9, requires: [{ el: 'K', min: 1.0 }, { el: 'Mg', min: 3.0 }], formula: 'K2Mg6(Si,Al)8O20(OH)4' },
-  muscovite: { oxygenBasis: 22, idealCations: 14, cationTolerance: 0.8, requires: [{ el: 'K', min: 1.0 }, { el: 'Al', min: 3.0 }], formula: 'K2Al4(Si,Al)8O20(OH)4' },
+  sericite: { oxygenBasis: 22, idealCations: 14, cationTolerance: 0.8, requires: [{ el: 'K', min: 1.0 }, { el: 'Al', min: 4.0 }], max: { Ca: 0.5 }, formula: 'K2Al4(Si,Al)8O20(OH)4' },
+  paragonite: { oxygenBasis: 22, idealCations: 14, cationTolerance: 0.8, requires: [{ el: 'Na', min: 1.0 }, { el: 'Al', min: 4.0 }], max: { Ca: 0.5 }, formula: 'Na2Al4(Si,Al)8O20(OH)4' },
+  muscovite: { oxygenBasis: 22, idealCations: 14, cationTolerance: 0.8, requires: [{ el: 'K', min: 1.0 }, { el: 'Al', min: 4.0 }], max: { Ca: 0.5 }, formula: 'K2Al4(Si,Al)8O20(OH)4' },
 
   // --- Oxides ------------------------------------------------------------
   spinel: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.1, ferricByCharge: true, formula: '(Mg,Fe)(Al,Cr,Fe)2O4' },
@@ -187,14 +188,14 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   epidote: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Al,Fe)3Si3O12(OH)' },
   zoisite: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2Al3Si3O12(OH)' },
   lawsonite: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.2, requires: [{ el: 'Ca', min: 0.8 }], formula: 'CaAl2Si2O7(OH)2·H2O' },
-  melilite: { oxygenBasis: 7, idealCations: 5, cationTolerance: 0.15, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Mg,Al)(Al,Si)2O7' },
+  melilite: { oxygenBasis: 7, idealCations: 5, cationTolerance: 0.15, max: { Ti: 0.1 }, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Mg,Al)(Al,Si)2O7' },
   // Requires Mg + Fe: on 18 O a plagioclase also gives 11 cations.
   cordierite: { oxygenBasis: 18, idealCations: 11, cationTolerance: 0.3, requires: [{ el: ['Mg', 'Fe2'], min: 1.4 }], formula: 'Mg2Al4Si5O18' },
   // Ca-poor amphiboles: the generic spec requires Ca + Na + K >= 1.2.
   cummingtonite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: ['Mg', 'Fe2'], min: 5 }], formula: '(Mg,Fe)7Si8O22(OH)2' },
   anthophyllite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: ['Mg', 'Fe2'], min: 5 }], formula: '(Mg,Fe)7Si8O22(OH)2' },
   analcime: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.15, requires: [{ el: 'Na', min: 0.7 }], formula: 'NaAlSi2O6·H2O' },
-  pyrophyllite: { oxygenBasis: 22, idealCations: 12, cationTolerance: 0.4, formula: 'Al2Si4O10(OH)2' },
+  pyrophyllite: { oxygenBasis: 22, idealCations: 12, cationTolerance: 0.4, requires: [{ el: 'Al', min: 3 }], max: { K: 0.3 }, formula: 'Al2Si4O10(OH)2' },
   prehnite: { oxygenBasis: 11, idealCations: 7, cationTolerance: 0.2, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2Al2Si3O10(OH)2' },
   corundum: { oxygenBasis: 3, idealCations: 2, cationTolerance: 0.05, formula: 'Al2O3' },
   periclase: { oxygenBasis: 1, idealCations: 1, cationTolerance: 0.05, formula: 'MgO' },
@@ -257,17 +258,14 @@ export interface StructuralFormula {
 export function structureSpecFor(name: string, group?: string): StructureSpec | undefined {
   const n = name.toLowerCase().trim();
   if (STRUCTURE_SPECS[n]) return STRUCTURE_SPECS[n];
-  // Longest matching key that appears in the name: "augite (clinopyroxene)"
-  // should prefer "clinopyroxene" over "pyroxene".
-  let best: StructureSpec | undefined;
-  let bestLen = 0;
-  for (const [key, spec] of Object.entries(STRUCTURE_SPECS)) {
-    if (n.includes(key) && key.length > bestLen) {
-      best = spec;
-      bestLen = key.length;
-    }
+  // The species first, then the whole name: "Pigeonite (Low-Ca Clinopyroxene)" is a
+  // pigeonite. Within each, the longest key, so "clinopyroxene" beats "pyroxene".
+  for (const part of [n.split('(')[0], n]) {
+    const key = Object.keys(STRUCTURE_SPECS)
+      .filter((k) => part.includes(k))
+      .sort((a, b) => b.length - a.length)[0];
+    if (key) return STRUCTURE_SPECS[key];
   }
-  if (best) return best;
   if (group && GROUP_SPECS[group]) return STRUCTURE_SPECS[GROUP_SPECS[group]];
   return undefined;
 }

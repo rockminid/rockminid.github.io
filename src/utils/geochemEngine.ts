@@ -786,6 +786,19 @@ export function identifyGeochemicalSample(
     // that separates hematite (90 wt% as FeO) from magnetite (93).
   }).sort((a, b) => b.similarity - a.similarity || a.distance - b.distance || a.totalGap - b.totalGap);
 
+  // GEOROC also has populations labelled only "Pyroxene" or "Feldspar". When a species of
+  // the same group scores as well, name the species.
+  const umbrella = /^(pyroxene|feldspar|mica|carbonate|feldspathoid)$/i;
+  const lead = mineralScores[0];
+  if (lead && umbrella.test(lead.reference.name)) {
+    const i = mineralScores.findIndex(
+      (m) => m.reference.group === lead.reference.group && !umbrella.test(m.reference.name)
+    );
+    if (i > 0 && mineralScores[i].similarity >= lead.similarity - 5) {
+      mineralScores.unshift(...mineralScores.splice(i, 1));
+    }
+  }
+
   const topRock = rockScores[0];
   const topMineral = mineralScores[0];
 
