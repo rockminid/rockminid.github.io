@@ -360,6 +360,7 @@ export function classifyBatchRow(
     qualityStatus,
     notes:
       `${report.alkaliAffinity}; ${report.dataQualityWarning || 'Good analytical fit'}` +
+      (declaredAs ? `; stated by the user to be ${declaredAs.replace('_', ' ')}` : '') +
       (closeMatch ? '' : `; nearest library entry: ${nearest}`) +
       (belowDetection.length ? `; below detection (treated as missing): ${belowDetection.join(', ')}` : ''),
     cipwNorm: report.cipwNorm,

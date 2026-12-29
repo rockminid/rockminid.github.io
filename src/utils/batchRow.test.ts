@@ -25,5 +25,6 @@ it('classifies a row as what the user declared', () => {
   expect(classifyBatchRow(1, 'a', ol, { declaredAs: 'whole_rock' }).identifiedCategory).toBe('Rock');
   const morb = { SiO2: 50.3, TiO2: 1.5, Al2O3: 15.4, FeOT: 9.9, MgO: 7.8, CaO: 11.5, Na2O: 2.7, K2O: 0.15 };
   const row = classifyBatchRow(1, 'a', morb, { declaredAs: 'plutonic' });
+  expect(row.notes).toContain('stated by the user to be plutonic');
   expect([row.rockClass, row.declaredAs]).toEqual(['Igneous Plutonic', 'plutonic']);
 });
