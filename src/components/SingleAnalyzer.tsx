@@ -1304,7 +1304,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                     new CustomEvent('open-rockmin-share', {
                       detail: {
                         sampleName,
-                        summary: `Geochemical analysis for ${sampleName}: Identified as ${bestName} (${isRock ? 'Rock' : 'Mineral'}) with a similarity score of ${bestMatch.similarity}/100 (compositional distance ${bestMatch.distance}) via RockMin ID.`,
+                        summary: `Geochemical analysis for ${sampleName}: Identified as ${bestName} (${isRock ? 'Rock' : 'Mineral'}) with a similarity score of ${bestMatch.similarity}/100 (compositional distance ${formatDistance(bestMatch.distance)}) via RockMin ID.`,
                       },
                     })
                   );

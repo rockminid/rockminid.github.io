@@ -554,6 +554,12 @@ export function differentiationIndex(norm: CIPWNorm): number {
   );
 }
 
+/** Silica saturation of the norm: free quartz, or any feldspathoid (Ne, Lc, Kp). */
+export function silicaSaturation(norm: CIPWNorm): 'Oversaturated' | 'Saturated' | 'Undersaturated' {
+  if ((norm.Q || 0) > 0.2) return 'Oversaturated';
+  return (norm.Ne || 0) + (norm.Lc || 0) + (norm.Kp || 0) > 0.2 ? 'Undersaturated' : 'Saturated';
+}
+
 /** Normative plagioclase anorthite content, An / (An + Ab) x 100. */
 export function normativeAn(norm: CIPWNorm): number | undefined {
   const an = norm.An || 0;

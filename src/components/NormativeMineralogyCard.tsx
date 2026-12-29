@@ -1,7 +1,7 @@
 import React from 'react';
 import { Sliders, Sparkles, Compass, Info, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { CIPWNorm } from '../types/geochem';
-import { differentiationIndex as thorntonTuttle } from '../utils/cipw';
+import { differentiationIndex as thorntonTuttle, silicaSaturation } from '../utils/cipw';
 
 interface NormativeMineralogyCardProps {
   norm?: CIPWNorm;
@@ -106,11 +106,12 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
   let silicaSaturationDesc = 'Hypersthene / Olivine normative; balanced SiO₂ activity';
   let silicaSaturationBadgeColor = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
 
-  if (q > 0.1) {
+  const saturation = silicaSaturation(norm);
+  if (saturation === 'Oversaturated') {
     silicaSaturationText = `Silica-Oversaturated (Q: ${q.toFixed(1)}%)`;
     silicaSaturationDesc = 'Excess SiO₂ crystallizes as free normative Quartz';
     silicaSaturationBadgeColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-  } else if (ne + lc + phase(norm, 'Kp') > 0.1) {
+  } else if (saturation === 'Undersaturated') {
     const foid = ne > 0.1 ? `Ne: ${ne.toFixed(1)}` : lc > 0.1 ? `Lc: ${lc.toFixed(1)}` : `Kp: ${phase(norm, 'Kp').toFixed(1)}`;
     silicaSaturationText = `Silica-Undersaturated (${foid}%)`;
     silicaSaturationDesc = 'SiO₂ deficit results in normative feldspathoids';
@@ -124,8 +125,8 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
   if (co > 0.01) {
     aluminaText = `Peraluminous (C: ${co.toFixed(1)}%)`;
     aluminaBadgeColor = 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40';
-  } else if (ac > 0.01 || phase(norm, 'Ns') > 0.01) {
-    aluminaText = `Peralkaline (Ac: ${ac.toFixed(1)}%)`;
+  } else if (ac + phase(norm, 'Ns') + phase(norm, 'Ks') > 0.01) {
+    aluminaText = ac > 0.01 ? `Peralkaline (Ac: ${ac.toFixed(1)}%)` : 'Peralkaline';
     aluminaBadgeColor = 'bg-teal-500/20 text-teal-300 border-teal-500/40';
   }
 

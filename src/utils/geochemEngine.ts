@@ -24,7 +24,7 @@ import { ROCKS_DATASET } from '../data/rocksDataset';
 import { getGeorocMinerals, getGeorocRocks } from '../data/georocReference';
 import { elementsToOxides, oxidesToElements } from '../data/stoichiometry';
 import { resolveIron, suggestedFe2O3FeORatio } from './iron';
-import { calculateCIPWNorm, differentiationIndex, normativeAn } from './cipw';
+import { calculateCIPWNorm, differentiationIndex, normativeAn, silicaSaturation } from './cipw';
 import { classifyTAS, tasApplicability, irvineBaragarBoundary } from './tas';
 import { refineTASName, highMgVolcanicName, SubRootResult } from './tasSubRoot';
 import { structureSpecFor, structuralFormula, endMembers } from './mineralStoichiometry';
@@ -960,9 +960,6 @@ export function calculateStoichiometry(
 
   // Silica saturation from the norm (computed once).
   const norm = precomputedNorm ?? calculateCIPWNorm(oxides);
-  let silicaSaturation: 'Oversaturated' | 'Saturated' | 'Undersaturated' = 'Saturated';
-  if ((norm.Q || 0) > 0.2) silicaSaturation = 'Oversaturated';
-  else if ((norm.Ne || 0) + (norm.Lc || 0) > 0.2) silicaSaturation = 'Undersaturated';
 
   let alumina: SampleStoichiometry['aluminaSaturation'];
   if (asi !== undefined) {
@@ -981,7 +978,7 @@ export function calculateStoichiometry(
     ank: ank !== undefined ? Math.round(ank * 100) / 100 : undefined,
     feIndex: feIndex !== undefined ? Math.round(feIndex * 1000) / 1000 : undefined,
     totalAlkalis: Math.round(totalAlkalis * 100) / 100,
-    silicaSaturation,
+    silicaSaturation: silicaSaturation(norm),
     aluminaSaturation: alumina,
   };
 }
