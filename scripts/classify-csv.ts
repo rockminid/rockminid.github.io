@@ -10,7 +10,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { exportBatchComprehensiveCSV, parseCSV, processBatchCSV } from '../src/utils/csv';
+import { decodeText, exportBatchComprehensiveCSV, parseCSV, processBatchCSV } from '../src/utils/csv';
 import { __setGeorocLibraryForTests, toMineralReference, toRockReference } from '../src/data/georocReference';
 
 const [input, output] = process.argv.slice(2).filter((a) => a !== '--');
@@ -24,7 +24,7 @@ const lib = (f: string) =>
   JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/data', f), 'utf8')).entries;
 __setGeorocLibraryForTests(lib('georoc-rocks.json').map(toRockReference), lib('georoc-minerals.json').map(toMineralReference));
 
-const { rows } = parseCSV(fs.readFileSync(input, 'utf8'));
+const { rows } = parseCSV(decodeText(new Uint8Array(fs.readFileSync(input)).buffer));
 const t0 = performance.now();
 const results = processBatchCSV(rows, Infinity);
 const s = (performance.now() - t0) / 1000;

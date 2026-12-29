@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import {
   UploadCloud,
   FileSpreadsheet,
+  ClipboardPaste,
   Download,
   Search,
   Filter,
@@ -26,6 +27,7 @@ import {
   MAPPABLE_ELEMENTS,
   MAPPABLE_OXIDES,
   autoColumnMap,
+  decodeText,
   parseCSV,
   processBatchCSV,
   classifyBatchRow,
@@ -245,7 +247,7 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
   // Parse and process CSV text
   const handleProcessCSVText = (csvText: string) => {
     // .xlsx is a zip archive ("PK"), old .xls an OLE file: neither is text.
-    if (/^(PK\x03\x04|\ufffd\ufffd\x11)/.test(csvText)) {
+    if (/^(PK\x03\x04|ÐÏ\x11)/.test(csvText)) {
       setUploadNotice('This looks like an Excel workbook. In Excel, use Save As and choose CSV, then upload that file.');
       return;
     }
@@ -269,16 +271,25 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
     const results = processBatchCSV(rows, BATCH_LIMIT, map);
     setBatchResults(results);
     if (results.every((r) => r.identifiedCategory === 'None')) {
-      setUploadNotice('No oxide values were recognised. Check that the first row holds the column names, or assign the columns below.');
+      setUploadNotice('No oxide values were recognised. Check that the first row or the first column names the oxides, or assign the columns below.');
     }
   };
 
   // File Upload Handler
   const readFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => handleProcessCSVText(String(reader.result ?? ''));
-    reader.onerror = () => setUploadNotice(`Could not read ${file.name}. Close it in other programs and try again.`);
-    reader.readAsText(file);
+    file.arrayBuffer().then(
+      (bytes) => handleProcessCSVText(decodeText(bytes)),
+      () => setUploadNotice(`Could not read ${file.name}. Close it in other programs and try again.`)
+    );
+  };
+
+  // Cells copied from a spreadsheet arrive as tab-separated text.
+  const handlePasteButton = () => {
+    const read = navigator.clipboard?.readText?.() ?? Promise.reject();
+    read.then(
+      (text) => (text.trim() ? handleProcessCSVText(text) : setUploadNotice('The clipboard holds no text. Copy the cells first.')),
+      () => setUploadNotice('The browser did not allow reading the clipboard. Save the table as CSV and upload the file.')
+    );
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -485,13 +496,22 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
             </p>
           </div>
 
-          <button
-            onClick={handleDownloadTemplate}
-            className="px-3 py-1.5 text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white rounded-lg border border-stone-700 transition-colors flex items-center gap-1.5 shrink-0"
-          >
-            <Download className="w-3.5 h-3.5 text-amber-400" />
-            Download CSV Template
-          </button>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              onClick={handlePasteButton}
+              className="px-3 py-1.5 text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white rounded-lg border border-stone-700 transition-colors flex items-center gap-1.5"
+            >
+              <ClipboardPaste className="w-3.5 h-3.5 text-amber-400" />
+              Paste Cells
+            </button>
+            <button
+              onClick={handleDownloadTemplate}
+              className="px-3 py-1.5 text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white rounded-lg border border-stone-700 transition-colors flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-400" />
+              Download CSV Template
+            </button>
+          </div>
         </div>
 
         {/* Drag and Drop Zone */}
@@ -522,7 +542,7 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
               Click to select or drag and drop your CSV file here
             </button>
             <p className="text-xs text-stone-500 max-w-md">
-              Supports up to {BATCH_LIMIT.toLocaleString()} samples per CSV with standard column headers (e.g. SiO2, TiO2, Al2O3, FeOT, MgO, CaO, Na2O, K2O, LOI or elemental Si, Ti, Al, Fe, Mg, Ca)
+              Supports up to {BATCH_LIMIT.toLocaleString()} samples per CSV with standard column headers (e.g. SiO2, TiO2, Al2O3, FeOT, MgO, CaO, Na2O, K2O, LOI or elemental Si, Ti, Al, Fe, Mg, Ca). Samples may be in rows or in columns.
             </p>
           </div>
         </div>

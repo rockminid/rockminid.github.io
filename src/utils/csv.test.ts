@@ -2,6 +2,7 @@ import { structuralFormula, structureSpecFor } from './mineralStoichiometry';
 import { describe, expect, it } from 'vitest';
 import {
   autoColumnMap,
+  decodeText,
   exportBatchComprehensiveCSV,
   mapHeaderToGeochem,
   parseCellValue,
@@ -43,6 +44,42 @@ describe('iron headers', () => {
       expect(key(h)).toBe('Fe2O3T');
     }
   );
+});
+
+describe('laboratory and journal tables', () => {
+  it('reads the iron and the name of the point from a JEOL table', () => {
+    const [r] = processBatchCSV(
+      parseCSV('No.\tMgO(Mass%)\tSiO2(Mass%)\tFeO(Mass%)\tFeO(Mol%)\tComment\n1\t48.6\t40.9\t10.2\t5\tol-1').rows
+    );
+    expect(r.sampleId).toBe('ol-1');
+    expect(r.rawOxides).toEqual({ MgO: 48.6, SiO2: 40.9, FeO: 10.2 });
+  });
+
+  it.each([
+    [',', 'Table 2; whole rock\n,BR-1,GR-2\nRock type,Basalt,Granite\nMajor (wt%)\nSiO2,50.3,73.4\nAl2O3,15.4,14.6\nMgO,7.8,.52\nTrace (ppm)\nBa,"1,250",800'],
+    [';', 'Table 1; rocks\n;BR-1;GR-2\nSiO2;50,3;73,4\nAl2O3;15,4;14,6\nMgO;7,8;0,52\nBa;1250;800'],
+  ])('turns a table with the samples in columns (%s)', (_d, text) => {
+    const [a, b] = processBatchCSV(parseCSV(text).rows);
+    expect([a.sampleId, b.sampleId]).toEqual(['BR-1', 'GR-2']);
+    expect(a.rawOxides).toEqual({ SiO2: 50.3, Al2O3: 15.4, MgO: 7.8 });
+    expect(b.rawOxides).toEqual({ SiO2: 73.4, Al2O3: 14.6, MgO: 0.52 });
+    expect(a.traceElements).toEqual({ Ba: 1250 });
+  });
+
+  it('finds the delimiter below a title with a comma', () => {
+    expect(parseCSV('Table 1, majors\nSample;SiO2;MgO;FeO\nA;50,1;8,1;10,1').headers).toEqual(['Sample', 'SiO2', 'MgO', 'FeO']);
+  });
+
+  it('leaves out an uncertainty or mark behind a number', () => {
+    expect(['52.3(4)', '52.3 ± 0.2', '52.3*', '12,345.6'].map((v) => parseCellValue(v))).toEqual([52.3, 52.3, 52.3, 12345.6]);
+  });
+
+  it('decodes the encodings Excel writes', () => {
+    const utf16 = new Uint8Array([0xff, 0xfe, ...[...'Réu'].flatMap((c) => [c.charCodeAt(0), 0])]);
+    expect(decodeText(utf16.buffer)).toContain('Réu');
+    expect(decodeText(new Uint8Array([0x52, 0xe9, 0x75]).buffer)).toBe('Réu');
+    expect(decodeText(new Uint8Array(new TextEncoder().encode('Réu')).buffer)).toBe('Réu');
+  });
 });
 
 describe('header variants', () => {

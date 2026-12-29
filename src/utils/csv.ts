@@ -5,13 +5,31 @@ import { CLOSE_MATCH_MIN, identifyGeochemicalSample, NO_CLOSE_MATCH, TAS_NOT_APP
 import { CIPW_PHASE_ORDER } from './cipw';
 import { TERNARY_SYSTEMS_MAP } from './ternaryCalculations';
 
-/** Delimiter of the header line: comma unless the line has only tabs or semicolons. */
+/** The text of an uploaded file: Excel also saves CSV in the Windows code page and as UTF-16. */
+export function decodeText(bytes: ArrayBuffer): string {
+  const [a, b] = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+  if (a === 0xff && b === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  if (a === 0xfe && b === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+/**
+ * The delimiter that splits a line near the top into the most known column names. When none
+ * does (samples in columns), the one that is most frequent there.
+ */
 function detectDelimiter(content: string): string {
-  // The first line that has a delimiter at all: a title may stand above the header.
-  const firstLine = content.split(/\r|\n/, 10).find((l) => /[,;\t]/.test(l)) ?? '';
-  if (firstLine.includes('\t') && !firstLine.includes(',')) return '\t';
-  if (firstLine.includes(';') && !firstLine.includes(',')) return ';';
-  return ',';
+  const lines = content.split(/\r\n|\r|\n/, 12);
+  const best = (score: (line: string, d: string) => number) => {
+    // The comma last: in "SiO2;40,8;50,1" it is as frequent as the semicolon.
+    const scores = ['\t', ';', ','].map((d) => ({ d, n: Math.max(...lines.map((l) => score(l, d))) }));
+    return scores.reduce((x, y) => (y.n > x.n ? y : x));
+  };
+  const named = best((l, d) => l.split(d).filter((h) => mapHeaderToGeochem(h.replace(/"/g, ''))).length);
+  return named.n >= 2 ? named.d : best((l, d) => l.split(d).length).d;
 }
 
 /**
@@ -22,11 +40,14 @@ function detectDelimiter(content: string): string {
  * as a quote, so a name like Devil's Tower swallowed the rest of the file,
  * and it removed the quotes before splitting, so a quoted comma
  * ("Etna, Sicily") still split the field.
+ *
+ * Published tables usually have the samples in columns and the oxides in rows;
+ * such a table is turned round, so the caller always sees one sample per row.
  */
 export function parseCSV(content: string): { headers: string[]; rows: Record<string, string>[] } {
   const text = content.charCodeAt(0) === 0xfeff ? content.slice(1) : content;
   const delimiter = detectDelimiter(text);
-  const records: string[][] = [];
+  let records: string[][] = [];
   let record: string[] = [];
   let field = '';
   let inQuotes = false;
@@ -65,7 +86,20 @@ export function parseCSV(content: string): { headers: string[]; rows: Record<str
 
   if (records.length === 0) return { headers: [], rows: [] };
   // Titles or notes may stand above the header, so it is the first line with three known columns.
+  const isOxide = (h: string) => (mapHeaderToGeochem(h)?.key ?? 'sample_id') !== 'sample_id';
   const known = records.slice(0, 10).findIndex((r) => r.filter((h) => mapHeaderToGeochem(h)).length >= 3);
+  const turned = known < 0 && records.filter((r) => isOxide(r[0])).length >= 3;
+  if (turned) {
+    const firstOxide = records.findIndex((r) => isOxide(r[0]));
+    // The sample names stand above the oxides, often with nothing to say so in the first column.
+    // The fullest row holds them: a title can contain the delimiter too.
+    const filled = (r: string[]) => r.slice(1).filter(Boolean).length;
+    const names = records.slice(0, firstOxide).reduce((a, r) => (filled(r) > filled(a) ? r : a), [] as string[]);
+    if (filled(names) > 0 && !records.some((r) => mapHeaderToGeochem(r[0])?.key === 'sample_id')) names[0] = 'Sample';
+    const width = Math.max(...records.map((r) => r.length));
+    const labelled = records.filter((r) => r[0] !== '');
+    records = Array.from({ length: width }, (_, k) => labelled.map((r) => r[k] ?? '')).filter((r) => r.some(Boolean));
+  }
   const headerRow = Math.max(known, 0);
   // Microprobe exports repeat the names (a wt% block, then a cation block): keep both apart.
   const seen: Record<string, number> = {};
@@ -104,8 +138,10 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
     .replace(/_/g, ' ');
   const clean = plain
     .toLowerCase()
-    .replace(/[\s_\-%()\[\]\/\\]/g, '')
-    .replace(/raw$/, ''); // FeO_raw, as the full results file writes it
+    .replace(/[\s_\-%().\[\]\/\\]/g, '')
+    .replace(/^(wt|mass|weight)(percent|pct)?(?=.)/, '')
+    // FeO(Mass%) from a JEOL probe, FeO..wt.. from R, FeO_raw from the full results file
+    .replace(/(wt|weight|mass|pct|percent|raw).*$/, '');
 
   // Sample ID
   if (
@@ -115,7 +151,7 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
     clean === 'name' ||
     clean === 'samplename' ||
     clean === 'specimen' ||
-    /^(sample|analysis|spot)(no\.?|nr\.?|number|#)$/.test(clean)
+    /^(sample|analysis|spot)(no|nr|number|#)$/.test(clean)
   ) {
     return { key: 'sample_id', isElement: false };
   }
@@ -141,7 +177,7 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
     return { key: 'FeOT', isElement: false };
   }
   if (clean.startsWith('fe2o3')) return { key: 'Fe2O3', isElement: false };
-  if (clean === 'feo' || clean.startsWith('feowt')) return { key: 'FeO', isElement: false };
+  if (clean === 'feo') return { key: 'FeO', isElement: false };
   if (/^mno(?!2)/.test(clean)) return { key: 'MnO', isElement: false };
   if (clean.startsWith('mgo')) return { key: 'MgO', isElement: false };
   if (clean.startsWith('cao')) return { key: 'CaO', isElement: false };
@@ -150,9 +186,9 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   if (clean.startsWith('p2o5')) return { key: 'P2O5', isElement: false };
   if (clean.startsWith('cr2o3')) return { key: 'Cr2O3', isElement: false };
   if (clean.startsWith('nio')) return { key: 'NiO', isElement: false };
-  const extra = clean.match(/^(so3|bao|sro|zro2)(wt.*|pct)?$/);
+  const extra = clean.match(/^(so3|bao|sro|zro2)$/);
   if (extra) return { key: { so3: 'SO3', bao: 'BaO', sro: 'SrO', zro2: 'ZrO2' }[extra[1]]!, isElement: false };
-  if (/^l\.?o\.?i/.test(clean) || clean.startsWith('lossonignition')) {
+  if (clean.startsWith('loi') || clean.startsWith('lossonignition')) {
     return { key: 'LOI', isElement: false };
   }
   // Volatiles keep their own identity: the engine excludes all of them from
@@ -161,14 +197,13 @@ export function mapHeaderToGeochem(rawHeader: string): { key: string; isElement:
   // dropped and bare H2O was relabelled as LOI.
   // The cleaner above strips hyphens, so "H2O-" arrives as "h2o" and is kept
   // as generic H2O; "+" survives, so H2O+ is distinguishable.
-  if (/^h2o(\+|p(lus)?(wt.*)?$)/.test(clean)) return { key: 'H2O+', isElement: false };
-  if (/^h2o[tm]?(wt.*)?$/.test(clean)) return { key: 'H2O', isElement: false };
-  if (clean === 'co2' || clean.startsWith('co2wt')) return { key: 'CO2', isElement: false };
+  if (/^h2o(\+|p(lus)?$)/.test(clean)) return { key: 'H2O+', isElement: false };
+  if (/^h2o[tm]?$/.test(clean)) return { key: 'H2O', isElement: false };
+  if (clean === 'co2') return { key: 'CO2', isElement: false };
 
   // Elements (pure wt%)
-  const element = clean.replace(/(wt.*|weight.*|mass.*|pct|percent)$/, '');
   for (const [symbol, ...names] of ELEMENT_NAMES) {
-    if (element === symbol.toLowerCase() || names.includes(element)) return { key: symbol, isElement: true };
+    if (clean === symbol.toLowerCase() || names.includes(clean)) return { key: symbol, isElement: true };
   }
 
   return null;
@@ -200,7 +235,10 @@ export function autoColumnMap(headers: string[]): ColumnMap {
     if (key) taken.add(key);
   }
   if (!taken.has('sample_id')) {
-    const label = headers.find((h) => !map[h] && /sample|specimen|label|name|\bid\b/i.test(h.replace(/_/g, ' ')));
+    // JEOL probes put the name of the point under "Comment".
+    const label = [/sample|specimen|label|name|\bid\b/i, /comment|grain|spot|point|analysis/i]
+      .map((re) => headers.find((h) => !map[h] && re.test(h.replace(/_/g, ' '))))
+      .find((h) => h !== undefined);
     if (label !== undefined) map[label] = 'sample_id';
   }
   return map;
@@ -211,14 +249,16 @@ export function autoColumnMap(headers: string[]): ColumnMap {
  * "<LOD", or a negative number, the usual "not detected" code) are returned
  * as 'bdl' and treated as missing: setting them to zero would invent a
  * measurement, and a negative value would be read as a real one.
+ * An uncertainty or footnote mark behind the number is left out: 52.3(4), 52.3 ± 0.2, 52.3*.
  */
-export function parseCellValue(raw: string): number | 'bdl' | undefined {
-  const v = raw.trim();
+export function parseCellValue(raw: string, commaIsThousands = false): number | 'bdl' | undefined {
+  const v = raw.trim().replace(/(\d)\s*(\(\d+\)|±.*|[*†‡%]+)$/, '$1');
   if (v === '') return undefined;
   if (/^</.test(v) || /^(b\.?d\.?l?\.?|n\.?d\.?|lod|tr\.?|trace|below detection|not detected|-+)$/i.test(v)) return 'bdl';
-  // A lone comma is a decimal separator ("0,52"); thousands separators do not
-  // occur in wt% data.
-  const num = Number(v.replace(',', '.').replace('−', '-'));
+  // A lone comma is a decimal separator ("0,52"), unless the file writes its decimals
+  // with a point: then "1,250" is a thousand and more (ppm).
+  const thousands = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v) && (commaIsThousands || v.includes('.'));
+  const num = Number((thousands ? v.replace(/,/g, '') : v.replace(',', '.')).replace('−', '-'));
   if (!Number.isFinite(num)) return undefined;
   return num < 0 ? 'bdl' : num;
 }
@@ -341,6 +381,8 @@ export function processBatchCSV(
     return key ? { key, isElement: ELEMENT_KEYS.has(key) } : null;
   };
 
+  const pointDecimals = targetRows.some((row) => Object.values(row).some((v) => /^\d*\.\d+$/.test(v.trim())));
+
   return targetRows.map((row, index) => {
     const rawOxides: OxideComposition = {};
     const rawElements: Record<string, number> = {};
@@ -356,7 +398,7 @@ export function processBatchCSV(
         sampleId = valStr.trim();
         continue;
       }
-      const parsed = parseCellValue(valStr);
+      const parsed = parseCellValue(valStr, pointDecimals);
       if (parsed === 'bdl') {
         if (mapping) belowDetection.push(mapping.key.replace(/^trace:/, ''));
         continue;

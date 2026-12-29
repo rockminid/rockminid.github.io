@@ -605,7 +605,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <h3>09. Batch Geochemical Processor</h3>
                 </div>
                 <p className="text-xs">
-                  The Batch Processor processes suites of analyses from CSV files, supporting up to 1,000 rows per batch; larger files can be classified with the command-line script scripts/classify-csv.ts. A Column mapping panel shows what every column was read as and lets you reassign it; below-detection entries such as &lt;0.01, bdl or n.d. are treated as missing, never as zero.
+                  The Batch Processor processes suites of analyses from CSV files or from cells pasted out of a spreadsheet, with the samples in rows or in columns, supporting up to 1,000 rows per batch; larger files can be classified with the command-line script scripts/classify-csv.ts. A Column mapping panel shows what every column was read as and lets you reassign it; below-detection entries such as &lt;0.01, bdl or n.d. are treated as missing, never as zero.
                 </p>
                 <div className="p-3 bg-stone-950 rounded-xl border border-stone-800 text-xs space-y-1.5">
                   <div className="font-bold text-amber-300">Recommended CSV Header Format:</div>
