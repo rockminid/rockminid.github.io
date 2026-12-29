@@ -18,3 +18,12 @@ describe('batch rows', () => {
     expect([dunite.rockClass, dunite.mineralGroup]).not.toEqual([basalt.rockClass, basalt.mineralGroup]);
   });
 });
+
+it('classifies a row as what the user declared', () => {
+  const ol = { SiO2: 40.6, FeOT: 9.2, MgO: 49.5, CaO: 0.1 };
+  expect(classifyBatchRow(1, 'a', ol, { declaredAs: 'mineral' }).identifiedCategory).toBe('Mineral');
+  expect(classifyBatchRow(1, 'a', ol, { declaredAs: 'whole_rock' }).identifiedCategory).toBe('Rock');
+  const morb = { SiO2: 50.3, TiO2: 1.5, Al2O3: 15.4, FeOT: 9.9, MgO: 7.8, CaO: 11.5, Na2O: 2.7, K2O: 0.15 };
+  const row = classifyBatchRow(1, 'a', morb, { declaredAs: 'plutonic' });
+  expect([row.rockClass, row.declaredAs]).toEqual(['Igneous Plutonic', 'plutonic']);
+});

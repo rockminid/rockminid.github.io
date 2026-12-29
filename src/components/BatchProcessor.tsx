@@ -21,7 +21,7 @@ import {
   RotateCcw,
   Plus,
 } from 'lucide-react';
-import { BatchRowResult, OxideComposition, RockReference, MineralReference } from '../types/geochem';
+import { BatchRowResult, DeclaredAs, OxideComposition, RockReference, MineralReference } from '../types/geochem';
 import {
   BATCH_LIMIT,
   MAPPABLE_ELEMENTS,
@@ -143,7 +143,7 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
       editingRow.rowNumber,
       editSampleId.trim() || editingRow.sampleId,
       parsedOxides,
-      { trace: editingRow.traceElements, belowDetection }
+      { trace: editingRow.traceElements, belowDetection, declaredAs: editingRow.declaredAs }
     );
 
     setBatchResults((prev) =>
@@ -211,6 +211,21 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
     setShowOxideFilters(true);
   };
 
+  // What the file holds. A new file starts at auto-detect.
+  const declaredAs = batchResults[0]?.declaredAs;
+  const handleDeclare = (kind: DeclaredAs | undefined) => {
+    recordHistory();
+    setBatchResults((prev) =>
+      prev.map((r) =>
+        classifyBatchRow(r.rowNumber, r.sampleId, r.rawOxides, {
+          trace: r.traceElements,
+          belowDetection: r.belowDetection,
+          declaredAs: kind,
+        })
+      )
+    );
+  };
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Helper to find rock or mineral reference by name
@@ -241,7 +256,7 @@ export const BatchProcessor: React.FC<BatchProcessorProps> = ({
     const next = { ...columnMap, [header]: key === '' ? null : key };
     setColumnMap(next);
     recordHistory();
-    setBatchResults(processBatchCSV(parsedFile.rows, BATCH_LIMIT, next));
+    setBatchResults(processBatchCSV(parsedFile.rows, BATCH_LIMIT, next, declaredAs));
   };
 
   // Parse and process CSV text
@@ -582,6 +597,31 @@ SAMPLE_03,41.50,0.02,0.05,0.00,8.80,0.15,49.20,0.20,0.01,0.00,0.00,0.12,0.35,0.0
           </div>
         </div>
       </div>
+
+      {batchResults.length > 0 && (
+        <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 text-xs flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label htmlFor="batch-declared" className="font-semibold text-stone-200">
+            The analyses are
+          </label>
+          <select
+            id="batch-declared"
+            value={declaredAs ?? ''}
+            onChange={(e) => handleDeclare((e.target.value || undefined) as DeclaredAs | undefined)}
+            className="bg-stone-950 border border-stone-700 rounded-md px-2.5 py-1.5 text-stone-100"
+          >
+            <option value="">Not stated (auto-detect)</option>
+            <option value="mineral">Minerals (microprobe)</option>
+            <option value="whole_rock">Whole rocks, any kind</option>
+            <option value="volcanic">Volcanic rocks</option>
+            <option value="plutonic">Plutonic rocks</option>
+            <option value="metamorphic">Metamorphic rocks</option>
+            <option value="sedimentary">Sedimentary rocks</option>
+          </select>
+          <span className="text-stone-400 basis-full sm:basis-auto">
+            Chemistry alone cannot tell a rhyolite from a granite, or an olivine from a dunite. Your choice applies to every row.
+          </span>
+        </div>
+      )}
 
       {/* Column mapping: what each CSV column was read as, editable */}
       {parsedFile && (

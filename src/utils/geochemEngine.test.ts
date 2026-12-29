@@ -587,6 +587,23 @@ describe('field context (rockContext)', () => {
     expect(r.isochemicalAlternatives).toEqual([]);
   });
 
+  it('puts the igneous name before a sandstone of the same composition, unless told it is sedimentary', () => {
+    const rhyolite = { SiO2: 76, TiO2: 0.25, Al2O3: 12.6, FeOT: 1.9, MnO: 0.05, MgO: 0.5, CaO: 1.1, Na2O: 3, K2O: 4.4, P2O5: 0.05 };
+    const plain = identifyGeochemicalSample(rhyolite, 'r');
+    expect((plain.bestOverall.reference as any).category).toMatch(/^Igneous/);
+    expect(plain.isochemicalAlternatives).toContain('Arkose (Feldspathic Sandstone)');
+    const sed = identifyGeochemicalSample(rhyolite, 'r', 'oxide', { rockContext: 'sedimentary' });
+    expect(sed.bestOverall.reference.name).toMatch(/^Arkose/);
+    expect(sed.tasField).toBe('Not applicable');
+  });
+
+  it('counts komatiite as a lava', () => {
+    const komatiite = { SiO2: 46.2, TiO2: 0.4, Al2O3: 6.8, FeOT: 11.4, MgO: 28.5, CaO: 5.6, Na2O: 0.4 };
+    const name = (rockContext: 'volcanic' | 'plutonic') => identifyGeochemicalSample(komatiite, 'k', 'oxide', { rockContext }).bestOverall.reference.name;
+    expect(name('volcanic')).toMatch(/^Komatiite/);
+    expect(name('plutonic')).not.toMatch(/^Komatiite/);
+  });
+
   it('leaves scores unchanged; only the order moves', () => {
     const plain = identifyGeochemicalSample(morb, 'MORB');
     const meta = identifyGeochemicalSample(morb, 'MORB', 'oxide', { rockContext: 'metamorphic' });

@@ -566,8 +566,9 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <div className="font-bold text-stone-200 pt-1">Texture / field context</div>
                   <p className="text-stone-400">
                     Basalt, gabbro and amphibolite can share one composition. Without a context the analyzer names chemically
-                    equivalent rocks of another kind scoring within 10 points; choosing volcanic, plutonic or metamorphic ranks
-                    that kind first without changing any score.
+                    equivalent rocks of another kind scoring within 10 points; choosing volcanic, plutonic, metamorphic or
+                    sedimentary ranks that kind first without changing any score. In Bulk CSV the same choice, or Minerals, applies to
+                    every row.
                   </p>
                   <div className="font-bold text-stone-200 pt-1">Carbonates, sulfates and hydrous minerals</div>
                   <p className="text-stone-400">

@@ -184,7 +184,7 @@ export const ROCKS_DATASET: RockReference[] = [
   {
     id: 'rock-komatiite',
     name: 'Komatiite (Archean Ultramafic Lava)',
-    category: 'Ultramafic / Mantle',
+    category: 'Igneous Volcanic',
     subCategory: 'Ultramafic Volcanic',
     tasField: 'Picrobasalt',
     silicaSaturation: 'Undersaturated',

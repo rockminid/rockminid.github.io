@@ -745,6 +745,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                     <option value="volcanic">Volcanic / fine-grained</option>
                     <option value="plutonic">Plutonic / coarse-grained</option>
                     <option value="metamorphic">Metamorphic / foliated</option>
+                    <option value="sedimentary">Sedimentary / clastic or chemical</option>
                   </select>
                   <p className="mt-1 text-[10px] text-stone-500 leading-snug">
                     {rockContext

@@ -232,6 +232,15 @@ describe('sample-type inference from the structural fit', () => {
     expect(r.sampleType).not.toBe('mineral');
   });
 
+  it('takes phosphorus as the sign of a whole rock', () => {
+    // A trachyte close to anorthoclase.
+    const trachyte = { SiO2: 66.5, TiO2: 0.3, Al2O3: 18.5, FeOT: 1.2, CaO: 0.6, Na2O: 7.4, K2O: 5.3 };
+    expect(identifyGeochemicalSample(trachyte, 'x').sampleType).toBe('mineral');
+    expect(identifyGeochemicalSample({ ...trachyte, P2O5: 0.12 }, 'x').bestOverall.type).toBe('rock');
+    expect(identifyGeochemicalSample({ SiO2: 99.5, P2O5: 0.2 }, 'x').bestOverall.reference.name).toBe('Quartz');
+    expect(identifyGeochemicalSample({ CaO: 55.6, P2O5: 42.2 }, 'x').bestOverall.type).toBe('mineral');
+  });
+
   it('honours an explicit declaration over the inference', () => {
     const r = identifyGeochemicalSample(
       { SiO2: 41.5, MgO: 49.5, FeO: 8.8 },
@@ -293,7 +302,8 @@ describe('every curated mineral identifies itself', () => {
   it('keeps a mineral a mineral when 0.2 wt% of a foreign oxide is added', () => {
     const flips: string[] = [];
     for (const m of MINERALS_DATASET) {
-      for (const ox of ['SiO2', 'CaO', 'Na2O', 'K2O', 'P2O5']) {
+      // P2O5 is left out: it is evidence of a whole rock.
+      for (const ox of ['SiO2', 'CaO', 'Na2O', 'K2O']) {
         if (m.idealOxides[ox]) continue;
         const r = identifyGeochemicalSample({ ...m.idealOxides, [ox]: 0.2 }, m.name);
         if (r.bestOverall.type !== 'mineral') flips.push(`${m.name} + ${ox}`);

@@ -16,7 +16,7 @@
  */
 
 import { ClassificationReport, RockReference } from '../types/geochem';
-import { CLOSE_MATCH_MIN } from '../utils/geochemEngine';
+import { CLOSE_MATCH_MIN, TAS_NOT_APPLICABLE } from '../utils/geochemEngine';
 import { apiBaseUrl, isAiBackendConfigured } from '../lib/firebaseConfig';
 
 export interface InterpretationResult {
@@ -100,6 +100,8 @@ export function buildRuleBasedInterpretation(report: ClassificationReport): stri
         ? 'and has the high MgO of a peridotite, pyroxenite or cumulate, for which the TAS diagram is not meant'
         : report.tasOutOfRange
         ? 'which lies outside the TAS diagram'
+        : report.tasField === TAS_NOT_APPLICABLE
+        ? 'for which the TAS diagram is not used, since the sample was given as sedimentary'
         : `placing it in the **${report.tasField}** field of the TAS diagram${report.tasCode ? ` (Le Bas field ${report.tasCode})` : ''}`
     }.`
   );

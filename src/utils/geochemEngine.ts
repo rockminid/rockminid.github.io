@@ -628,12 +628,13 @@ export interface IdentifyOptions {
   rockContext?: RockContext;
 }
 
-export type RockContext = 'volcanic' | 'plutonic' | 'metamorphic';
+export type RockContext = 'volcanic' | 'plutonic' | 'metamorphic' | 'sedimentary';
 
 const CONTEXT_CLASSES: Record<RockContext, string[]> = {
   volcanic: ['Igneous Volcanic'],
   plutonic: ['Igneous Plutonic', 'Ultramafic / Mantle'],
   metamorphic: ['Metamorphic'],
+  sedimentary: ['Sedimentary'],
 };
 
 /** Broad kind of a rock reference, for spotting isochemical equivalents. */
@@ -735,6 +736,19 @@ export function identifyGeochemicalSample(
     rockScores.splice(0, rockScores.length, ...head, ...tail);
   }
 
+  // Two names rest on evidence major elements do not give. An arkose is weathered granite and
+  // scores like one (21 of 166 held-out rhyolites and granites came out as arkose); an adakite
+  // is a dacite or andesite with high Sr/Y. Within the window the plain igneous name leads.
+  const needsMoreEvidence = /sandstone|adakite/i;
+  if (!options.rockContext && needsMoreEvidence.test((rockScores[0]?.reference as RockReference | undefined)?.name ?? '')) {
+    const i = rockScores.findIndex(
+      (m) => /^Igneous/.test((m.reference as RockReference).category) && !needsMoreEvidence.test(m.reference.name)
+    );
+    if (i > 0 && rockScores[i].similarity >= rockScores[0].similarity - ISOCHEMICAL_WINDOW) {
+      rockScores.unshift(...rockScores.splice(i, 1));
+    }
+  }
+
   // Without a context, name the best candidate of each OTHER kind that the
   // chemistry cannot tell apart from the leader (e.g. gabbro for a basalt).
   const isochemicalAlternatives: string[] = [];
@@ -783,6 +797,13 @@ export function identifyGeochemicalSample(
   // formula at all. Compositional similarity cannot make this call — a pure
   // olivine analysis is compositionally almost identical to a dunite.
   const topMineralFit = topMineral?.structuralFit ?? 0;
+  // Silicates and oxides hold next to no phosphorus; a basalt has 0.1-0.5 wt% P2O5, in its
+  // apatite. A rock must be a real alternative, though: quartz with 0.2% P2O5 is still quartz.
+  // On held-out GEOROC data this took rocks read as minerals from 63 to 21 per 1000.
+  const rockPhosphorus =
+    (normalized.P2O5 ?? 0) >= 0.1 &&
+    (topRock?.similarity ?? 0) >= 0.5 * (topMineral?.similarity ?? 0) &&
+    !(topMineral?.reference as MineralReference | undefined)?.idealOxides.P2O5;
   let inferredType: SampleType = sampleType;
   let bestOverall: MatchScore = topRock;
 
@@ -790,7 +811,7 @@ export function identifyGeochemicalSample(
     bestOverall = topMineral;
   } else if (sampleType === 'whole_rock' || sampleType === 'glass' || sampleType === 'melt_inclusion') {
     bestOverall = topRock;
-  } else if (topMineral && topMineralFit >= 0.75 && topMineral.similarity >= (topRock?.similarity ?? 0)) {
+  } else if (topMineral && !rockPhosphorus && topMineralFit >= 0.75 && topMineral.similarity >= (topRock?.similarity ?? 0)) {
     // Normalizes cleanly to a mineral formula and scores at least as well as
     // the best rock, so treat it as a mineral grain. This used to allow the
     // mineral to trail the rock by 12 points; on held-out GEOROC data that
@@ -809,7 +830,7 @@ export function identifyGeochemicalSample(
   // Score separation: how clearly the leader is ahead of the runner-up.
   const pool = bestOverall?.type === 'mineral' ? mineralScores : rockScores;
   const separation =
-    pool.length > 1 ? Number((pool[0].similarity - pool[1].similarity).toFixed(1)) : undefined;
+    pool.length > 1 ? Math.max(0, Number((pool[0].similarity - pool[1].similarity).toFixed(1))) : undefined;
 
   const qualityFlags = assessDataQuality(input, inferredType);
 
@@ -831,9 +852,9 @@ export function identifyGeochemicalSample(
   const bestRock = topRock?.reference as RockReference | undefined;
   const volcanic =
     options.rockContext === 'volcanic' ||
-    (!options.rockContext && (bestRock?.category === 'Igneous Volcanic' || /^komatiite/i.test(bestRock?.name ?? '')));
-  const isMantleOrCumulate = inferredType !== 'mineral' && !volcanic && mgo > 18 && sio2 >= 30; // below 30% SiO2: dolostone, carbonatite
-  const tasApplies = inferredType !== 'mineral' && !isMantleOrCumulate;
+    (!options.rockContext && bestRock?.category === 'Igneous Volcanic');
+  const isMantleOrCumulate = inferredType !== 'mineral' && !volcanic && options.rockContext !== 'sedimentary' && mgo > 18 && sio2 >= 30; // below 30% SiO2: dolostone, carbonatite
+  const tasApplies = inferredType !== 'mineral' && !isMantleOrCumulate && options.rockContext !== 'sedimentary';
   const applicability = tasApplicability({
     sampleType: inferredType,
     loi: input.LOI,

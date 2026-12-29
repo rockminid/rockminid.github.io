@@ -1,5 +1,5 @@
 import { mapHeaderToTrace, TRACE_INPUTS, traceFromSaved } from './traceElements';
-import { BatchRowResult, OxideComposition, SavedSample } from '../types/geochem';
+import { BatchRowResult, DeclaredAs, OxideComposition, SavedSample } from '../types/geochem';
 import { elementsToOxides } from '../data/stoichiometry';
 import { CLOSE_MATCH_MIN, identifyGeochemicalSample, NO_CLOSE_MATCH, TAS_NOT_APPLICABLE } from './geochemEngine';
 import { CIPW_PHASE_ORDER } from './cipw';
@@ -276,10 +276,13 @@ export function classifyBatchRow(
   rowNumber: number,
   sampleId: string,
   rawOxides: OxideComposition,
-  opts: { mode?: 'oxide' | 'element'; trace?: Record<string, number>; belowDetection?: string[] } = {}
+  opts: { mode?: 'oxide' | 'element'; trace?: Record<string, number>; belowDetection?: string[]; declaredAs?: DeclaredAs } = {}
 ): BatchRowResult {
-  const { mode = 'oxide', trace, belowDetection = [] } = opts;
-  const report = identifyGeochemicalSample(rawOxides, sampleId, mode);
+  const { mode = 'oxide', trace, belowDetection = [], declaredAs } = opts;
+  const report = identifyGeochemicalSample(rawOxides, sampleId, mode, {
+    sampleType: !declaredAs ? 'unknown' : declaredAs === 'mineral' ? 'mineral' : 'whole_rock',
+    rockContext: declaredAs === 'mineral' || declaredAs === 'whole_rock' ? undefined : declaredAs,
+  });
 
   // A blank row, a row of units or a trace-element-only row: nothing to classify.
   if (report.rawTotal <= 0) {
@@ -299,6 +302,7 @@ export function classifyBatchRow(
       notes: 'No major oxide value was read from this row',
       traceElements: trace && Object.keys(trace).length ? trace : undefined,
       belowDetection,
+      declaredAs,
     };
   }
 
@@ -363,6 +367,7 @@ export function classifyBatchRow(
     alkaliAffinity: report.alkaliAffinity,
     traceElements: trace && Object.keys(trace).length ? trace : undefined,
     belowDetection,
+    declaredAs,
   };
 }
 
@@ -372,7 +377,8 @@ export function classifyBatchRow(
 export function processBatchCSV(
   rows: Record<string, string>[],
   limit: number = BATCH_LIMIT,
-  columnMap?: ColumnMap
+  columnMap?: ColumnMap,
+  declaredAs?: DeclaredAs
 ): BatchRowResult[] {
   const targetRows = rows.slice(0, limit);
   const auto = autoColumnMap(Object.keys(rows[0] ?? {}));
@@ -434,6 +440,7 @@ export function processBatchCSV(
       mode: useElements ? 'element' : 'oxide',
       trace,
       belowDetection,
+      declaredAs,
     });
   });
 }

@@ -296,8 +296,8 @@ export interface ClassificationReport {
   ironBasis?: string;
   topRocks: MatchScore[];
   /** Field or thin-section context the user supplied, if any. */
-  rockContext?: 'volcanic' | 'plutonic' | 'metamorphic';
-  /** Rocks of another kind (volcanic, plutonic, metamorphic) scoring within
+  rockContext?: 'volcanic' | 'plutonic' | 'metamorphic' | 'sedimentary';
+  /** Rocks of another kind (volcanic, plutonic, metamorphic, sedimentary) scoring within
    *  10 points of the leader: chemistry alone cannot separate them. */
   isochemicalAlternatives?: string[];
   topMinerals: MatchScore[];
@@ -332,7 +332,12 @@ export interface SampleStoichiometry {
   aluminaSaturation?: 'Peraluminous' | 'Metaluminous' | 'Peralkaline';
 }
 
+/** What the user says a file of analyses holds. */
+export type DeclaredAs = 'mineral' | 'whole_rock' | 'volcanic' | 'plutonic' | 'metamorphic' | 'sedimentary';
+
 export interface BatchRowResult {
+  /** What the user said the file holds; empty when the engine was left to infer it. */
+  declaredAs?: DeclaredAs;
   rowNumber: number;
   sampleId: string;
   rawOxides: OxideComposition;

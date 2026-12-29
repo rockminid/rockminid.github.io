@@ -106,6 +106,7 @@ export default function App() {
               classifyBatchRow(r.rowNumber, r.sampleId, r.rawOxides, {
                 trace: r.traceElements,
                 belowDetection: r.belowDetection,
+                declaredAs: r.declaredAs,
               })
             )
           : processBatchCSV(parseCSV(SAMPLE_BENCHMARK_CSVS.georocVolcanicSuite).rows)
