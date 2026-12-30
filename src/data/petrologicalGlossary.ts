@@ -94,7 +94,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
       'A scalar geochemical index measuring the degree of magmatic evolution, defined as the sum of weight percentages of normative felsic salic minerals (petrogeny’s residua system).',
     formula: 'DI = Q + Or + Ab + Ne + Lc + Kp (normative wt%)',
     significance:
-      'Ranges from <20 in primitive, mantle-derived basalts/picrites to >85–95 in highly fractionated rhyolites, granites, and phonolites. Tracks progress toward Bowen’s low-temperature thermal minima.',
+      'Ranges from below about 35 in picrites and primitive basalts to more than 85 in highly fractionated rhyolites, granites, and phonolites. Tracks progress toward Bowen’s low-temperature thermal minima.',
     reference: 'Thornton & Tuttle (1960)',
     tags: ['Evolution', 'Fractionation', 'Bowen', 'Quartz', 'Feldspar'],
   },
@@ -105,7 +105,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
     category: 'Geochemical Indices',
     definition:
       'The sum of all mafic (dark-colored) normative minerals: pyroxenes, olivines, and iron-titanium accessory oxides.',
-    formula: "M' = Di + Hy + Ol + Mt + Il + Hm (normative wt%)",
+    formula: "M' = Di + Hy + Ol + Wo + Ac + Cs + Mt + Il + Hm + Cm + Tn + Pf + Ru (normative wt%)",
     significance:
       'Classifies rocks into Leucocratic (<35% mafic), Mesocratic (35–65%), Melanocratic (65–90%), and Ultramafic (>90%). Dictates physical properties such as rock density and magnetic susceptibility.',
     reference: 'IUGS Systematics; Streckeisen (1976)',
@@ -117,11 +117,11 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
     acronym: 'An#',
     category: 'Geochemical Indices',
     definition:
-      'The molar percentage of the calcic anorthite endmember relative to total plagioclase feldspar (Albite + Anorthite).',
-    formula: 'An# = [Ca / (Ca + Na)]_plag × 100 = [An / (Ab + An)] × 100',
+      'The proportion of anorthite in plagioclase (albite + anorthite). RockMin ID calculates it from the weight norm, which gives a value up to about 1.5 units higher than the molar one used to name analysed plagioclase.',
+    formula: 'An# = 100 × An / (Ab + An) (normative wt%)',
     significance:
       'Defines the plagioclase mineral species (Albite An₀₋₁₀, Oligoclase An₁₀₋₃₀, Andesine An₃₀₋₅₀, Labradorite An₅₀₋₇₀, Bytownite An₇₀₋₉₀, Anorthite An₉₀₋₁₀₀). Reflects magmatic crystallization temperature and water content.',
-    reference: 'Tuttle & Bowen (1958)',
+    reference: 'Deer, Howie & Zussman (1992)',
     tags: ['Plagioclase', 'Albite', 'Anorthite', 'Feldspar', 'Solid Solution'],
   },
   {
@@ -152,7 +152,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
   },
   {
     id: 'alkalinity-index',
-    term: 'Total Alkalinity & Miyashiro Curve',
+    term: 'Alkaline-Subalkaline Boundary',
     acronym: 'TA / Subalkaline Line',
     category: 'Geochemical Indices',
     definition:
@@ -235,7 +235,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
     acronym: 'CIPW',
     category: 'Mineral Stoichiometry & CIPW',
     definition:
-      'A standardized quantitative algorithmic calculation that converts whole-rock oxide analyses into an idealized anhydrous mineral assemblage based on fixed thermodynamic crystallization affinity rules.',
+      'A standardized quantitative algorithmic calculation that converts whole-rock oxide analyses into an idealized anhydrous mineral assemblage following a fixed order of allocation.',
     formula: '1-atm anhydrous stoichiometric budget allocation',
     significance:
       'Allows rigorous petrological comparison between glassy, microcrystalline, and coarse-grained rocks on an identical 100% anhydrous mineral basis without hydrous phases like biotite or amphibole.',
@@ -310,7 +310,7 @@ export const PETROLOGICAL_GLOSSARY: GlossaryTerm[] = [
     definition:
       'A non-destructive quantitative micro-analytical technique that bombards a polished carbon-coated specimen with a focused electron beam (1–2 µm spot) and measures characteristic X-rays via Wavelength-Dispersive Spectrometers (WDS).',
     significance:
-      'The gold standard for determining major and minor elemental concentrations in individual mineral phases, phenocryst zoning, and micro-inclusions with high precision (±0.01 wt%).',
+      'The gold standard for determining major and minor elemental concentrations in individual mineral phases, phenocryst zoning, and micro-inclusions with a relative precision of about 1% for major elements and detection limits of roughly 0.01 to 0.05 wt%.',
     reference: 'Castaing (1951); Reed (2005)',
     tags: ['Microbeam', 'WDS', 'Spot Analysis', 'In Situ', 'Thin Section'],
   },
