@@ -161,7 +161,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
   return (
     <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 sm:p-5 shadow-sm space-y-5">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-800">
         <div>
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-amber-400" />
@@ -178,7 +178,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
         </div>
 
         {/* Saturation badges */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <div className={`px-3 py-1 rounded-lg border text-xs font-semibold ${silicaSaturationBadgeColor}`}>
             {silicaSaturationText}
           </div>
@@ -323,7 +323,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
           </div>
 
           {felsicMinerals.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
               {felsicMinerals.map((m) => (
                 <div
                   key={`felsic-${m.symbol}`}
@@ -373,7 +373,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
           </div>
 
           {maficMinerals.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
               {maficMinerals.map((m) => (
                 <div
                   key={`mafic-${m.symbol}`}

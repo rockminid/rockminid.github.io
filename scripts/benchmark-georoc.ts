@@ -222,7 +222,7 @@ async function main() {
   const t0 = performance.now();
   const reports = rocks.map((r) => identifyGeochemicalSample(r.oxides, r.label));
   const engineMs = performance.now() - t0;
-  const NORM = ['Q', 'C', 'Or', 'Ab', 'An', 'Lc', 'Ne', 'Kp', 'Ac', 'Ns', 'Ks', 'Di', 'Wo', 'Cs', 'Hy', 'Ol', 'Mt', 'Hm', 'Il', 'Ru', 'Cm', 'Ap', 'Cc'];
+  const NORM = ['Q', 'C', 'Or', 'Ab', 'An', 'Lc', 'Ne', 'Kp', 'Ac', 'Ns', 'Ks', 'Di', 'Wo', 'Cs', 'Hy', 'Ol', 'Mt', 'Hm', 'Il', 'Tn', 'Pf', 'Ru', 'Cm', 'Ap', 'Cc'];
   const OX = ['SiO2', 'TiO2', 'Al2O3', 'Cr2O3', 'FeO', 'Fe2O3', 'MnO', 'NiO', 'MgO', 'CaO', 'Na2O', 'K2O', 'P2O5', 'CO2'];
   const lines = [['id', 'file', 'tasCode', 'tasField', ...OX, ...NORM.map((m) => `n_${m}`), 'normSum'].join(',')];
   reports.forEach((rep, i) => {

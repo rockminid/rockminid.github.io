@@ -274,7 +274,7 @@ export function assessDataQuality(
       code: 'iron-split-estimated',
       severity: 'info',
       message:
-        `Only total iron was reported (as ${iron.basis}). Fe2O3/FeO was estimated as ` +
+        `${iron.basis === 'FeO' ? 'FeO was reported without Fe2O3, so it was read as total iron' : `Only total iron was reported (as ${iron.basis})`}. Fe2O3/FeO was estimated as ` +
         `${ratio.toFixed(2)} from the silica content (Middlemost 1989) so the norm can ` +
         `allocate magnetite. The oxidation state is assumed, not measured.`,
     });

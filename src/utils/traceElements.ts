@@ -5,7 +5,7 @@ import { OxideComposition } from '../types/geochem';
  *
  * Normalizing values are those of Sun & McDonough (1989), Chemical and
  * isotopic systematics of oceanic basalts, Geol. Soc. London Spec. Publ. 42,
- * 313-345, https://doi.org/10.1144/GSL.SP.1989.042.01.19: CI chondrite for
+ * 313-345, https://doi.org/10.1144/GSL.SP.1989.042.01.19, Table 1: CI chondrite for
  * the REE plot and primitive mantle for the extended plot. All values ppm.
  */
 
@@ -28,7 +28,7 @@ export const CHONDRITE_SM89: Record<string, number> = {
 
 export const PRIMITIVE_MANTLE_SM89: Record<string, number> = {
   Cs: 0.032, Rb: 0.635, Ba: 6.989, Th: 0.085, U: 0.021, Nb: 0.713, Ta: 0.041, K: 250,
-  La: 0.687, Ce: 1.775, Pb: 0.071, Pr: 0.276, Sr: 21.1, P: 95, Nd: 1.354, Zr: 11.2,
+  La: 0.687, Ce: 1.775, Pb: 0.185, Pr: 0.276, Sr: 21.1, P: 95, Nd: 1.354, Zr: 11.2,
   Hf: 0.309, Sm: 0.444, Eu: 0.168, Ti: 1300, Gd: 0.596, Tb: 0.108, Dy: 0.737, Y: 4.55,
   Ho: 0.164, Er: 0.48, Tm: 0.074, Yb: 0.493, Lu: 0.074,
 };
