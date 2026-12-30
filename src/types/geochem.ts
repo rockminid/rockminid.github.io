@@ -304,6 +304,8 @@ export interface ClassificationReport {
   bestOverall: MatchScore;
   /** Similarity gap between the best and second-best candidate. */
   scoreSeparation?: number;
+  /** The best candidate with a different name; both libraries can hold the same mineral or rock. */
+  runnerUp?: MatchScore;
   cipwNorm?: CIPWNorm;
   differentiationIndex?: number;
   normativeAn?: number;

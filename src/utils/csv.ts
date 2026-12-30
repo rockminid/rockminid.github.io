@@ -324,21 +324,10 @@ export function classifyBatchRow(
   const primaryConfidence = primary?.confidence ?? 0;
 
   // Secondary candidate
-  let secondaryName = 'None';
-  let secondaryConfidence = 0;
-  if (!closeMatch) {
-    // A runner-up to nothing is not worth naming either.
-  } else if (isRock) {
-    if (report.topRocks[1]?.reference?.name) {
-      secondaryName = report.topRocks[1].reference.name;
-      secondaryConfidence = report.topRocks[1].confidence;
-    }
-  } else {
-    if (report.topMinerals[1]?.reference?.name) {
-      secondaryName = report.topMinerals[1].reference.name;
-      secondaryConfidence = report.topMinerals[1].confidence;
-    }
-  }
+  // A runner-up to nothing is not worth naming either.
+  const secondary = closeMatch ? report.runnerUp : undefined;
+  const secondaryName = secondary?.reference.name ?? 'None';
+  const secondaryConfidence = secondary?.confidence ?? 0;
 
   return {
     rowNumber,

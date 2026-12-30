@@ -49,6 +49,10 @@ it('names a species, not the bare GEOROC label of its group', () => {
     expect(row(cpx).primaryName).toMatch(/clinopyroxene|augite/i);
     expect([row(neph).primaryName, row(neph).secondaryName]).not.toContain('Feldspathoid');
     expect(row(neph).primaryName).toBe('Nepheline');
+    // The second match is another mineral, not the same one from the other library.
+    const ilm = row({ TiO2: 50.3, FeOT: 46.2, MgO: 1.8, MnO: 0.6, Al2O3: 0.1 });
+    expect(ilm.primaryName).toMatch(/^Ilmenite/);
+    expect(ilm.secondaryName).not.toMatch(/^Ilmenite/);
   } finally {
     __setGeorocLibraryForTests([], []);
   }

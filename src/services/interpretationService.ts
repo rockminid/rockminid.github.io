@@ -109,7 +109,7 @@ export function buildRuleBasedInterpretation(report: ClassificationReport): stri
   if (!closeMatch) {
     lines.push('Nothing in the reference library resembles this analysis, so no name is proposed.');
   } else lines.push(
-    `The closest reference composition is **${report.bestOverall?.reference.name ?? 'none'}** (similarity ${report.bestOverall?.similarity ?? 0}/100 over ${plural(report.bestOverall?.analytesUsed ?? 0, 'analyte')}${report.scoreSeparation !== undefined ? `, ${report.scoreSeparation.toFixed(0)} points clear of the runner-up` : ''}). Similarity ranks candidates; it is not a probability.`
+    `The closest reference composition is **${report.bestOverall?.reference.name ?? 'none'}** (similarity ${report.bestOverall?.similarity ?? 0}/100 over ${plural(report.bestOverall?.analytesUsed ?? 0, 'analyte')}${report.scoreSeparation !== undefined ? `, ${report.scoreSeparation.toFixed(0)} points clear of ${report.runnerUp?.reference.name ?? 'the runner-up'}` : ''}). Similarity ranks candidates; it is not a probability.`
   );
   if (report.tasWarnings?.length) {
     lines.push(`\n> ⚠ ${report.tasWarnings.join(' ')}`);

@@ -1522,7 +1522,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['normativeAn', '100 An / (An + Ab), weight norm'],
       ['stoichiometry', 'Mg#, asi, ank, feIndex, totalAlkalis, silicaSaturation, aluminaSaturation, cations, apfuApplicable'],
       ['topRocks / topMinerals', 'Five ranked candidates with similarity, distance, analytesUsed and per-oxide contributions'],
-      ['scoreSeparation', 'Similarity gap between the leader and the runner-up'],
+      ['scoreSeparation', 'Similarity gap between the leader and the next candidate with a different name; the two libraries can hold the same mineral'],
       ['structuralFormula / structuralFit', 'APFU recast and 0-1 fit, on mineral candidates'],
       ['qualityFlags', 'Array of coded flags with severity, per Section 5.2'],
       ['sampleTypeWasInferred', 'True when the engine decided rock-versus-mineral itself'],

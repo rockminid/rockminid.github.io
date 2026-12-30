@@ -1194,6 +1194,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 </span>
                 {classificationReport.scoreSeparation !== undefined && (
                   <span
+                    title={`Next different name: ${classificationReport.runnerUp?.reference.name} (${classificationReport.runnerUp?.similarity}/100)`}
                     className={`text-[10px] font-mono mt-0.5 ${
                       classificationReport.scoreSeparation < 3 ? 'text-amber-400' : 'text-stone-500'
                     }`}

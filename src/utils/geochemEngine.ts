@@ -125,6 +125,10 @@ function totalAgreement(sampleTotal: number, mineralTotal: number): number {
   return excess <= 0 ? 1 : Math.exp(-((excess / TOTAL_BAND) ** 2));
 }
 
+/** "Ilmenite" (GEOROC) and "Ilmenite (...)" (curated) are one mineral in two libraries. */
+const plainName = (name: string) =>
+  name.split(/[(/]/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ' ').trim().toLowerCase();
+
 /** The composition with its iron, however reported, as total FeO. */
 function ironAsFeO(oxides: OxideComposition): OxideComposition {
   const { FeO: _2, Fe2O3: _3, FeOT: _t, Fe2O3T: _u, ...rest } = oxides;
@@ -886,10 +890,10 @@ export function identifyGeochemicalSample(
     inferredType = 'mineral';
   }
 
-  // Score separation: how clearly the leader is ahead of the runner-up.
+  // Score separation: how clearly the leader is ahead of the next different name.
   const pool = bestOverall?.type === 'mineral' ? mineralScores : rockScores;
-  const separation =
-    pool.length > 1 ? Math.max(0, Number((pool[0].similarity - pool[1].similarity).toFixed(1))) : undefined;
+  const runnerUp = pool.find((m) => plainName(m.reference.name) !== plainName(pool[0].reference.name));
+  const separation = runnerUp ? Math.max(0, Number((pool[0].similarity - runnerUp.similarity).toFixed(1))) : undefined;
 
   const qualityFlags = assessDataQuality(input, inferredType);
 
@@ -956,6 +960,7 @@ export function identifyGeochemicalSample(
     topMinerals: mineralScores.slice(0, 5),
     bestOverall,
     scoreSeparation: separation,
+    runnerUp,
     cipwNorm,
     differentiationIndex: differentiationIndex(cipwNorm),
     normativeAn: normativeAn(cipwNorm),
