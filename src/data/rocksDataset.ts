@@ -64,7 +64,7 @@ export const ROCKS_DATASET: RockReference[] = [
       LOI: 0.85,
     },
     keyMinerals: ['Plagioclase (An65)', 'Titanaugite', 'Olivine', 'Ilmenite'],
-    description: 'Plume-influenced ridge segment basalt enriched in alkalis and incompatible elements relative to N-MORB.',
+    description: 'Ridge basalt from an enriched mantle source, near hotspots or far from them, richer in alkalis and incompatible elements relative to N-MORB.',
     typicalTectonicSetting: 'Ridge-hotspot interaction zones (e.g., Galápagos, Iceland ridge segments)',
     georocCode: 'MORB_E',
   },

@@ -321,7 +321,7 @@ export const ROCK_DATABASE_REFS: Record<string, DatabaseReferences> = {
   },
   'rock-komatiite': {
     earthChemUrl: 'https://search.earthchem.org/?query=Barberton+komatiite',
-    earthchemSetting: 'Archean mantle plume / Greenstone belt (T > 1600°C ultra-high degree melting)',
+    earthchemSetting: 'Archean mantle plume / Greenstone belt (eruption at up to about 1600°C, high-degree melting)',
     georocUrl: 'https://georoc.eu/',
     mindatUrl: 'https://www.mindat.org/min-51475.html',
     typeLocality: 'Komati River valley, Barberton Greenstone Belt, South Africa',

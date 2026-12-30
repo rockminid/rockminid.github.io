@@ -26,10 +26,10 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
   },
   'rock-e-morb': {
     formula: 'Plagioclase (An₆₅) + Titanaugite + Olivine + Ilmenite',
-    typicalOccurrence: 'Ridge-hotspot interaction zones (e.g. Galápagos Spreading Center, Reykjanes Ridge south of Iceland) where a mantle plume impinges on a divergent ridge.',
+    typicalOccurrence: 'Ridges near hotspots (e.g. Galápagos Spreading Center, Reykjanes Ridge south of Iceland), and scattered along ridges and seamounts far from any plume.',
     geologicalFacts: [
-      'Unlike N-MORB, E-MORB is "enriched" in incompatible elements (K, Ti, P, LREE) due to contribution from deeper, undepleted mantle plume material.',
-      'Provides a direct geochemical tracer allowing geochemists to map mantle plume dispersion along mid-ocean ridge axes for thousands of kilometers.',
+      'Unlike N-MORB, E-MORB is "enriched" in incompatible elements (K, Ti, P, LREE) because its mantle source is enriched: by a nearby plume, or, far from hotspots, by older mantle that small melt fractions had enriched (its origin is still debated).',
+      'Near hotspots, the change from E-MORB to N-MORB along a ridge shows how far plume material spreads.',
       'Its clinopyroxene can be titanaugite, with a violet-brown pleochroism in plane-polarized light.',
     ],
   },
@@ -55,7 +55,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     formula: 'Plagioclase (Andesine-Labradorite) + Augite + Pigeonite + Titanomagnetite + Qtz',
     typicalOccurrence: 'Continental Large Igneous Provinces (LIPs) formed during supercontinent breakup (Columbia River Basalts, Deccan Traps, Siberian Traps, Karoo).',
     geologicalFacts: [
-      'The Siberian Traps (~252 Ma) erupted some 3 million cubic kilometres of basalt and are linked to the end-Permian extinction, in which most marine species died out.',
+      'The Siberian Traps (~252 Ma) comprise some 3 to 4 million cubic kilometres of mostly basaltic lavas, tuffs and sills and are linked to the end-Permian extinction, in which most marine species died out.',
       'The Deccan Traps in India erupted right around the Cretaceous-Paleogene boundary (~66 Ma), coincident with the asteroid impact that ended the age of dinosaurs.',
       'Shows diagnostic enrichment in crustal elements (elevated SiO2, K2O, and 87Sr/86Sr) due to assimilation of continental crust as magma ascended through cratonic roots.',
     ],
@@ -174,7 +174,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'Ol Doinyo Lengai ("Mountain of God" in Maasai) in Tanzania is the only active carbonatite volcano on Earth, erupting black sodium-rich carbonate lavas at just 510°C.',
       'At night, the lavas glow with a dull orange-red luminescence; upon contact with rainwater, the black natrocarbonatite turns chalky white in hours.',
-      'Carbonatite intrusions are the world\'s primary source of critical rare earth elements (REE), niobium, and tantalum (e.g., Mountain Pass, CA).',
+      'Carbonatites supply most of the world\'s rare earth elements (e.g. Mountain Pass, California) and niobium (Brazil).',
     ],
   },
 
@@ -213,7 +213,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Archean cratonic shields (TTG - Tonalite-Trondhjemite-Granodiorite suites) and subduction arc roots (Adamello Massif Alps).',
     geologicalFacts: [
       'Tonalite-trondhjemite-granodiorite (TTG) suites make up most of the preserved Archean continental crust.',
-      'Formed by high-pressure partial melting of hydrous basalt (amphibolite/eclogite) where garnet remained in the residue, leaving high Na and low Y/Yb.',
+      'Formed by high-pressure partial melting of hydrous basalt (amphibolite/eclogite) where garnet remained in the residue, which gives the melt high Na and low Y and Yb.',
       'Named after the Tonale Pass in the Italian Alps.',
     ],
   },
@@ -231,7 +231,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Proterozoic massif-type intrusions (Grenville Province, Rogaland Norway) and Lunar Highlands.',
     geologicalFacts: [
       'The pale, bright white lunar highlands visible on the Moon are composed almost entirely of ancient calcic anorthosite rock.',
-      'About 4.5 to 4.4 billion years ago, as the lunar magma ocean cooled, low-density plagioclase floated upward and formed the Moon\'s early crust.',
+      'About 4.5 to 4.35 billion years ago, as the lunar magma ocean cooled, low-density plagioclase floated upward and formed the Moon\'s early crust.',
       'Many terrestrial anorthosites display vivid blue, green, and golden schiller effects (labradorescence) caused by sub-microscopic exsolution lamellae.',
     ],
   },
@@ -319,7 +319,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     formula: 'Quartz (50-70%) + Feldspar (K-Feldspar/Plag > 25%) + Rock Fragments + Calcite/Clay Cement',
     typicalOccurrence: 'Alluvial fans and graben basin fills adjacent to rapidly uplifting granitic basement highlands (fault scarps, rift basins).',
     geologicalFacts: [
-      'Because feldspar rapidly alters to clay in humid climates, the abundance of fresh feldspar (>25%) proves rapid tectonic uplift, short transport, and arid or cold climate.',
+      'Because feldspar rapidly alters to clay in humid climates, abundant fresh feldspar (>25%) points to an arid or cold climate, or to erosion and burial too fast for weathering to keep up.',
       'Uluru (Ayers Rock) in central Australia is one of the world\'s largest monoliths, consisting of steeply dipping Cambrian Mutitjulu Arkose.',
       'Characteristically pink, orange, or reddish-brown due to the presence of oxidized iron coatings on pink potassic feldspar grains.',
     ],
@@ -329,7 +329,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Passive continental margins, stable cratonic platforms, and recycled desert dune fields (St. Peter Sandstone, Coconino Sandstone).',
     geologicalFacts: [
       'Represents the pinnacle of sedimentary textural and mineralogical maturity: all unstable minerals (feldspar, micas, ferromagnesians) have been destroyed by weathering.',
-      'SiO₂ typically exceeds 98–99 wt%, making pure quartz arenites the raw material source for high-purity glass and silicon semiconductors.',
+      'SiO₂ typically exceeds 98–99 wt%, making pure quartz arenites a raw material for glass and silicon.',
       'Grains frequently exhibit frosted, pitted surfaces produced by countless grain-to-grain impacts in ancient eolian (windblown) sand dunes.',
     ],
   },
@@ -406,7 +406,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'Characterized by high-pressure, low-temperature (HP-LT) metamorphic conditions (P = 0.6–1.2 GPa, T = 200–400°C), diagnostic of subduction zones.',
       'Owes its vivid violet-blue color to glaucophane, a sodic amphibole that only crystallizes where crust is forced rapidly downward into the cold trench.',
-      'The discovery of blueschist in the Franciscan Complex of California was one of the pivotal pieces of geological evidence proving plate tectonic subduction.',
+      'The discovery of blueschist in the Franciscan Complex of California was one of the pivotal pieces of geological evidence for plate tectonic subduction.',
     ],
   },
   'rock-granulite-felsic': {
@@ -415,7 +415,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'Represents high-temperature (>750–900°C) metamorphic conditions in the lower continental crust where hydrous minerals like mica and amphibole breakdown.',
       'Has a diagnostic granoblastic "sugary" texture of interlocking equidimensional mineral grains, often containing hypersthene (orthopyroxene).',
-      'Extremely depleted in water and radioactive heat-producing elements (U, Th, K), which were stripped away during peak metamorphism and melt extraction.',
+      'Often depleted in water and in the heat-producing elements U, Th and K, which leave with the melt during high-temperature metamorphism.',
     ],
   },
 
@@ -688,7 +688,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Contact metamorphic skarns, thermally altered calc-silicate rocks, and rodingites (altered gabbros in serpentinite).',
     geologicalFacts: [
       'Named after the Latin botanical name for gooseberry (Ribes grossularia), in reference to the green color of the original Siberian crystals.',
-      'The emerald-green gem variety "tsavorite" (discovered in Kenya\'s Tsavo National Park) is colored by vanadium and rivals emerald in beauty.',
+      'The emerald-green gem variety "tsavorite", mined in Kenya and Tanzania and named after Tsavo National Park in Kenya, is colored by vanadium and chromium.',
       'The cinnamon-brown variety "hessonite" has been treasured since antiquity in Sri Lanka and India as an astrological talisman.',
     ],
   },
@@ -734,7 +734,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'Named after Gaoling (Kao-ling) village in Jiangxi Province, China, where it was quarried for centuries to manufacture exquisite fine Chinese porcelain.',
       'Forms by the intense chemical weathering of potassium feldspar in warm, wet climates: 2KAlSi₃O₈ + 2H⁺ + 9H₂O → Al₂Si₂O₅(OH)₄ + 2K⁺ + 4H₄SiO₄.',
-      'Has a very low shrink-swell capacity, making it a critical ingredient in glossy paper coating, pharmaceuticals (Kaopectate), and ceramics.',
+      'Has a very low shrink-swell capacity, making it a critical ingredient in glossy paper coating, pharmaceuticals, and ceramics.',
     ],
   },
   'min-chlorite-clinochlore': {
@@ -761,7 +761,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'Naturally magnetized pieces, called "lodestones", were used in the first magnetic compasses.',
       'Contains 72.4 wt% elemental iron, making it the most iron-rich of all commercial iron ore minerals.',
-      'Magnetotactic bacteria grow chains of magnetite crystals and use them to orient themselves in Earth\'s magnetic field; magnetite has also been found in pigeons, bees and salmon.',
+      'Magnetotactic bacteria grow chains of magnetite crystals and use them to orient themselves in Earth\'s magnetic field; whether birds, bees and fish sense the field with magnetite is still debated.',
     ],
   },
   'min-hematite': {
@@ -769,7 +769,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Banded Iron Formations (Hamersley Australia, Lake Superior), hydrothermal veins, volcanic fumaroles, and weathered soil profiles.',
     geologicalFacts: [
       'Name comes from the Greek "haima" (αἷμα, blood) because even though crystals are silvery-black, its streak on an unglazed porcelain plate is always blood red.',
-      'NASA\'s Mars rover Opportunity discovered millions of hematite concretions ("Martian blueberries") on Meridiani Planum, proving that liquid water once flowed on Mars.',
+      'NASA\'s Mars rover Opportunity discovered millions of hematite concretions ("Martian blueberries") on Meridiani Planum; they most likely grew in sediment soaked with groundwater.',
       'Red ochre, coloured by hematite, has been used as a pigment for more than 100,000 years.',
     ],
   },
@@ -788,7 +788,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'The single commercially viable ore of chromium, indispensable for producing stainless steel, superalloys, and chrome plating.',
       'Forms pure stratiform "reefs" in layered intrusions, such as the famous UG2 chromitite reef in South Africa\'s Bushveld Complex.',
-      'Because of its extreme chemical resistance and high crystallization temperature (~1,600°C), chromite grains preserve pristine Archean geochemical signatures.',
+      'Because chromite resists alteration, its grains can preserve pristine Archean geochemical signatures.',
     ],
   },
   'min-rutile': {
@@ -797,7 +797,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     geologicalFacts: [
       'Has one of the highest refractive indices of any known mineral (n = 2.61 to 2.90), far exceeding that of diamond (2.42).',
       'Microscopic oriented needle inclusions of rutile in corundum produce the stunning six-rayed star effect in "star sapphires" and "star rubies" (asterism).',
-      'The concentration of zirconium in metamorphic rutile is an exceptionally accurate geothermometer for measuring peak metamorphic temperatures.',
+      'The concentration of zirconium in metamorphic rutile is a widely used geothermometer for metamorphic rocks.',
     ],
   },
   'min-spinel': {
@@ -814,7 +814,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Limestones, marbles, chalk, carbonatites, cave formations (stalactites/stalagmites), and hydrothermal veins.',
     geologicalFacts: [
       'Exhibits dramatic double refraction (birefringence); an optical crystal placed over printed words splits the light to produce two distinct parallel images.',
-      'Viking sagas tell of a magical "sunstone" used by navigators to locate the sun on fog-bound Arctic voyages; optical experiments prove clear Iceland spar calcite crystals fit this role.',
+      'Icelandic sagas mention a "sunstone" for finding a hidden sun. Experiments show that clear calcite (Iceland spar) could do this from polarized skylight, but its use by Vikings is unproven.',
       'Effervesces vigorously (fizzes) with cold dilute hydrochloric acid (HCl), releasing CO₂ gas—the classic field diagnostic test for carbonate rocks.',
     ],
   },
@@ -832,7 +832,7 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
     typicalOccurrence: 'Sedimentary ironstone nodules, coal-bed ironstone balls, low-temperature hydrothermal veins, and metamorphic banded formations.',
     geologicalFacts: [
       'Name derived from the Greek "sideros" (σίδηρος), meaning iron, containing 48.2 wt% iron.',
-      'Historically formed the backbone of the British Industrial Revolution, mined from sedimentary "blackband ironstone" seams in the coal measures of Wales and Yorkshire.',
+      'An important iron ore of the British Industrial Revolution, mined from sedimentary "blackband ironstone" seams in the coal measures of Wales and Yorkshire.',
       'Has a high specific gravity (3.96 g/cm³), making it noticeably heavy in the hand compared to calcite or dolomite.',
     ],
   },
