@@ -7,9 +7,11 @@ export const FIGURE_BACKGROUND: Record<FigureBackground, string | null> = {
 
 const BAKED = [
   'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'opacity',
-  'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline',
-  'paint-order',
+  'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor',
 ];
+
+/** The screen fonts are system aliases that drawing programs do not know; journals ask for these. */
+const FONT = 'Arial, Helvetica, sans-serif';
 
 /** Mixed colours are reported as color(srgb 0.2 0.4 0.6 / 0.5), which drawing programs cannot read. */
 export const plainColor = (value: string) =>
@@ -17,6 +19,17 @@ export const plainColor = (value: string) =>
     const rgb = [r, g, b].map((c) => Math.round(Number(c) * 255)).join(', ');
     return a === undefined ? `rgb(${rgb})` : `rgba(${rgb}, ${a})`;
   });
+
+/**
+ * A paint and its opacity as separate values. SVG 1.1, which Illustrator, CorelDRAW and PDF
+ * converters follow, has no rgba(): they paint it solid black, over the data.
+ */
+export function splitPaint(value: string, opacity: string): { paint: string; opacity: string } {
+  const m = plainColor(value).match(/^rgba\((\d+, \d+, \d+), ([\d.]+)\)$/);
+  if (!m) return { paint: plainColor(value), opacity };
+  const alpha = Number(m[2]) * Number(opacity || 1);
+  return alpha === 0 ? { paint: 'none', opacity: '1' } : { paint: `rgb(${m[1]})`, opacity: String(Number(alpha.toFixed(3))) };
+}
 
 /**
  * A diagram as a standalone SVG file. On the page its colours and fonts come from
@@ -46,6 +59,18 @@ export function figureSvg(svg: SVGSVGElement, background: FigureBackground, widt
       to[i].removeAttribute('class');
       to[i].removeAttribute('style');
       for (const p of BAKED) to[i].setAttribute(p, plainColor(cs.getPropertyValue(p)));
+      for (const p of ['fill', 'stroke']) {
+        const { paint, opacity } = splitPaint(cs.getPropertyValue(p), cs.getPropertyValue(`${p}-opacity`));
+        to[i].setAttribute(p, paint);
+        to[i].setAttribute(`${p}-opacity`, opacity);
+      }
+      if (el.tagName !== 'text') return;
+      to[i].setAttribute('font-family', FONT);
+      // Vertical centring is a browser feature too: move the baseline by half the x-height instead.
+      if (el.getAttribute('dominant-baseline') === 'middle') {
+        to[i].removeAttribute('dominant-baseline');
+        to[i].setAttribute('y', String(Number(el.getAttribute('y') ?? 0) + 0.26 * parseFloat(cs.fontSize)));
+      }
     });
   } finally {
     root.classList.toggle('dark', wasDark);
