@@ -80,7 +80,7 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     mindatId: '3337',
     danaClassification: '75.01.03.01 (Tectosilicates: Silica Group)',
     strunzClassification: '04.DA.05 (Oxides with Metal:Oxygen = 1:2)',
-    rruffSpaceGroup: 'P3_1 21 (152) / P3_2 21 (154)',
+    rruffSpaceGroup: 'P3₁21 (152) / P3₂21 (154)',
     rruffCellParameters: 'a=4.913Å, c=5.405Å, α=β=90°, γ=120°',
     imaSymbol: 'Qz',
     typeLocality: 'Worldwide (Classic: Saint-Gothard, Uri, Switzerland)',
@@ -111,7 +111,7 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     danaClassification: '76.01.01.01 (Alkali Feldspar Group)',
     strunzClassification: '09.FA.30 (Tectosilicate: K-Feldspar)',
     rruffSpaceGroup: 'C2/m (12)',
-    rruffCellParameters: 'a=8.562Å, b=12.996Å, c=7.193Å, β=116.0°',
+    rruffCellParameters: 'a=8.625Å, b=12.996Å, c=7.193Å, β=116.0°',
     imaSymbol: 'Or',
     typeLocality: 'Baveno, Piedmont, Italy',
     earthchemSetting: 'Granites, syenites, gneisses, potassium-rich felsic magmas',
@@ -151,7 +151,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     rruffSpaceGroup: 'C2/c (15) 2M1 polytype',
     rruffCellParameters: 'a=5.19Å, b=9.04Å, c=20.08Å, β=95.8°',
     imaSymbol: 'Ms',
-    typeLocality: 'Muscovy (historic trade name, Russian Grand Duchy)',
     earthchemSetting: 'Peraluminous S-type granites, pegmatites, pelitic schists',
   },
   'min-magnetite': {
@@ -188,9 +187,9 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     mindatId: '1572',
     danaClassification: '41.08.01.01 (Apatite Group: Hexagonal)',
     strunzClassification: '08.BN.05 (Phosphates with additional anions)',
-    rruffSpaceGroup: 'P6_3/m (176)',
+    rruffSpaceGroup: 'P6₃/m (176)',
     rruffCellParameters: 'a=9.375Å, c=6.887Å, α=β=90°, γ=120°',
-    imaSymbol: 'Ap',
+    imaSymbol: 'Fap',
     typeLocality: 'Ehrenfriedersdorf, Saxony, Germany',
     earthchemSetting: 'Phosphorites, carbonatites, accessory mineral in all igneous rocks',
   },
@@ -283,11 +282,16 @@ const ROCK_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
   },
 };
 
+/** "Forsterite (Mg-Olivine)" -> "Forsterite", as the GEOROC library names it. */
+const plainName = (name: string) => name.split(/ [(/]/)[0];
+
 /** What is known about a reference, by its displayed name, with working links to each database. */
 export function getDatabaseRefs(name: string): DatabaseReferences {
-  const id = [...MINERALS_DATASET, ...ROCKS_DATASET].find((r) => r.name === name)?.id ?? '';
+  const all = [...MINERALS_DATASET, ...ROCKS_DATASET];
+  const plain = plainName(name);
+  const id = (all.find((r) => r.name === name) ?? all.find((r) => plainName(r.name) === plain))?.id ?? '';
   const known = MINERAL_DATABASE_REFS[id] ?? ROCK_DATABASE_REFS[id];
-  const query = encodeURIComponent(name.split(/ [(/]/)[0]);
+  const query = encodeURIComponent(plain);
   return {
     ...known,
     mindatUrl: known?.mindatId

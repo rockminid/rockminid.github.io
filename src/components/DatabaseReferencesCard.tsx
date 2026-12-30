@@ -118,7 +118,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
               </div>
             )}
             {databaseRefs.typeLocality && (
-              <div className="text-[10px] text-stone-400 truncate mb-1">
+              <div className="text-[10px] text-stone-400 mb-1">
                 <span className="text-stone-500 font-medium">Classic Locality:</span>{' '}
                 <span className="text-stone-300">{databaseRefs.typeLocality}</span>
               </div>
@@ -220,8 +220,8 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
                 </div>
               )}
               {databaseRefs.rruffCellParameters && (
-                <div className="text-[10px] text-stone-400 font-mono text-[10px] text-stone-300 mb-1 truncate">
-                  {databaseRefs.rruffCellParameters}
+                <div className="text-[10px] font-mono text-stone-300 mb-1">
+                  Typical cell: {databaseRefs.rruffCellParameters}
                 </div>
               )}
             </div>
