@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { __setGeorocLibraryForTests, toMineralReference, toRockReference } from '../data/georocReference';
-import { classifyBatchRow, parseCSV, processBatchCSV } from './csv';
+import { classifyBatchRow, exportBatchComprehensiveCSV, parseCSV, processBatchCSV } from './csv';
 
 describe('batch rows', () => {
   it('keeps the composition of an element-only CSV, so Inspect and Edit are not blank', () => {
@@ -29,6 +29,14 @@ it('classifies a row as what the user declared', () => {
   const row = classifyBatchRow(1, 'a', morb, { declaredAs: 'plutonic' });
   expect(row.notes).toContain('stated by the user to be plutonic');
   expect([row.rockClass, row.declaredAs]).toEqual(['Igneous Plutonic', 'plutonic']);
+});
+
+it('reads back from its own export what the user declared', () => {
+  const morb = { SiO2: 50.3, TiO2: 1.5, Al2O3: 15.4, FeOT: 9.9, MgO: 7.8, CaO: 11.5, Na2O: 2.7, K2O: 0.15 };
+  for (const kind of ['mineral', 'whole_rock', 'plutonic', undefined] as const) {
+    const csv = exportBatchComprehensiveCSV([classifyBatchRow(1, 'a', morb, { declaredAs: kind })]);
+    expect(processBatchCSV(parseCSV(csv).rows)[0].declaredAs).toBe(kind);
+  }
 });
 
 it('names a species, not the bare GEOROC label of its group', () => {

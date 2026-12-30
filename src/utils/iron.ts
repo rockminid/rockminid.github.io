@@ -183,5 +183,5 @@ function num(v: number | undefined): number | undefined {
 }
 
 function round(v: number): number {
-  return Number(v.toFixed(6));
+  return Math.round(v * 1e6) / 1e6;
 }

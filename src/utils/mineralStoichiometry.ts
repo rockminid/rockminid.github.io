@@ -350,7 +350,7 @@ export function structuralFormula(
   }
 
   const apfu: Record<string, number> = {};
-  for (const [el, v] of Object.entries(raw)) apfu[el] = Number(v.toFixed(4));
+  for (const [el, v] of Object.entries(raw)) apfu[el] = Math.round(v * 1e4) / 1e4;
 
   const siAl = (apfu.Si || 0) + (spec.tetrahedralSiOnly ? 0 : apfu.Al || 0);
   const tetrahedral = spec.tetrahedralSites ? Math.min(siAl, spec.tetrahedralSites) : siAl;
@@ -389,7 +389,7 @@ export function structuralFormula(
   if (totalOxygen <= 0) fit = 0;
 
   const order = ['Si', 'Ti', 'Al', 'Cr', 'Fe3', 'Fe2', 'Mn', 'Mg', 'Ni', 'Ca', 'Na', 'K', 'Ba', 'Sr', 'P'];
-  const text =
+  const text = () =>
     order
       .filter((el) => (apfu[el] || 0) >= 0.005)
       .map((el) => `${el.replace('Fe2', 'Fe²⁺').replace('Fe3', 'Fe³⁺')}${apfu[el].toFixed(2)}`)
@@ -402,7 +402,10 @@ export function structuralFormula(
     tetrahedral: Number(tetrahedral.toFixed(3)),
     deviation: Number(deviation.toFixed(3)),
     fit: Number(fit.toFixed(4)),
-    text,
+    // Built when read: a hundred candidates are tested for each one shown.
+    get text() {
+      return text();
+    },
   };
 }
 

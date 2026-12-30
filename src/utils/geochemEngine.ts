@@ -369,7 +369,9 @@ function volatileFreeReference(ref: RockReference): OxideComposition {
 function scoreRock(
   sample: OxideComposition,
   ref: RockReference,
-  tasField: string
+  tasField: string,
+  /** Also list deltas, contributions and criteria; only the candidates shown need them. */
+  detail: boolean
 ): {
   distance: number;
   similarity: number;
@@ -430,12 +432,12 @@ function scoreRock(
     analytesUsed++;
 
     const delta = sampVal - refVal;
-    deltas[oxide] = Number(delta.toFixed(2));
-
     const w = weights[oxide] || 1.0;
     const contribution = w * delta * delta;
     sumWeightedSq += contribution;
     totalWeight += w;
+    if (!detail) continue;
+    deltas[oxide] = Number(delta.toFixed(2));
     contributions.push({ oxide, delta: Number(delta.toFixed(2)), contribution });
 
     const minVal = ref.minOxides?.[oxide];
@@ -496,7 +498,8 @@ function scoreMineral(
   mineral: MineralReference,
   sampleAnhydrousTotal: number,
   /** Formulae of this sample already worked out, by structure: many references share one. */
-  formulae: Map<StructureSpec, StructuralFormula>
+  formulae: Map<StructureSpec, StructuralFormula>,
+  detail: boolean
 ): {
   distance: number;
   similarity: number;
@@ -529,12 +532,12 @@ function scoreMineral(
     analytesUsed++;
 
     const delta = sampVal - (idealVal || 0);
-    deltas[oxide] = Number(delta.toFixed(2));
-
     const w = (idealVal || 0) > 10 ? 3.0 : 1.5;
     const contribution = w * delta * delta;
     sumWeightedSq += contribution;
     totalWeight += w;
+    if (!detail) continue;
+    deltas[oxide] = Number(delta.toFixed(2));
     contributions.push({ oxide, delta: Number(delta.toFixed(2)), contribution });
 
     const rangeMin = mineral.typicalRange?.min?.[oxide];
@@ -579,7 +582,9 @@ function scoreMineral(
     structuralFit = structural.fit;
     similarity = 100 * Math.pow(structuralFit, 0.7) * Math.pow(Math.max(compositional, 1e-6), 0.3);
 
-    if (structuralFit > 0.6) {
+    if (!detail) {
+      // Nothing to explain for a candidate that is not shown.
+    } else if (structuralFit > 0.6) {
       criteria.push(
         `Normalizes to ${structural.cationSum.toFixed(2)} cations on ${spec.oxygenBasis} oxygens ` +
           `(ideal ${spec.idealCations}), so the structural formula fits.`
@@ -719,7 +724,7 @@ export function identifyGeochemicalSample(
 
   const defaultTasField = classifyTAS(sio2, totalAlkalis).field;
   const rockScores: MatchScore[] = rockLibrary.map((ref) => {
-    const s = scoreRock(normalized, ref, defaultTasField);
+    const s = scoreRock(normalized, ref, defaultTasField, false);
     return {
       reference: ref,
       type: 'rock' as const,
@@ -757,6 +762,19 @@ export function identifyGeochemicalSample(
     }
   }
 
+  // Komatiite, picrite and boninite are defined by MgO, alkalis and TiO2 (Le Maitre 2002), so
+  // among those names the definition decides, not a point or two of similarity.
+  const highMgName = highMgVolcanicName(normalized);
+  const highMgLava = /komatiite|picrite|oceanite|boninite/i;
+  const leadRock = rockScores[0]?.reference.name ?? '';
+  if (highMgName && highMgLava.test(leadRock)) {
+    const agrees = highMgName === 'Komatiite' ? /komatiite/i : highMgName === 'Boninite' ? /boninite/i : /picrite|oceanite/i;
+    const i = rockScores.findIndex((m) => agrees.test(m.reference.name));
+    if (i > 0 && rockScores[i].similarity >= Math.max(CLOSE_MATCH_MIN, rockScores[0].similarity - ISOCHEMICAL_WINDOW)) {
+      rockScores.unshift(...rockScores.splice(i, 1));
+    }
+  }
+
   // Without a context, name the best candidate of each OTHER kind that the
   // chemistry cannot tell apart from the leader (e.g. gabbro for a basalt).
   const isochemicalAlternatives: string[] = [];
@@ -776,7 +794,7 @@ export function identifyGeochemicalSample(
   const formulae = new Map<StructureSpec, StructuralFormula>();
   const asTotalIron = normalizeOxides(ironAsFeO(input), true).normalized;
   let mineralScores = mineralLibrary.map((ref) => {
-    const s = scoreMineral(normalized, asTotalIron, ref, inputAnhydrousTotal, formulae);
+    const s = scoreMineral(normalized, asTotalIron, ref, inputAnhydrousTotal, formulae, false);
     return {
       reference: ref,
       type: 'mineral' as const,
@@ -804,6 +822,14 @@ export function identifyGeochemicalSample(
     const species = mineralScores.filter((m) => !umbrella.test(m.reference.name));
     const next = species.find((m) => m.reference.group === lead.reference.group);
     if (next && next.similarity >= lead.similarity - 5) mineralScores = species;
+  }
+
+  // The explanations are written for the candidates that are shown, five of each.
+  const explain = (m: MatchScore, s: ReturnType<typeof scoreRock>) =>
+    Object.assign(m, { contributions: s.contributions, deltaOxides: s.deltas, matchedCriteria: s.criteria });
+  for (const m of rockScores.slice(0, 5)) explain(m, scoreRock(normalized, m.reference as RockReference, defaultTasField, true));
+  for (const m of mineralScores.slice(0, 5)) {
+    explain(m, scoreMineral(normalized, asTotalIron, m.reference as MineralReference, inputAnhydrousTotal, formulae, true));
   }
 
   const topRock = rockScores[0];
@@ -913,7 +939,7 @@ export function identifyGeochemicalSample(
     normalizedElements: elements,
     isVolatileFree: true,
     tasField: tasApplies ? tas.field : TAS_NOT_APPLICABLE,
-    tasSubRootName: tasApplies ? (volcanic && highMgVolcanicName(normalized)) || subRoot?.name : undefined,
+    tasSubRootName: tasApplies ? (volcanic && highMgName) || subRoot?.name : undefined,
     tasSubRoot: tasApplies ? subRoot : undefined,
     isMantleOrCumulate,
     tasCode: tasApplies ? tas.code : undefined,

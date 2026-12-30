@@ -845,7 +845,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('7.2 High-Mg Volcanic Rocks');
   renderParagraph(
-    'Lavas rich in MgO are named before TAS is applied, following Le Bas (2000) and Le Maitre (2002, p.36). With 30-52 wt% SiO2: komatiite (MgO > 18, alkalis < 2, TiO2 < 1), meimechite (the same with TiO2 of 1 or more; shown as meimechite / picrite, because olivine-rich picrites plot there too) and picrite (MgO > 12, alkalis < 3). Above 52 wt% SiO2: boninite (MgO > 8, TiO2 < 0.5). Peridotites, pyroxenites and serpentinites can share this chemistry, so the names are used only when the best rock match, or the declared field context, is volcanic. Other samples above 18 wt% MgO get their Ol-Opx-Cpx name from the norm, and the TAS field is marked as not applicable.'
+    'Lavas rich in MgO are named before TAS is applied, following Le Bas (2000) and Le Maitre (2002, p.36). With 30-52 wt% SiO2: komatiite (MgO > 18, alkalis < 2, TiO2 < 1), meimechite (the same with TiO2 of 1 or more; shown as meimechite / picrite, because olivine-rich picrites plot there too) and picrite (MgO > 12, alkalis < 3). Above 52 wt% SiO2: boninite (MgO > 8, TiO2 < 0.5). Peridotites, pyroxenites and serpentinites can share this chemistry, so the names are used only when the best rock match, or the declared field context, is volcanic. When the best match is itself a komatiite, picrite or boninite, the same limits decide which of these references leads. Other samples above 18 wt% MgO get their Ol-Opx-Cpx name from the norm, and the TAS field is marked as not applicable.'
   );
 
   // ==================== SECTION 08: CIPW NORM ====================

@@ -441,7 +441,8 @@ export function processBatchCSV(
       mode: useElements ? 'element' : 'oxide',
       trace,
       belowDetection,
-      declaredAs,
+      // Our own export records what the user stated in its Notes column.
+      declaredAs: declaredAs ?? (row.Notes?.match(/stated by the user to be ([a-z ]+)/)?.[1].trim().replace(' ', '_') as DeclaredAs | undefined),
     });
   });
 }

@@ -604,6 +604,19 @@ describe('field context (rockContext)', () => {
     expect(name('plutonic')).not.toMatch(/^Komatiite/);
   });
 
+  it('lets the IUGS limits choose between komatiite and picrite', () => {
+    const best = (ox: Record<string, number>) => {
+      const r = identifyGeochemicalSample(ox, 'x', 'oxide', { rockContext: 'volcanic', sampleType: 'whole_rock' });
+      return [r.tasSubRootName, r.bestOverall.reference.name];
+    };
+    // 1.4% TiO2: too much for a komatiite, though the komatiite reference scores two points higher.
+    const picrite = { SiO2: 44.6, TiO2: 1.4, Al2O3: 7.1, FeOT: 12, CaO: 6.3, MgO: 24.2, MnO: 0.2, K2O: 0.4, Na2O: 1.3, P2O5: 0.14 };
+    expect(best(picrite)).toEqual(['Meimechite / Picrite', 'Picrite / Oceanite']);
+    const komatiite = { SiO2: 48.6, TiO2: 0.46, Al2O3: 7.6, FeOT: 11.9, CaO: 7.4, MgO: 23.8, MnO: 0.2, Na2O: 0.3, P2O5: 0.05 };
+    expect(best(komatiite)[0]).toBe('Komatiite');
+    expect(best(komatiite)[1]).toMatch(/^Komatiite/);
+  });
+
   it('leaves scores unchanged; only the order moves', () => {
     const plain = identifyGeochemicalSample(morb, 'MORB');
     const meta = identifyGeochemicalSample(morb, 'MORB', 'oxide', { rockContext: 'metamorphic' });
