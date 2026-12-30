@@ -33,7 +33,7 @@ interface OxideStats {
   p90?: number;
 }
 
-interface GeorocEntry {
+export interface GeorocEntry {
   name: string;
   n: number;
   oxides: Record<string, OxideStats>;

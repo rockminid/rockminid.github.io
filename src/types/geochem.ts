@@ -129,8 +129,6 @@ export interface RockReference {
   typicalTectonicSetting?: string;
   formula?: string;
   typicalOccurrence?: string;
-  imageUrl?: string;
-  imageCaption?: string;
   geologicalFacts?: string[];
   databaseRefs?: DatabaseReferences;
 }
@@ -176,8 +174,6 @@ export interface MineralReference {
   density?: number;
   opticalCharacteristics?: string;
   typicalOccurrence?: string;
-  imageUrl?: string;
-  imageCaption?: string;
   geologicalFacts?: string[];
   databaseRefs?: DatabaseReferences;
 }
