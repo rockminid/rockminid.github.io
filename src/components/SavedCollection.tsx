@@ -22,7 +22,7 @@ import { ChemFormula } from './ChemFormula';
 import { exportCollectionToCSV } from '../utils/csv';
 import { downloadCSV } from '../utils/download';
 import { traceFromSaved } from '../utils/traceElements';
-import { SavedSample, OxideComposition } from '../types/geochem';
+import { DeclaredAs, SavedSample, OxideComposition } from '../types/geochem';
 import {
   COLLECTION_CHANGED_EVENT,
   getSavedCollection,
@@ -33,7 +33,7 @@ import { useAuth } from '../context/AuthContext';
 import { DatabaseReferencesCard } from './DatabaseReferencesCard';
 
 interface SavedCollectionProps {
-  onLoadSampleToAnalyzer: (oxides: OxideComposition, name: string, trace?: Record<string, number>) => void;
+  onLoadSampleToAnalyzer: (oxides: OxideComposition, name: string, trace?: Record<string, number>, declared?: DeclaredAs) => void;
 }
 
 export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleToAnalyzer }) => {
@@ -426,7 +426,10 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
                 </span>
 
                 <button
-                  onClick={() => onLoadSampleToAnalyzer(sample.oxides, sample.name, traceFromSaved(sample.elements))}
+                  onClick={() => {
+                    const type = sample.type || sample.sampleType;
+                    onLoadSampleToAnalyzer(sample.oxides, sample.name, traceFromSaved(sample.elements), type === 'rock' ? 'whole_rock' : type === 'mineral' ? type : undefined);
+                  }}
                   className="px-3 py-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
                 >
                   <FlaskConical className="w-3.5 h-3.5" />

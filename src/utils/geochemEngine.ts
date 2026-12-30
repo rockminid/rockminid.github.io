@@ -686,7 +686,9 @@ export function identifyGeochemicalSample(
   inputMode: InputMode = 'oxide',
   options: IdentifyOptions = {}
 ): ClassificationReport {
-  const sampleType = options.sampleType ?? 'unknown';
+  const stated = options.sampleType ?? 'unknown';
+  // A sample with a rock context is a rock, whatever mineral formula it may fit.
+  const sampleType = stated === 'unknown' && options.rockContext ? 'whole_rock' : stated;
   const { normalized, rawTotal } = normalizeOxides(input, true);
   const inputAnhydrousTotal = anhydrousTotal(input.FeO && input.Fe2O3 ? input : ironAsFeO(input));
   const elements = oxidesToElements(normalized);
@@ -949,7 +951,12 @@ export function identifyGeochemicalSample(
     tasCode: tasApplies ? tas.code : undefined,
     tasOutOfRange: tas.outOfRange,
     tasWarnings: isMantleOrCumulate
-      ? ['More than 18 wt% MgO and no volcanic match: TAS does not apply to peridotites, pyroxenites and other cumulates.', ...applicability.warnings]
+      ? [
+          'More than 18 wt% MgO and no volcanic match: TAS does not apply to peridotites, pyroxenites and other cumulates.' +
+            // Above about 36 wt% MgO nothing erupts as a liquid, so the lava name would mislead.
+            (!options.rockContext && highMgName && mgo < 36 ? ` If this sample is a lava, its IUGS name is ${highMgName.toLowerCase()}: state that it is volcanic.` : ''),
+          ...applicability.warnings,
+        ]
       : applicability.warnings,
     alkaliAffinity,
     isUltramafic,

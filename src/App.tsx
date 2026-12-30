@@ -44,7 +44,7 @@ const ViewFallback: React.FC = () => (
     </div>
   </div>
 );
-import { BatchRowResult, OxideComposition } from './types/geochem';
+import { BatchRowResult, DeclaredAs, OxideComposition } from './types/geochem';
 import { SAMPLE_BENCHMARK_CSVS, classifyBatchRow, parseCSV, processBatchCSV } from './utils/csv';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -218,8 +218,10 @@ export default function App() {
 
   // Handler to inspect a sample from batch, dataset, or collection in the Single Analyzer
   const [activeTrace, setActiveTrace] = useState<Record<string, number> | undefined>();
-  const handleInspectSample = (oxides: OxideComposition, sampleName: string, trace?: Record<string, number>) => {
+  const [activeDeclared, setActiveDeclared] = useState<DeclaredAs | undefined>();
+  const handleInspectSample = (oxides: OxideComposition, sampleName: string, trace?: Record<string, number>, declared?: DeclaredAs) => {
     setActiveTrace(trace);
+    setActiveDeclared(declared);
     setActiveOxides(oxides);
     setActiveSampleName(sampleName);
     setAnalyzerKey((k) => k + 1);
@@ -301,6 +303,7 @@ export default function App() {
                       key={analyzerKey}
                       initialOxides={activeOxides}
                       initialTrace={activeTrace}
+                      initialDeclared={activeDeclared}
                       sampleName={activeSampleName}
                       libraryVersion={libraryVersion}
                       onSampleChange={handleAnalyzerChange}

@@ -34,6 +34,7 @@ import {
   RockReference,
   MineralReference,
   SampleType,
+  DeclaredAs,
   SAMPLE_TYPE_LABELS,
 } from '../types/geochem';
 import {
@@ -70,6 +71,8 @@ interface SingleAnalyzerProps {
   initialOxides?: OxideComposition;
   initialTrace?: Record<string, number>;
   sampleName?: string;
+  /** What the user already said this sample is, in Bulk CSV or when saving it. */
+  initialDeclared?: DeclaredAs;
   /** Bumped when the GEOROC library loads, so matches are recomputed. */
   libraryVersion?: number;
   /** Reports edits so the diagram tabs plot the sample being typed. */
@@ -229,15 +232,19 @@ function tasBadge(category: string | undefined, field: string | undefined) {
   return null;
 }
 
-export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, initialTrace, sampleName: propSampleName, libraryVersion, onSampleChange }) => {
+export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, initialTrace, initialDeclared, sampleName: propSampleName, libraryVersion, onSampleChange }) => {
   const [sampleName, setSampleName] = useState<string>(propSampleName || 'Sample-X1');
   const [inputMode, setInputMode] = useState<InputMode>('oxide');
   // 'unknown' lets the engine infer rock-versus-mineral from the structural
   // fit, which it does well. Declaring the type overrides that inference,
   // which matters most for glasses and melt inclusions: they are whole-rock-
   // like in composition but are not rocks, and a user knows which they have.
-  const [sampleType, setSampleType] = useState<SampleType>('unknown');
-  const [rockContext, setRockContext] = useState<RockContext | ''>('');
+  const [sampleType, setSampleType] = useState<SampleType>(
+    !initialDeclared ? 'unknown' : initialDeclared === 'mineral' ? 'mineral' : 'whole_rock'
+  );
+  const [rockContext, setRockContext] = useState<RockContext | ''>(
+    !initialDeclared || initialDeclared === 'mineral' || initialDeclared === 'whole_rock' ? '' : initialDeclared
+  );
   const [oxides, setOxides] = useState<OxideComposition>(
     initialOxides || {
       SiO2: 50.45,
@@ -391,14 +398,18 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
     });
   };
 
-  // Clear all values
-  const handleReset = () => {
-    setOxides({});
-    setSampleName('Untitled sample');
+  /** Another sample: what was typed or stated about the previous one does not carry over. */
+  const startSample = (name: string, next: OxideComposition) => {
+    setSampleName(name);
+    setOxides(next);
+    setSampleType('unknown');
+    setRockContext('');
     setElementDrafts({});
     setTraceKey((k) => k + 1);
     setShowMineralsForRock(false);
   };
+
+  const handleReset = () => startSample('Untitled sample', {});
 
   // Normalize to 100 wt% on a volatile-free basis, as TAS and the norm do:
   // LOI, H2O and CO2 are removed, not scaled, and iron is counted once.
@@ -417,11 +428,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
 
   // Load a Preset
   const handleLoadPreset = (preset: PresetItem) => {
-    setSampleName(preset.name);
-    setOxides({ ...preset.oxides });
-    setElementDrafts({});
-    setTraceKey((k) => k + 1);
-    setShowMineralsForRock(false);
+    startSample(preset.name, { ...preset.oxides });
     const hasMinors = MINOR_OXIDES.some(
       (ox) => preset.oxides[ox as keyof OxideComposition] !== undefined
     );
@@ -532,12 +539,7 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
       <SpecimenModal
         specimen={activeModalSpecimen}
         onClose={() => setActiveModalSpecimen(null)}
-        onInspect={(newOx, newName) => {
-          setOxides(newOx);
-          setElementDrafts({});
-          setTraceKey((k) => k + 1);
-          setSampleName(newName);
-        }}
+        onInspect={(newOx, newName) => startSample(newName, newOx)}
       />
 
       {/* Save Specimen to Collection Modal */}
@@ -717,7 +719,9 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                   <option value="melt_inclusion">{SAMPLE_TYPE_LABELS.melt_inclusion}</option>
                 </select>
                 <p className="mt-1 text-[10px] text-stone-500 leading-snug">
-                  {sampleType === 'unknown'
+                  {sampleType === 'unknown' && rockContext
+                    ? 'Ranked against rocks only, because a rock context is given below.'
+                    : sampleType === 'unknown'
                     ? classificationReport.sampleTypeWasInferred
                       ? `Inferred: ${SAMPLE_TYPE_LABELS[classificationReport.sampleType ?? 'unknown']}. Set it explicitly to override.`
                       : 'Inferred from how cleanly the analysis fits a mineral formula.'

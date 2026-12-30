@@ -702,6 +702,14 @@ describe('high-Mg rocks', () => {
     expect(run(/^Dolostone/).isMantleOrCumulate).toBe(false);
     expect(run(/^Marine Shale/).tasWarnings?.join()).toContain('sedimentary');
   });
+  it('takes a sample with a rock context as a rock, and says what a peridotite-like lava would be called', () => {
+    const lava = { SiO2: 45, TiO2: 0.2, Al2O3: 4, FeO: 9, MgO: 32, CaO: 3.5, Na2O: 0.2 };
+    expect(identifyGeochemicalSample(lava, 'x').tasWarnings?.join()).toContain('its IUGS name is komatiite');
+    expect(run(/^Dunite/).tasWarnings?.join()).not.toContain('lava');
+    const olivine = MINERALS_DATASET.find((m) => /^Forsterite/.test(m.name))!.idealOxides;
+    expect(identifyGeochemicalSample(olivine, 'x').bestOverall?.type).toBe('mineral');
+    expect(identifyGeochemicalSample(olivine, 'x', 'oxide', { rockContext: 'plutonic' }).bestOverall?.type).toBe('rock');
+  });
   it('names lavas by the high-Mg scheme and leaves mantle rocks out of it', () => {
     expect(run(/^Komatiite/).tasSubRootName).toBe('Komatiite');
     expect(run(/^Picrite/).tasSubRootName).toBe('Meimechite / Picrite');
