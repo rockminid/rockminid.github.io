@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { SortableTh } from './SortableTh';
 import { downloadCSV } from '../utils/download';
+import { escapeCSV } from '../utils/csv';
 import { TernaryDiagram } from './TernaryDiagram';
 import {
   TernarySystemId,
@@ -426,9 +427,9 @@ export const TernaryView: React.FC<TernaryViewProps> = ({
     const rows = tablePoints.map((pt) => {
       const ox = pt.oxides || {};
       return [
-        `"${pt.name.replace(/"/g, '""')}"`,
-        `"${pt.category || ''}"`,
-        `"${pt.field || ''}"`,
+        escapeCSV(pt.name),
+        escapeCSV(pt.category),
+        escapeCSV(pt.field),
         pt.a.toFixed(2),
         pt.b.toFixed(2),
         pt.c.toFixed(2),

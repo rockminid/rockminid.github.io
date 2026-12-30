@@ -391,7 +391,7 @@ export function processBatchCSV(
       if (!valStr || valStr.trim() === '') continue;
       const mapping = mapFor(rawHdr);
       if (mapping?.key === 'sample_id') {
-        sampleId = valStr.trim();
+        sampleId = valStr.trim().replace(/^'(?=\s*[=+@-])/, '').trim();
         continue;
       }
       const parsed = parseCellValue(valStr, pointDecimals);
@@ -436,9 +436,14 @@ export function processBatchCSV(
   });
 }
 
-const escapeCSV = (val: any) => {
+/**
+ * One CSV cell. Text that a spreadsheet would run as a formula (a sample named =A1 or
+ * +cmd) gets a leading apostrophe, which the importer takes off again; -5 stays a number.
+ */
+export const escapeCSV = (val: any) => {
   if (val === undefined || val === null) return '';
-  const str = String(val);
+  const raw = String(val);
+  const str = typeof val === 'string' && /^\s*[=+@-]/.test(raw) && !/^\s*-?[\d.]+\s*$/.test(raw) ? `'${raw}` : raw;
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

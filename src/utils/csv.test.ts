@@ -4,6 +4,7 @@ import {
   autoColumnMap,
   decodeText,
   exportBatchComprehensiveCSV,
+  exportBatchToCSV,
   mapHeaderToGeochem,
   parseCellValue,
   parseCSV,
@@ -249,6 +250,15 @@ describe('comprehensive export', () => {
 });
 
 describe('sample names and re-import', () => {
+  it('keeps a spreadsheet from running a sample name as a formula, and reads the name back', () => {
+    const names = ['=1+1', '+cmd', '@SUM(A1)', '-5', '-A7'];
+    const rows = processBatchCSV(names.map((n) => ({ Sample: n, SiO2: '50', MgO: '8', CaO: '11' })));
+    const csv = exportBatchToCSV(rows);
+    expect(csv).toMatch(/^'=1\+1,/m);
+    expect(csv).toMatch(/^-5,/m);
+    expect(processBatchCSV(parseCSV(csv).rows).map((r) => r.sampleId)).toEqual(names);
+  });
+
   it('keeps the sample ID when a later text column mentions a name or an id', () => {
     const ids = (csv: string) => processBatchCSV(parseCSV(csv).rows).map((r) => r.sampleId);
     expect(ids('Sample,SiO2,Rock name,Residue\nKT-1,50,basalt,none')).toEqual(['KT-1']);
