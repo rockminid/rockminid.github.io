@@ -21,7 +21,7 @@ it also works offline.
 | --- | --- |
 | **Single-sample analyzer** | Enter oxides or elements (wt%), or load a benchmark sample; results update as you type |
 | **IUGS rock names** | TAS root name refined to the sub-root name (alkali/subalkali basalt, basanite/tephrite, hawaiite, trachyte/trachydacite, comendite/pantellerite), plus the low-, medium- and high-K series |
-| **CIPW and cation norms** | 23 normative phases, mass-conserving, with the unrescaled normative total and differentiation index |
+| **CIPW and cation norms** | 25 normative phases, mass-conserving, with the unrescaled normative total and differentiation index |
 | **Mineral identification** | Structural formula on the correct oxygen basis, end-member proportions (Fo, An-Ab-Or, Wo-En-Fs, Cr#) |
 | **Diagrams** | TAS; AFM (igneous and metamorphic), ACF, QAPF and APF (plutonic and volcanic), pyroxene quadrilateral, feldspar, ultramafic and basalt tetrahedron. Plot your own data alone and export figures (PNG, JPEG, SVG) |
 | **Batch processing** | Upload a CSV or paste cells with up to 1,000 analyses, samples in rows or in columns, check or correct how each column is read, and download the classified results; below-detection values are treated as missing |

@@ -97,7 +97,7 @@ describe('sub-root names (Le Maitre 2002, pp.36-38)', () => {
   });
 
   it('Field U1: normative olivine above 10% gives basanite, below gives tephrite', () => {
-    const rich = { SiO2: 43, TiO2: 2.6, Al2O3: 13, FeO: 10, Fe2O3: 3, MgO: 12, CaO: 11.5, Na2O: 3.4, K2O: 1.4 };
+    const rich = { SiO2: 44, TiO2: 2.6, Al2O3: 14, FeO: 9, Fe2O3: 3, MgO: 9, CaO: 10, Na2O: 3.8, K2O: 1.5 };
     expect(refineTASName('U1', 'Tephrite / Basanite', rich, norm(rich)).name).toBe('Basanite');
     const poor = { SiO2: 44.5, TiO2: 1.2, Al2O3: 19, FeO: 7, Fe2O3: 2, MgO: 2.5, CaO: 10, Na2O: 4.2, K2O: 2.0 };
     expect(refineTASName('U1', 'Tephrite / Basanite', poor, norm(poor)).name).toBe('Tephrite');
@@ -148,8 +148,17 @@ describe('sub-root names (Le Maitre 2002, pp.36-38)', () => {
     expect(refineTASName('R', 'Rhyolite', pan, norm(pan)).peralkalineType).toBe('pantelleritic');
   });
 
+  it('Field U1: nephelinites and melanephelinites are taken out before basanite and tephrite', () => {
+    const base = { TiO2: 2.6, Al2O3: 13, FeO: 9, Fe2O3: 3, MgO: 9, CaO: 11 };
+    const name = (o: Record<string, number>) => refineTASName('U1', 'Tephrite / Basanite', o, norm(o)).name;
+    expect(name({ ...base, SiO2: 42, Na2O: 5.5, K2O: 1 })).toBe('Nephelinite');
+    expect(name({ ...base, SiO2: 41.5, Na2O: 3, K2O: 1.5 })).toBe('Melanephelinite');
+    expect(name({ ...base, SiO2: 45, Na2O: 3.5, K2O: 1.5 })).toBe('Basanite');
+  });
+
   it('Field F: nephelinite above 20% normative nepheline', () => {
-    const ox = { SiO2: 40, TiO2: 2.6, Al2O3: 13, FeO: 9, Fe2O3: 3.5, MgO: 8, CaO: 12, Na2O: 6.5, K2O: 2.0 };
+    const ox = { SiO2: 40, TiO2: 2.6, Al2O3: 13, FeO: 9, Fe2O3: 3.5, MgO: 8, CaO: 8, Na2O: 6.5, K2O: 2.0 };
+    expect(norm(ox).Cs ?? 0).toBe(0);
     expect(refineTASName('F', 'Foidite', ox, norm(ox)).name).toBe('Nephelinite');
   });
 });
@@ -191,8 +200,7 @@ describe('peralkaline index and picrite', () => {
 
 describe('melilitite and kalsilite (Le Maitre 2002 p.38)', () => {
   // A melilititic composition: very low silica, high CaO and MgO, low Al2O3.
-  // Ca in large excess over the alumina available for feldspar drives Wo and
-  // then larnite once the silica budget runs out.
+  // Once the silica budget runs out, diopside gives larnite and olivine.
   const MELILITITE: OxideComposition = {
     SiO2: 38.0,
     TiO2: 2.6,
@@ -253,8 +261,16 @@ describe('melilitite and kalsilite (Le Maitre 2002 p.38)', () => {
     const norm = calculateCIPWNorm(KAMAFUGITE);
     expect((norm.Kp as number) ?? 0).toBeGreaterThan(0);
     expect(refineTASName('F', 'Foidite', KAMAFUGITE, norm).name).toBe(
-      'Kalsilite-bearing Melilitite'
+      'Potassic Melilitite'
     );
+  });
+
+  it('names a foidite with a little larnite after melilite and its main feldspathoid', () => {
+    const ox = { ...MELILITITE, SiO2: 41, CaO: 15, Al2O3: 10.5, Na2O: 4.5 };
+    const norm = calculateCIPWNorm(ox);
+    expect(norm.Cs as number).toBeGreaterThan(0);
+    expect(norm.Cs as number).toBeLessThan(10);
+    expect(refineTASName('F', 'Foidite', ox, norm).name).toBe('Melilite Nephelinite');
   });
 
   it('keeps the differentiation index inclusive of kalsilite', () => {

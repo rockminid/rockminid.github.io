@@ -584,7 +584,7 @@ export function exportBatchComprehensiveCSV(results: BatchRowResult[]): string {
     'Total_Alkalis_wt%',
     'Silica_Saturation',
     // CIPW Normative Minerals (wt%)
-    // All 23 normative phases, in allocation order, and the unrescaled total.
+    // All 25 normative phases, in allocation order, and the unrescaled total.
     ...CIPW_PHASE_ORDER.map(([key]) => `CIPW_${key}`),
     'CIPW_Total',
     ...traces.map((el) => `${el}_ppm`),

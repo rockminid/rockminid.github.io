@@ -50,7 +50,31 @@ describe('resolveIron', () => {
     expect(norm.Mt ?? 0).toBe(0);
     expect(norm.Il ?? 0).toBe(0);
     expect(norm.Hm).toBeCloseTo(10, 3);
-    expect(norm.Ru).toBeCloseTo(1, 3);
+    // Without FeO for ilmenite, TiO2 takes the CaO anorthite left: titanite.
+    expect(norm.Tn).toBeCloseTo((1 * 196.027) / 79.866, 2);
+    expect(norm.Ru ?? 0).toBe(0);
+  });
+
+  it('splits FeO reported alone for the norm, but keeps an Fe2O3 of zero as measured', () => {
+    const rock = { SiO2: 50, TiO2: 1.5, Al2O3: 15, FeO: 11, MgO: 8, CaO: 11, Na2O: 2.7, K2O: 0.3 };
+    expect(calculateCIPWNorm(rock)).toEqual({ ...calculateCIPWNorm({ ...rock, FeO: undefined, FeOT: 11 }), ironBasis: 'FeO' });
+    expect(calculateCIPWNorm(rock).Mt).toBeGreaterThan(2);
+    expect(calculateCIPWNorm({ ...rock, Fe2O3: 0 }).Mt ?? 0).toBe(0);
+    expect(resolveIron(rock).Fe2O3).toBe(0);
+    expect(identifyGeochemicalSample(FAYALITE).cipwNorm!.Mt ?? 0).toBe(0);
+  });
+
+  it('desilicates in the published order: wollastonite never beside olivine, perovskite before nepheline', () => {
+    // A melilitite: diopside goes to larnite + olivine (USGS OFR 83-913, rule 8g).
+    const n = calculateCIPWNorm({ SiO2: 38, TiO2: 2.6, Al2O3: 7, FeO: 9, Fe2O3: 2, MgO: 12, CaO: 22, Na2O: 3.2, K2O: 1.5 });
+    expect(n.Cs).toBeGreaterThan(10);
+    expect(n.Di).toBeGreaterThan(0);
+    expect(n.Wo ?? 0).toBe(0);
+    expect(n.normSum).toBeCloseTo(97.3, 1);
+    const p = calculateCIPWNorm({ SiO2: 40, TiO2: 5, Al2O3: 15, FeO: 0, Fe2O3: 5, MgO: 10, CaO: 18, Na2O: 7 });
+    expect(p.Pf).toBeGreaterThan(0);
+    expect(p.Tn ?? 0).toBe(0);
+    expect(p.Ne).toBeGreaterThan(0);
   });
 
   it('computes FeO* = FeO + 0.8998 x Fe2O3 when both are supplied', () => {
@@ -230,7 +254,7 @@ describe('calculateCIPWNorm — end-member closure', () => {
 
   for (const [name, comp, phase] of cases) {
     it(`norms pure ${name} to ~100% ${phase}`, () => {
-      const norm = calculateCIPWNorm(comp);
+      const norm = calculateCIPWNorm(comp, { fe2o3FeoRatio: 0 });
       expect(norm[phase]).toBeGreaterThan(99);
       expect(norm[phase]).toBeLessThan(101);
     });

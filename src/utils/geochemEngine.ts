@@ -268,7 +268,7 @@ export function assessDataQuality(
   // diagrams, none of which apply to one mineral: a calcite is not an altered rock.
   const isMineral = sampleType === 'mineral';
 
-  if (!isMineral && (iron.basis === 'FeOT' || iron.basis === 'Fe2O3T')) {
+  if (!isMineral && ['FeOT', 'Fe2O3T', 'FeO'].includes(iron.basis)) {
     const ratio = suggestedFe2O3FeORatio(oxides.SiO2);
     flags.push({
       code: 'iron-split-estimated',
@@ -711,7 +711,7 @@ export function identifyGeochemicalSample(
     alkaliAffinity = 'Subalkaline';
   }
 
-  const cipwNorm = calculateCIPWNorm(normalized, {
+  let cipwNorm = calculateCIPWNorm(normalized, {
     fe2o3FeoRatio: options.fe2o3FeoRatio,
   });
 
@@ -929,6 +929,10 @@ export function identifyGeochemicalSample(
     applicability.warnings.push('The closest match is a sedimentary rock. TAS and IUGS names are for igneous rocks, so use the name only if the sample is igneous.');
   }
 
+  // FeO alone is total iron in a rock, but the iron of a mineral as analysed: no magnetite in a fayalite.
+  if (inferredType === 'mineral' && iron.basis === 'FeO' && options.fe2o3FeoRatio === undefined) {
+    cipwNorm = calculateCIPWNorm(normalized, { fe2o3FeoRatio: 0 });
+  }
   const stoichiometry = calculateStoichiometry(normalized, isUltramafic ? 4 : 6, inferredType, cipwNorm);
 
   const legacyWarning = qualityFlags.find(

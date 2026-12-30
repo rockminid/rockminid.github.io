@@ -35,6 +35,8 @@ const MINERAL_METAS: Record<string, MineralMeta> = {
   Ks: { symbol: 'Ks', name: 'Potassium metasilicate', formula: 'K₂SiO₃', category: 'felsic', color: '#7dd3fc' },
   Wo: { symbol: 'Wo', name: 'Wollastonite', formula: 'CaSiO₃', category: 'mafic', color: '#6ee7b7' },
   Hm: { symbol: 'Hm', name: 'Hematite', formula: 'Fe₂O₃', category: 'accessory', color: '#ef4444' },
+  Tn: { symbol: 'Tn', name: 'Titanite', formula: 'CaTiSiO₅', category: 'accessory', color: '#d6b370' },
+  Pf: { symbol: 'Pf', name: 'Perovskite', formula: 'CaTiO₃', category: 'accessory', color: '#b08968' },
   Ru: { symbol: 'Ru', name: 'Rutile', formula: 'TiO₂', category: 'accessory', color: '#fdba74' },
   Cm: { symbol: 'Cm', name: 'Chromite', formula: 'FeCr₂O₄', category: 'accessory', color: '#a3a3a3' },
   Kp: { symbol: 'Kp', name: 'Kalsilite', formula: 'KAlSiO₄', category: 'felsic', color: '#fb7185' },
@@ -84,8 +86,8 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
   const ac = phase(norm, 'Ac');
   const wo = phase(norm, 'Wo');
 
-  // Color Index (M') = Di + Hy + Ol + Mt + Il + Hm (+ Wo, Ac, Cs, Cm, Ru)
-  const colorIndex = di + hy + ol + mt + il + wo + ac + ['Hm', 'Cs', 'Cm', 'Ru'].reduce((t, k) => t + phase(norm, k), 0);
+  // Color Index (M') = Di + Hy + Ol + Mt + Il + Hm (+ Wo, Ac, Cs, Cm, Tn, Pf, Ru)
+  const colorIndex = di + hy + ol + mt + il + wo + ac + ['Hm', 'Cs', 'Cm', 'Tn', 'Pf', 'Ru'].reduce((t, k) => t + phase(norm, k), 0);
 
   // True normative total. A value far from the analytical total signals an
   // allocation problem, so it is shown rather than forced to 100.
@@ -205,7 +207,7 @@ export const NormativeMineralogyCard: React.FC<NormativeMineralogyCardProps> = (
         </span>
         {ironSplitEstimated && (
           <span className="text-amber-300/90">
-            Fe³⁺/Fe²⁺ estimated from silica (Middlemost 1989) — only total iron was reported.
+            Fe³⁺/Fe²⁺ estimated from silica (Middlemost 1989) — the analysis does not give Fe²⁺ and Fe³⁺ separately.
           </span>
         )}
       </div>

@@ -195,18 +195,13 @@ function computeNorms(
     addMol('Cm', cm);
   }
 
-  // --- 4. Ilmenite: FeTiO3; leftover TiO2 -> rutile ----------------------
+  // --- 4. Ilmenite: FeTiO3; leftover TiO2 -> titanite, then rutile (7b) ---
   if (Ti > 0 && mafic.ferrousMoles > 0) {
     const il = Math.min(Ti, mafic.ferrousMoles);
     const drawn = mafic.take(il, true);
     Ti -= il;
     add('Il', il * FW.TiO2 + drawn.mass);
     addMol('Il', il);
-  }
-  if (Ti > 0) {
-    add('Ru', Ti * FW.TiO2);
-    addMol('Ru', Ti);
-    Ti = 0;
   }
 
   // --- 5. Feldspars (provisional), with peralkaline handling -------------
@@ -255,6 +250,16 @@ function computeNorms(
   const co = Al > 0 ? Al : 0; // corundum
   Al = 0;
 
+  // --- 7b. Titanite: TiO2 beyond ilmenite, with the CaO anorthite left -----
+  let tn = Math.min(Ti, Ca);
+  Ca -= tn;
+  Ti -= tn;
+  if (Ti > 0) {
+    add('Ru', Ti * FW.TiO2);
+    addMol('Ru', Ti);
+    Ti = 0;
+  }
+
   // --- 8. Diopside and hypersthene --------------------------------------
   // Magnetite draws from the mafic pool before the silicates.
   const mtDraw = mafic.take(mt, true);
@@ -272,13 +277,15 @@ function computeNorms(
 
   // --- 9. Silica budget --------------------------------------------------
   // SiO2 per unit: Or 6, Ab 6, An 2, Ac 4, Ns 1, Ks 1, Di 2, Wo 1, Hy 1,
-  //                Ne 2, Lc 4, Kp 2, Ol 0.5 per mafic mole.
+  //                Ne 2, Lc 4, Kp 2, Tn 1, Cs 1, Ol 0.5 per mafic mole.
   let hy = mafic.moles - di;
   if (hy < 0) hy = 0;
   let ol = 0;
   let ne = 0;
   let lc = 0;
   let kp = 0;
+  let pf = 0;
+  let cs = 0;
 
   const siFor = () =>
     or_ * 6 +
@@ -293,7 +300,8 @@ function computeNorms(
     ol * 0.5 +
     ne * 2 +
     lc * 4 +
-    kp * 2;
+    kp * 2 +
+    tn;
 
   let deficit = siFor() - Si;
 
@@ -304,6 +312,14 @@ function computeNorms(
     hy -= fromHy;
     ol += fromHy;
     deficit -= fromHy * 0.5;
+  }
+
+  if (deficit > 1e-12 && tn > 0) {
+    // Titanite -> perovskite. Releases 1 SiO2 per unit.
+    const conv = Math.min(tn, deficit);
+    tn -= conv;
+    pf += conv;
+    deficit -= conv;
   }
 
   if (deficit > 1e-12 && ab > 0) {
@@ -322,18 +338,8 @@ function computeNorms(
     deficit -= conv * 2;
   }
 
-  if (deficit > 1e-12 && di > 0) {
-    // (d) Diopside -> wollastonite + olivine. Releases 0.5 SiO2 per unit.
-    const conv = Math.min(di, deficit * 2);
-    di -= conv;
-    wo += conv;
-    ol += conv;
-    deficit -= conv * 0.5;
-  }
-
-  let cs = 0;
   if (deficit > 1e-12 && wo > 0) {
-    // (e) Wollastonite -> larnite (dicalcium silicate). 2 CaSiO3 -> Ca2SiO4
+    // (d) Wollastonite -> larnite (dicalcium silicate). 2 CaSiO3 -> Ca2SiO4
     // releases 1 SiO2, so 2 units of Wo give 1 unit of Cs.
     // Needed for strongly undersaturated rocks: Le Maitre (2002) p.38 uses
     // normative cs > 10% to separate melilitites from foidites.
@@ -341,6 +347,18 @@ function computeNorms(
     wo -= conv;
     cs += conv / 2;
     deficit -= conv / 2;
+  }
+
+  if (deficit > 1e-12 && di > 0) {
+    // (e) Diopside -> larnite + olivine, 2 CaMgSi2O6 -> Ca2SiO4 + Mg2SiO4 +
+    // 2 SiO2, so one unit releases 1 SiO2 (Stuckless 1983, USGS OFR 83-913,
+    // rule 8g). Going through wollastonite instead left Wo beside Ol, a pair
+    // the norm does not allow, and hid the larnite of real melilitites.
+    const conv = Math.min(di, deficit);
+    di -= conv;
+    cs += conv / 2;
+    ol += conv;
+    deficit -= conv;
   }
 
   if (deficit > 1e-12 && lc > 0) {
@@ -370,6 +388,8 @@ function computeNorms(
   if (an > 0) { add('An', an * (FW.CaO + FW.Al2O3 + 2 * FW.SiO2)); addMol('An', an); }
   if (co > 0) { add('C', co * FW.Al2O3); addMol('C', co); }
   if (wo > 0) { add('Wo', wo * (FW.CaO + FW.SiO2)); addMol('Wo', wo); }
+  if (tn > 0) { add('Tn', tn * (FW.CaO + FW.TiO2 + FW.SiO2)); addMol('Tn', tn); }
+  if (pf > 0) { add('Pf', pf * (FW.CaO + FW.TiO2)); addMol('Pf', pf); }
   if (cs > 0) { add('Cs', cs * (2 * FW.CaO + FW.SiO2)); addMol('Cs', cs); }
 
   if (di > 0) {
@@ -428,6 +448,8 @@ const CATIONS_PER_FORMULA: Record<string, number> = {
   Mt: 3,     // Fe3O4
   Hm: 2,     // Fe2O3
   Il: 2,     // FeTiO3
+  Tn: 3,     // CaTiSiO5
+  Pf: 2,     // CaTiO3
   Ru: 1,     // TiO2
   Cm: 3,     // FeCr2O4
   Ap: 8,     // Ca5(PO4)3
@@ -528,6 +550,8 @@ export const CIPW_PHASE_ORDER: Array<[string, string]> = [
   ['Mt', 'Magnetite'],
   ['Hm', 'Hematite'],
   ['Il', 'Ilmenite'],
+  ['Tn', 'Titanite'],
+  ['Pf', 'Perovskite'],
   ['Ru', 'Rutile'],
   ['Cm', 'Chromite'],
   ['Ap', 'Apatite'],

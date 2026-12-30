@@ -121,6 +121,32 @@ export function refineTASName(
   const kp = pct(norm, 'Kp');
   const lc = pct(norm, 'Lc');
 
+  /**
+   * Nephelinites, melanephelinites and certain leucitites plot in both F and
+   * U1 and are taken out before those fields are named (Le Bas 1989, quoted in
+   * Le Maitre 2002 p.36). Returns false when the rock is none of them.
+   */
+  const nameNephelinitic = (): boolean => {
+    if (lc > ne && lc > 10) {
+      // Leucite, not nepheline, is the dominant feldspathoid.
+      result.name = kp > 0 ? 'Kalsilite-bearing Leucitite' : 'Leucitite';
+      reasons.push(
+        `Normative leucite ${lc.toFixed(1)}% exceeds nepheline ${ne.toFixed(1)}%, so the dominant feldspathoid is leucite.`
+      );
+    } else if (ne > 20) {
+      result.name = 'Nephelinite';
+      reasons.push(`Normative nepheline ${ne.toFixed(1)}% (> 20%), so nephelinite.`);
+    } else if (ne > 0 && ab < 5) {
+      // Ab may be zero: the most undersaturated melanephelinites have no
+      // normative albite at all.
+      result.name = 'Melanephelinite';
+      reasons.push(
+        `Normative nepheline ${ne.toFixed(1)}% (<= 20%) with albite ${ab.toFixed(1)}% (< 5%), so melanephelinite.`
+      );
+    } else return false;
+    return true;
+  };
+
   switch (code) {
     case 'B': {
       // "if the CIPW norm contains nepheline (ne) the rock is an alkali
@@ -136,6 +162,7 @@ export function refineTASName(
     }
 
     case 'U1': {
+      if (nameNephelinitic()) break;
       // "if normative ol > 10% the rock is a basanite, if ol < 10% it is a tephrite"
       if (ol > 10) {
         result.name = 'Basanite';
@@ -197,47 +224,36 @@ export function refineTASName(
     }
 
     case 'F': {
-      // Le Maitre (2002) p.38: within the foidite field, "if normative cs
-      // (larnite) is greater than 10% the rock is a melilitite". The test
-      // comes first because it takes precedence over the nephelinite split
-      // below — a melilitite can carry more than 20% normative nepheline.
+      // Le Maitre (2002) pp. 38-39, rules 1 to 3: with normative cs (larnite)
+      // above 10% the rock is a melilitite, potassic when K2O > Na2O and
+      // K2O > 2%; with less cs it is a melilite nephelinite or leucitite. The
+      // test comes first because it takes precedence over the nephelinite
+      // split below: a melilitite can carry more than 20% normative nepheline.
       if (cs > 10) {
-        result.name = 'Melilitite';
+        const potassic = k2o > (oxides.Na2O || 0) && k2o > 2;
+        result.name = potassic ? 'Potassic Melilitite' : 'Melilitite';
         reasons.push(
           `Normative larnite ${cs.toFixed(1)}% (> 10%), so melilitite rather than foidite (Le Maitre 2002, p.38).`
         );
+        if (potassic) reasons.push(`K2O exceeds Na2O and 2 wt%, so potassic.`);
         // Kalsilite-bearing melilitites are the kamafugite series. Normative
         // kalsilite only forms once leucite itself has been desilicated, so
         // its presence is a strong indicator of that association.
         if (kp > 0) {
-          result.name = 'Kalsilite-bearing Melilitite';
           reasons.push(
             `Normative kalsilite ${kp.toFixed(1)}% is present, indicating the kamafugite association (katungite, mafurite, ugandite).`
           );
         }
         break;
       }
-      // Leucitite: a potassic foidite in which leucite, not nepheline, is the
-      // dominant feldspathoid. Tested first so the reasons name one rock only.
-      if (lc > ne && lc > 10) {
-        result.name = kp > 0 ? 'Kalsilite-bearing Leucitite' : 'Leucitite';
+      if (cs > 0) {
+        result.name = lc > ne ? 'Melilite Leucitite' : 'Melilite Nephelinite';
         reasons.push(
-          `Normative leucite ${lc.toFixed(1)}% exceeds nepheline ${ne.toFixed(1)}%, so the dominant feldspathoid is leucite.`
+          `Normative larnite ${cs.toFixed(1)}% is present but below 10%, and ${lc > ne ? 'leucite' : 'nepheline'} is the dominant feldspathoid (Le Maitre 2002, p.39).`
         );
         break;
       }
-      // Le Bas (1989), quoted in Le Maitre (2002) p.36.
-      if (ne > 20) {
-        result.name = 'Nephelinite';
-        reasons.push(`Normative nepheline ${ne.toFixed(1)}% (> 20%), so nephelinite.`);
-      } else if (ne <= 20 && ab < 5) {
-        // Ab may be zero: the most undersaturated melanephelinites have no
-        // normative albite at all, and Le Bas's rule is simply Ab < 5.
-        result.name = 'Melanephelinite';
-        reasons.push(
-          `Normative nepheline ${ne.toFixed(1)}% (<= 20%) with albite ${ab.toFixed(1)}% (< 5%), so melanephelinite.`
-        );
-      }
+      nameNephelinitic();
       break;
     }
 

@@ -54,7 +54,7 @@ PHASES = {"Q": "quartz", "C": "corundum", "Or": "orthoclase", "Ab": "albite", "A
           "Mt": "magnetite", "Il": "ilmenite", "Ap": "apatite"}
 RARE_PHASES = {"Ac": "acmite", "Ns": "sodium metasilicate", "Ks": "potassium metasilicate",
                "Wo": "wollastonite", "Cs": "dicalcium silicate", "Kp": "kaliophilite",
-               "Hm": "hematite", "Cm": "chromite", "Ru": "rutile"}
+               "Hm": "hematite", "Cm": "chromite", "Ru": "rutile", "Tn": "titanite", "Pf": "perovskite"}
 print(f"\nCIPW: pyrolite normed {len(df)} analyses in {secs:.2f} s")
 print(f"{'phase':6}{'mean |diff|':>13}{'95th pct':>10}{'max':>8}   (wt%)")
 
@@ -80,7 +80,7 @@ def report(phases, label):
 
 report(PHASES, "the 13 common phases")
 print("Rarer phases (peralkaline, undersaturated and oxidized compositions):")
-report({**PHASES, **RARE_PHASES}, "all 22 phases")
+report({**PHASES, **RARE_PHASES}, "all 24 phases")
 
 
 def saturation(q, ol, ne):

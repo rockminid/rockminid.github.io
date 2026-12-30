@@ -235,6 +235,8 @@ export interface CIPWNorm {
   Mt?: number; // Magnetite
   Hm?: number; // Hematite
   Il?: number; // Ilmenite
+  Tn?: number; // Titanite
+  Pf?: number; // Perovskite
   Ru?: number; // Rutile
   Cm?: number; // Chromite
   Ap?: number; // Apatite

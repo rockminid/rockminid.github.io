@@ -446,7 +446,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['05', 'Stoichiometry, Indices & Data-Quality Flags', 'Mg#, ASI (A/CNK), A/NK, Fe-index, APFU, and the structured flag codes'],
     ['06', 'Total Alkali-Silica (TAS) Diagram', 'Le Bas (1986) field polygons, published vertices, and applicability limits'],
     ['07', 'TAS Sub-Root Names & Series Qualifiers', 'Le Maitre (2002) s.2.12.2 rules: basanite, hawaiite, K-series, peralkaline'],
-    ['08', 'CIPW Normative Mineralogy', 'Full 22-phase allocation order, desilication cascade, and mass balance'],
+    ['08', 'CIPW Normative Mineralogy', 'Full 25-phase allocation order, desilication cascade, and mass balance'],
     ['09', 'The Cation Norm', 'Cations per formula unit, normative plagioclase P, and colour index CI'],
     ['10', 'Irvine & Baragar (1971) Classification', 'Appendix III equations for Figs. 2, 3, 4, 6 and 7, implemented verbatim'],
     ['11', 'Ternary Systems & Projections', 'Eleven projections: AFM, ACF, QAPF, APF, pyroxene, feldspar, basalt, ultramafic'],
@@ -587,7 +587,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['TAS field and code', 'Le Bas root name plus its field code (B, O1, S2, U1, ...).'],
       ['TAS sub-root name', 'The refined IUGS name, e.g. Alkali Basalt, Basanite, Hawaiite, Trachydacite, Comenditic Rhyolite.'],
       ['Alkali affinity', 'Subalkaline, Alkaline or High-K, from the Irvine & Baragar Fig. 3 criterion.'],
-      ['CIPW norm', 'All 23 normative phases in wt%, plus normSum and silicaBalance.'],
+      ['CIPW norm', 'All 25 normative phases in wt%, plus normSum and silicaBalance.'],
       ['Differentiation index', 'Thornton & Tuttle (1960): Q + Or + Ab + Ne + Lc + Kp.'],
       ['Stoichiometry', 'Mg#, ASI (A/CNK), A/NK, Fe-index, total alkalis, silica saturation, alumina saturation.'],
       ['Top rocks / top minerals', 'Five ranked candidates each, with distance, analyte count and per-oxide contributions.'],
@@ -616,7 +616,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['Fields present', 'Basis reported', 'Behaviour'],
     [
       ['FeO and Fe2O3', 'FeO+Fe2O3', 'FeO* = FeO + 0.8998 x Fe2O3. Both values pass through unchanged to the norm.'],
-      ['FeO only', 'FeO', 'All iron treated as ferrous. No normative magnetite unless a split is requested.'],
+      ['FeO only', 'FeO', 'Read as total iron: split for the norm as for FeOT and flagged as estimated. An Fe2O3 entered as 0 is taken as measured and no split is made.'],
       ['Fe2O3 only', 'Fe2O3T', 'Read as total iron, the way XRF reports it: converted to FeO* by x 0.8998, then split as for FeOT and flagged as estimated.'],
       ['FeOT only', 'FeOT', 'Split into FeO and Fe2O3 using the Middlemost (1989) silica-dependent ratio, flagged as estimated.'],
       ['Fe2O3T only', 'Fe2O3T', 'Converted to FeO* by x 0.8998, then split as above.'],
@@ -636,8 +636,8 @@ export async function generateRockMinManualPDF(): Promise<void> {
     [
       ['< 45', 'Ultrabasic', '0.15'],
       ['45 - 52', 'Basalt / gabbro', '0.20'],
-      ['52 - 57', 'Basaltic andesite', '0.25'],
-      ['57 - 63', 'Andesite / diorite', '0.30'],
+      ['52 - 57', 'Basaltic andesite', '0.30'],
+      ['57 - 63', 'Andesite / diorite', '0.35'],
       ['63 - 69', 'Dacite / granodiorite', '0.40'],
       ['>= 69', 'Rhyolite / granite', '0.50']
     ],
@@ -729,7 +729,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['low-total', 'warning (error < 90)', 'Analytical total below 95 wt%. Unmeasured volatiles, light elements (F, Cl, B, Li), hydrous alteration, trace phases, or a defocused beam.'],
       ['high-total', 'warning (error > 110)', 'Analytical total above 105 wt%. Calibration drift, transcription error, or duplicate reporting of iron.'],
       ['iron-ambiguous', 'warning', 'A reported total iron value disagrees with FeO + 0.8998 x Fe2O3 by more than 2%. The measured components were used.'],
-      ['iron-split-estimated', 'info', 'Only total iron was reported; Fe2O3/FeO was estimated from silica content (Middlemost 1989) for the norm.'],
+      ['iron-split-estimated', 'info', 'Only total iron, or FeO without Fe2O3, was reported; Fe2O3/FeO was estimated from silica content (Middlemost 1989) for the norm.'],
       ['iron-missing', 'warning', 'No iron reported in any field. The norm, Mg# and the AFM projection will be unreliable.'],
       ['sparse-analysis', 'warning', 'Fewer than 8 of the 14 tracked major oxides were reported, so matching rests on fewer discriminating analytes.'],
       ['high-loi', 'warning', 'LOI above 3 wt%. Alteration may have mobilized alkalis, affecting TAS and the norm. The iron-missing, iron-split, sparse-analysis and high-loi flags are not raised on single minerals.'],
@@ -816,13 +816,14 @@ export async function generateRockMinManualPDF(): Promise<void> {
     ['Field', 'Rule as implemented', 'Resulting names'],
     [
       ['B (Basalt)', 'Normative nepheline present or absent', 'Alkali Basalt (ne > 0) / Subalkali Basalt (ne = 0, covering tholeiitic, MORB and high-alumina basalts)'],
-      ['U1 (Tephrite / Basanite)', 'Normative olivine above or below 10%', 'Basanite (ol > 10%) / Tephrite (ol < 10%)'],
+      ['U1 (Tephrite / Basanite)', 'Normative olivine above or below 10%', 'Basanite (ol > 10%) / Tephrite (ol < 10%), after nephelinites, melanephelinites and leucitites are taken out as in field F'],
       ['S1 (Trachybasalt)', 'Sodic if Na2O - 2 > K2O', 'Hawaiite (sodic) / Potassic Trachybasalt'],
       ['S2 (Basaltic Trachyandesite)', 'Same sodic test', 'Mugearite (sodic) / Shoshonite'],
       ['S3 (Trachyandesite)', 'Same sodic test', 'Benmoreite (sodic) / Latite'],
       ['T (Trachyte field)', '100 x Q / (Q + an + ab + or), normative', 'Trachyte (< 20%) / Trachydacite (> 20%)'],
-      ['F (Foidite)', 'Normative larnite above 10% (Le Maitre 2002, p.38), tested first', 'Melilitite; Kalsilite-bearing Melilitite when normative Kp is present (the kamafugite association)'],
-      ['F (Foidite)', 'Le Bas (1989), quoted in Le Maitre (2002) p.36', 'Nephelinite (ne > 20%); Melanephelinite (ne < 20% with ab < 5%); Leucitite where normative Lc exceeds Ne'],
+      ['F (Foidite)', 'Normative larnite above 10% (Le Maitre 2002, p.38), tested first', 'Melilitite; Potassic Melilitite when K2O > Na2O and K2O > 2%. Normative Kp is noted (the kamafugite association)'],
+      ['F (Foidite)', 'Normative larnite present but below 10% (Le Maitre 2002, p.39)', 'Melilite Nephelinite, or Melilite Leucitite where normative Lc exceeds Ne'],
+      ['F and U1', 'Le Bas (1989), quoted in Le Maitre (2002) p.36', 'Nephelinite (ne > 20%); Melanephelinite (ne < 20% with ab < 5%); Leucitite where normative Lc exceeds Ne'],
       ['R, T, Ph', 'Peralkaline index PI = molar (Na2O + K2O) / Al2O3 > 1', 'Peralkaline Rhyolite / Trachyte / Phonolite'],
       ['R and T, peralkaline', 'Macdonald (1974), Le Maitre (2002) Fig. 2.18: Al2O3 versus 1.33 x FeO* + 4.4', 'Comenditic (Al2O3 above the line) / Pantelleritic (below)']
     ],
@@ -852,7 +853,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   // ==================== SECTION 08: CIPW NORM ====================
   renderSectionHeader('08', 'CIPW Normative Mineralogy', 'Idealized anhydrous crystallization allocation, mass-conserving by construction');
   renderParagraph(
-    'The CIPW norm (Cross, Iddings, Pirsson & Washington 1902) converts a bulk chemical analysis into an idealized 1-atm anhydrous mineral assemblage, in the modern form described by Kelsey (1965) and Le Maitre (2002). RockMin ID implements 23 normative phases in a strict allocation order.'
+    'The CIPW norm (Cross, Iddings, Pirsson & Washington 1902) converts a bulk chemical analysis into an idealized 1-atm anhydrous mineral assemblage, in the modern form described by Kelsey (1965) and Le Maitre (2002). RockMin ID implements 25 normative phases in a strict allocation order.'
   );
 
   renderCallout(
@@ -868,10 +869,10 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('8.2 Allocation Order');
   renderWorkflowBoxes([
-    'Cc, Ap,\nCm, Il, Ru',
+    'Cc, Ap,\nCm, Il',
     'Or, Ab,\nAc, Ns, Ks',
     'Mt, Hm',
-    'An, C',
+    'An, C,\nTn, Ru',
     'Di, Wo,\nHy',
     'Desilication\nQ / Ne / Lc / Ol'
   ]);
@@ -882,8 +883,8 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['1', 'Calcite', 'Cc', 'CO2 + equimolar CaO, taken first so carbonate Ca never enters a silicate'],
       ['2', 'Apatite', 'Ap', 'All P2O5 with 3.3333 molar CaO, i.e. Ca5(PO4)3(OH); limited by available Ca'],
       ['3', 'Chromite', 'Cm', 'Cr2O3 with equimolar FeO (+MnO, NiO), FeCr2O4'],
-      ['4', 'Ilmenite', 'Il', 'TiO2 with equimolar FeO (+MnO, NiO), FeTiO3; TiO2 left over is rutile'],
-      ['5', 'Rutile', 'Ru', 'Any TiO2 left after ilmenite'],
+      ['4', 'Ilmenite', 'Il', 'TiO2 with equimolar FeO (+MnO, NiO), FeTiO3; TiO2 left over goes to titanite, then rutile'],
+      ['5', 'Rutile', 'Ru', 'Any TiO2 left after ilmenite and titanite'],
       ['6', 'Orthoclase', 'Or', '1 K2O + 1 Al2O3 + 6 SiO2 (= 2 KAlSi3O8)'],
       ['7', 'Albite', 'Ab', '1 Na2O + 1 Al2O3 + 6 SiO2 (= 2 NaAlSi3O8)'],
       ['8', 'Acmite', 'Ac', 'Excess Na2O beyond available Al2O3, taken with Fe2O3: NaFe3+Si2O6, 4 SiO2 per unit'],
@@ -899,9 +900,11 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['18', 'Olivine', 'Ol', 'From hypersthene during desilication, (Mg,Fe)2SiO4, 0.5 SiO2 per mafic mole'],
       ['19', 'Nepheline', 'Ne', 'From albite during desilication, NaAlSiO4, 2 SiO2 per Na2O unit'],
       ['20', 'Leucite', 'Lc', 'From orthoclase during desilication, KAlSi2O6, 4 SiO2 per K2O unit'],
-      ['21', 'Larnite', 'Cs', 'From wollastonite in strongly undersaturated rocks, Ca2SiO4'],
+      ['21', 'Larnite', 'Cs', 'From wollastonite and diopside in strongly undersaturated rocks, Ca2SiO4'],
       ['22', 'Kalsilite', 'Kp', 'From leucite at the extreme undersaturated end, KAlSiO4. Reached only by kamafugite-like compositions.'],
-      ['23', 'Quartz', 'Q', 'Free silica remaining after every silicate demand has been satisfied']
+      ['23', 'Titanite', 'Tn', 'TiO2 left after ilmenite, with the CaO left after anorthite, CaTiSiO5'],
+      ['24', 'Perovskite', 'Pf', 'From titanite during desilication, CaTiO3'],
+      ['25', 'Quartz', 'Q', 'Free silica remaining after every silicate demand has been satisfied']
     ],
     [10, 32, 12, 120]
   );
@@ -914,22 +917,23 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('8.3 The Silica Budget and the Desilication Cascade');
   renderParagraph(
-    'Silica demand is computed per unit of each provisional phase: Or 6, Ab 6, An 2, Ac 4, Ns 1, Ks 1, Di 2, Wo 1, Hy 1, Ne 2, Lc 4, and Ol 0.5 per mafic mole. If demand exceeds the available SiO2, phases are desilicated in the published order until the budget balances. Any surplus becomes quartz.'
+    'Silica demand is computed per unit of each provisional phase: Or 6, Ab 6, An 2, Ac 4, Ns 1, Ks 1, Di 2, Wo 1, Hy 1, Tn 1, Ne 2, Lc 4, and Ol 0.5 per mafic mole. If demand exceeds the available SiO2, phases are desilicated in the published order until the budget balances. Any surplus becomes quartz.'
   );
   renderTable(
     ['Step', 'Conversion', 'Silica released'],
     [
       ['a', 'Hypersthene -> olivine, 2 (Mg,Fe)SiO3 -> (Mg,Fe)2SiO4 + SiO2', '0.5 SiO2 per mafic mole'],
-      ['b', 'Albite -> nepheline, NaAlSi3O8 -> NaAlSiO4 + 2 SiO2', '4 SiO2 per Na2O unit'],
-      ['c', 'Orthoclase -> leucite, KAlSi3O8 -> KAlSi2O6 + SiO2', '2 SiO2 per K2O unit'],
-      ['d', 'Diopside -> wollastonite + olivine', '0.5 SiO2 per unit'],
+      ['b', 'Titanite -> perovskite, CaTiSiO5 -> CaTiO3 + SiO2', '1 SiO2 per unit'],
+      ['c', 'Albite -> nepheline, NaAlSi3O8 -> NaAlSiO4 + 2 SiO2', '4 SiO2 per Na2O unit'],
+      ['d', 'Orthoclase -> leucite, KAlSi3O8 -> KAlSi2O6 + SiO2', '2 SiO2 per K2O unit'],
       ['e', 'Wollastonite -> larnite, 2 CaSiO3 -> Ca2SiO4 + SiO2', '1 SiO2 per 2 Wo units'],
-      ['f', 'Leucite -> kalsilite, 2 KAlSi2O6 -> 2 KAlSiO4 + 2 SiO2', '2 SiO2 per K2O unit']
+      ['f', 'Diopside -> larnite + olivine, 2 CaMgSi2O6 -> Ca2SiO4 + Mg2SiO4 + 2 SiO2', '1 SiO2 per unit'],
+      ['g', 'Leucite -> kalsilite, 2 KAlSi2O6 -> 2 KAlSiO4 + 2 SiO2', '2 SiO2 per K2O unit']
     ],
     [14, 106, 54]
   );
   renderParagraph(
-    'Step (e) exists because Le Maitre (2002) p.38 uses normative larnite above 10% to separate melilitites from foidites. If a deficit still remains after step (e), it is reported as silicaBalance rather than being absorbed silently.'
+    'The order follows the published procedure (Kelsey 1965; Stuckless 1983, USGS Open-File Report 83-913). Diopside goes straight to larnite and olivine: turning it into wollastonite first, as earlier versions did, understates larnite. Larnite matters because Le Maitre (2002) p.38 uses more than 10% of it to separate melilitites from foidites. If a deficit still remains after step (g), it is reported as silicaBalance rather than being absorbed silently.'
   );
 
   renderSubheader('8.4 Normative Indices');
@@ -961,6 +965,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Ol', '(Mg,Fe)2SiO4', '3'],
       ['Mt / Hm', 'Fe3O4 / Fe2O3', '3 / 2'],
       ['Il / Ru', 'FeTiO3 / TiO2', '2 / 1'],
+      ['Tn / Pf', 'CaTiSiO5 / CaTiO3', '3 / 2'],
       ['Cm', 'FeCr2O4', '3'],
       ['Ap', 'Ca5(PO4)3', '8'],
       ['Cc', 'CaCO3', '2']
@@ -1603,6 +1608,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'Le Maitre, R. W. (Ed.). (2002). Igneous Rocks: A Classification and Glossary of Terms (2nd ed.). Cambridge University Press. [Fig. 2.15 TAS vertices; s.2.12.2 sub-root rules; Fig. 2.17 K-series; Fig. 2.18 comendite/pantellerite]',
     'Macdonald, R. (1974). Nomenclature and petrochemistry of the peralkaline oversaturated extrusive rocks. Bulletin Volcanologique, 38(2), 498-516. [Comenditic vs pantelleritic]',
     'Middlemost, E. A. K. (1989). Iron oxidation ratios, norms and the classification of volcanic rocks. Chemical Geology, 77(1), 19-26. [Silica-dependent Fe2O3/FeO ratios]',
+    'Stuckless, J. S. (1983). A program in Hewlett-Packard BASIC for calculation of CIPW normative minerals. U.S. Geological Survey Open-File Report 83-913. [Order of the desilication steps]',
     'Middlemost, E. A. K. (1994). Naming materials in the magma/igneous rock system. Earth-Science Reviews, 37(3-4), 215-224. [Plutonic TAS equivalents]',
     'Miyashiro, A. (1978). Nature of alkalic rock series. Contributions to Mineralogy and Petrology, 66(1), 91-104.',
     'Morimoto, N., et al. (1988). Nomenclature of pyroxenes. American Mineralogist, 73(9-10), 1123-1133. [Pyroxene quadrilateral]',
