@@ -256,8 +256,15 @@ export interface StructuralFormula {
   text: string;
 }
 
+const specCache = new Map<string, StructureSpec | undefined>();
 /** Looks up the structural expectations for a reference. */
 export function structureSpecFor(name: string, group?: string): StructureSpec | undefined {
+  const key = `${name}|${group}`;
+  if (!specCache.has(key)) specCache.set(key, findSpec(name, group));
+  return specCache.get(key);
+}
+
+function findSpec(name: string, group?: string): StructureSpec | undefined {
   const n = name.toLowerCase().trim();
   if (STRUCTURE_SPECS[n]) return STRUCTURE_SPECS[n];
   // The species first, then the whole name: "Pigeonite (Low-Ca Clinopyroxene)" is a

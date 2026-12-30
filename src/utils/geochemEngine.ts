@@ -27,7 +27,7 @@ import { resolveIron, suggestedFe2O3FeORatio } from './iron';
 import { calculateCIPWNorm, differentiationIndex, normativeAn, silicaSaturation } from './cipw';
 import { classifyTAS, tasApplicability, irvineBaragarBoundary } from './tas';
 import { refineTASName, highMgVolcanicName, SubRootResult } from './tasSubRoot';
-import { structureSpecFor, structuralFormula, endMembers } from './mineralStoichiometry';
+import { structureSpecFor, structuralFormula, endMembers, StructuralFormula, StructureSpec } from './mineralStoichiometry';
 
 export { resolveIron, suggestedFe2O3FeORatio } from './iron';
 export { calculateCIPWNorm, normToPercent, CIPW_PHASE_ORDER, differentiationIndex, normativeAn } from './cipw';
@@ -366,7 +366,8 @@ function volatileFreeReference(ref: RockReference): OxideComposition {
  */
 function scoreRock(
   sample: OxideComposition,
-  ref: RockReference
+  ref: RockReference,
+  tasField: string
 ): {
   distance: number;
   similarity: number;
@@ -445,9 +446,7 @@ function scoreRock(
   const distance = totalWeight > 0 ? Math.sqrt(sumWeightedSq / totalWeight) : Infinity;
   let similarity = similarityFromDistance(distance, 3.0);
 
-  const sampleAlk = (sample.Na2O || 0) + (sample.K2O || 0);
-  const tas = classifyTAS(sample.SiO2 || 0, sampleAlk);
-  if (ref.tasField && tas.field.toLowerCase().includes(ref.tasField.toLowerCase())) {
+  if (ref.tasField && tasField.toLowerCase().includes(ref.tasField.toLowerCase())) {
     // A small agreement bonus, capped at 99 so it can never manufacture a
     // perfect score — but it must never LOWER one either. Written as a plain
     // `min(99, s + 3)` the cap bites above s = 96, so a near-perfect match
@@ -456,7 +455,7 @@ function scoreRock(
     // composition came out below 100. Taking the max keeps the bonus
     // one-directional.
     similarity = Math.max(similarity, Math.min(99, similarity + 3));
-    criteria.push(`Consistent with TAS field "${tas.field}"`);
+    criteria.push(`Consistent with TAS field "${tasField}"`);
   }
 
   contributions.sort((a, b) => b.contribution - a.contribution);
@@ -491,7 +490,9 @@ function scoreRock(
 function scoreMineral(
   sample: OxideComposition,
   mineral: MineralReference,
-  sampleAnhydrousTotal: number
+  sampleAnhydrousTotal: number,
+  /** Formulae of this sample already worked out, by structure: many references share one. */
+  formulae: Map<StructureSpec, StructuralFormula>
 ): {
   distance: number;
   similarity: number;
@@ -568,7 +569,8 @@ function scoreMineral(
   let similarity: number;
 
   if (spec) {
-    structural = structuralFormula(sample, spec);
+    structural = formulae.get(spec);
+    if (!structural) formulae.set(spec, (structural = structuralFormula(sample, spec)));
     structuralFit = structural.fit;
     similarity = 100 * Math.pow(structuralFit, 0.7) * Math.pow(Math.max(compositional, 1e-6), 0.3);
 
@@ -710,8 +712,9 @@ export function identifyGeochemicalSample(
   const rockLibrary = [...ROCKS_DATASET, ...getGeorocRocks()];
   const mineralLibrary = [...MINERALS_DATASET, ...getGeorocMinerals()];
 
+  const defaultTasField = classifyTAS(sio2, totalAlkalis).field;
   const rockScores: MatchScore[] = rockLibrary.map((ref) => {
-    const s = scoreRock(normalized, ref);
+    const s = scoreRock(normalized, ref, defaultTasField);
     return {
       reference: ref,
       type: 'rock' as const,
@@ -765,8 +768,9 @@ export function identifyGeochemicalSample(
     }
   }
 
+  const formulae = new Map<StructureSpec, StructuralFormula>();
   let mineralScores = mineralLibrary.map((ref) => {
-    const s = scoreMineral(normalized, ref, inputAnhydrousTotal);
+    const s = scoreMineral(normalized, ref, inputAnhydrousTotal, formulae);
     return {
       reference: ref,
       type: 'mineral' as const,
