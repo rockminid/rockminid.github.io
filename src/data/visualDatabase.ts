@@ -1,5 +1,4 @@
 import { MineralReference, RockReference } from '../types/geochem';
-import { getDatabaseRefs } from './externalDatabases';
 
 export interface VisualSpecimenData {
   formula: string;
@@ -861,7 +860,6 @@ export const VISUAL_DATA_MAP: Record<string, VisualSpecimenData> = {
  */
 export function getEnrichedRock(rock: RockReference): RockReference {
   const visual = VISUAL_DATA_MAP[rock.id];
-  const dbRefs = rock.databaseRefs || getDatabaseRefs(rock.id, rock.name);
   return {
     ...rock,
     formula: visual?.formula || rock.formula || rock.keyMinerals.join(' + '),
@@ -870,7 +868,6 @@ export function getEnrichedRock(rock: RockReference): RockReference {
       `${rock.name} is classified under ${rock.category} lithology.`,
       ...(rock.keyMinerals.length ? [`Characteristic key minerals include ${rock.keyMinerals.slice(0, 3).join(', ')}.`] : []),
     ],
-    databaseRefs: dbRefs,
   };
 }
 
@@ -879,7 +876,6 @@ export function getEnrichedRock(rock: RockReference): RockReference {
  */
 export function getEnrichedMineral(mineral: MineralReference): MineralReference {
   const visual = VISUAL_DATA_MAP[mineral.id];
-  const dbRefs = mineral.databaseRefs || getDatabaseRefs(mineral.id, mineral.name);
   return {
     ...mineral,
     formula: visual?.formula || mineral.formula,
@@ -889,7 +885,6 @@ export function getEnrichedMineral(mineral: MineralReference): MineralReference 
       `Standard chemical formula is ${mineral.formula}.`,
       mineral.solidSolution ? `Exhibits solid solution series: ${mineral.solidSolution}.` : mineral.description,
     ],
-    databaseRefs: dbRefs,
   };
 }
 

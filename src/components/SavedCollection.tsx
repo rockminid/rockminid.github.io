@@ -408,7 +408,6 @@ export const SavedCollection: React.FC<SavedCollectionProps> = ({ onLoadSampleTo
                 {/* Database Quick Cross-references */}
                 <DatabaseReferencesCard
                   name={sample.identifiedAs || sample.identifiedName || sample.name}
-                  databaseRefs={sample.databaseRefs}
                   isRock={(sample.type || sample.sampleType) === 'rock'}
                   compact={true}
                 />

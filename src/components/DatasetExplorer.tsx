@@ -295,7 +295,6 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({ onSelectCompos
                   {/* Compact Database References (Mindat, Webmineral, RRUFF, EarthChem) */}
                   <DatabaseReferencesCard
                     name={item.name}
-                    databaseRefs={item.databaseRefs}
                     isRock={isRock}
                     compact={true}
                   />

@@ -561,7 +561,6 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
           confidence={bestMatch.similarity}
           oxides={oxides}
           elements={{ ...elements, ...traceToSaved(trace) }}
-          databaseRefs={enrichedBest.databaseRefs}
         />
       )}
 
@@ -1626,7 +1625,6 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
                 {/* External database links */}
                 <DatabaseReferencesCard
                   name={enrichedBest.name}
-                  databaseRefs={enrichedBest.databaseRefs}
                   isRock={isRock}
                 />
               </div>

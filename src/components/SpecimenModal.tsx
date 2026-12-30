@@ -200,7 +200,6 @@ export const SpecimenModal: React.FC<SpecimenModalProps> = ({
           {/* Database References (Mindat, Webmineral, RRUFF, EarthChem) */}
           <DatabaseReferencesCard
             name={enriched.name}
-            databaseRefs={enriched.databaseRefs}
             isRock={isRock}
           />
 

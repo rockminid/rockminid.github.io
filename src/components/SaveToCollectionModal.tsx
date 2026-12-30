@@ -12,7 +12,7 @@ import {
   AlertCircle,
   ExternalLink,
 } from 'lucide-react';
-import { OxideComposition, ElementComposition, DatabaseReferences, SavedSample } from '../types/geochem';
+import { OxideComposition, ElementComposition, SavedSample } from '../types/geochem';
 import { useAuth } from '../context/AuthContext';
 import { saveSampleToCollection } from '../services/collectionService';
 import { useDialogKeys } from '../hooks/useDialogKeys';
@@ -26,7 +26,6 @@ interface SaveToCollectionModalProps {
   confidence: number;
   oxides: OxideComposition;
   elements: ElementComposition;
-  databaseRefs?: DatabaseReferences;
   onSavedSuccess?: (savedItem: SavedSample) => void;
 }
 
@@ -52,7 +51,6 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
   confidence,
   oxides,
   elements,
-  databaseRefs,
   onSavedSuccess,
 }) => {
   const { user, cloudEnabled } = useAuth();
@@ -104,7 +102,6 @@ export const SaveToCollectionModal: React.FC<SaveToCollectionModalProps> = ({
         elements: { ...elements },
         notes: notes.trim(),
         tags: tags,
-        databaseRefs: databaseRefs,
       };
 
       const saved = await saveSampleToCollection(samplePayload, user);

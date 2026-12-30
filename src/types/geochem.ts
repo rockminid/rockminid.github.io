@@ -81,17 +81,14 @@ export interface SampleInput {
 
 export interface DatabaseReferences {
   mindatId?: string;
-  mindatUrl?: string;
-  webmineralUrl?: string;
+  mindatUrl: string;
+  webmineralUrl: string;
   danaClassification?: string;
   strunzClassification?: string;
-  rruffId?: string;
-  rruffUrl?: string;
+  rruffUrl: string;
   rruffSpaceGroup?: string;
   rruffCellParameters?: string;
-  earthChemUrl?: string;
   earthchemSetting?: string;
-  georocUrl?: string;
   imaSymbol?: string;
   typeLocality?: string;
 }
@@ -130,7 +127,6 @@ export interface RockReference {
   formula?: string;
   typicalOccurrence?: string;
   geologicalFacts?: string[];
-  databaseRefs?: DatabaseReferences;
 }
 
 export type MineralGroup =
@@ -175,7 +171,6 @@ export interface MineralReference {
   opticalCharacteristics?: string;
   typicalOccurrence?: string;
   geologicalFacts?: string[];
-  databaseRefs?: DatabaseReferences;
 }
 
 export interface MatchScore {
@@ -379,7 +374,6 @@ export interface SavedSample {
   alkaliAffinity?: string;
   notes?: string;
   tags?: string[];
-  databaseRefs?: DatabaseReferences;
   isSynced?: boolean;
   syncedToCloud?: boolean;
   /** Local only: the server has confirmed holding this sample. Never uploaded. */

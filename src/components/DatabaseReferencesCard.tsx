@@ -1,26 +1,23 @@
 import React from 'react';
 import { ExternalLink, Database, Globe, Compass, Atom, Layers } from 'lucide-react';
-import { DatabaseReferences } from '../types/geochem';
+import { getDatabaseRefs } from '../data/externalDatabases';
+
+const EARTHCHEM_URL = 'https://www.earthchem.org/petdb';
+const GEOROC_URL = 'https://georoc.eu/';
 
 interface DatabaseReferencesCardProps {
   name: string;
-  databaseRefs?: DatabaseReferences;
   isRock?: boolean;
   compact?: boolean;
 }
 
 export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
   name,
-  databaseRefs,
   isRock = false,
   compact = false,
 }) => {
-  const queryName = encodeURIComponent(name);
-  const mindatUrl = databaseRefs?.mindatUrl || `https://www.mindat.org/search.php?search=${queryName}`;
-  const webmineralUrl = databaseRefs?.webmineralUrl || `https://webmineral.com/search/search.php?sa=Search&q=${queryName}`;
-  const rruffUrl = databaseRefs?.rruffUrl || `https://rruff.info/${queryName}`;
-  const earthChemUrl = databaseRefs?.earthChemUrl || `https://search.earthchem.org/?query=${queryName}`;
-  const georocUrl = databaseRefs?.georocUrl || 'https://georoc.eu/';
+  const databaseRefs = getDatabaseRefs(name);
+  const { mindatUrl, webmineralUrl, rruffUrl } = databaseRefs;
 
   if (compact) {
     return (
@@ -37,7 +34,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
           title={`View ${name} on Mindat.org`}
         >
           <span>Mindat</span>
-          {databaseRefs?.mindatId && <span className="text-blue-400 font-bold">#{databaseRefs.mindatId}</span>}
+          {databaseRefs.mindatId && <span className="text-blue-400 font-bold">#{databaseRefs.mindatId}</span>}
           <ExternalLink className="w-2.5 h-2.5" />
         </a>
 
@@ -61,18 +58,17 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
               title={`View ${name} Raman & XRD spectra on RRUFF`}
             >
               <span>RRUFF</span>
-              {databaseRefs?.rruffId && <span className="text-purple-400 font-bold">{databaseRefs.rruffId}</span>}
               <ExternalLink className="w-2.5 h-2.5" />
             </a>
           </>
         )}
 
         <a
-          href={earthChemUrl}
+          href={EARTHCHEM_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/60 text-amber-300 border border-amber-800/50 hover:bg-amber-900/60 transition-colors"
-          title={`View ${name} geochemical datasets on EarthChem / PetDB`}
+          title="Open EarthChem / PetDB"
         >
           <span>EarthChem</span>
           <ExternalLink className="w-2.5 h-2.5" />
@@ -106,7 +102,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
                 <Globe className="w-3.5 h-3.5" />
                 Mindat.org
               </span>
-              {databaseRefs?.mindatId && (
+              {databaseRefs.mindatId && (
                 <span className="px-1.5 py-px bg-blue-950 text-blue-300 text-[10px] rounded font-mono border border-blue-800/50">
                   ID: #{databaseRefs.mindatId}
                 </span>
@@ -115,13 +111,13 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
             <p className="text-[11px] text-stone-400 leading-relaxed mb-2">
               World&apos;s leading open database for minerals, localities, crystal optics, and peer-reviewed IMA status.
             </p>
-            {databaseRefs?.imaSymbol && (
+            {databaseRefs.imaSymbol && (
               <div className="text-[10px] text-stone-400 mb-1">
                 <span className="text-stone-500 font-medium">IMA Symbol:</span>{' '}
                 <span className="font-mono text-stone-200 font-bold">{databaseRefs.imaSymbol}</span>
               </div>
             )}
-            {databaseRefs?.typeLocality && (
+            {databaseRefs.typeLocality && (
               <div className="text-[10px] text-stone-400 truncate mb-1">
                 <span className="text-stone-500 font-medium">Classic Locality:</span>{' '}
                 <span className="text-stone-300">{databaseRefs.typeLocality}</span>
@@ -152,13 +148,13 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
               <p className="text-[11px] text-stone-400 leading-relaxed mb-2">
                 Standard mineral taxonomy referencing both Dana System of Mineralogy and Strunz Classifications.
               </p>
-              {databaseRefs?.danaClassification && (
+              {databaseRefs.danaClassification && (
                 <div className="text-[10px] text-stone-400 mb-1">
                   <span className="text-stone-500 font-medium">Dana Class:</span>{' '}
                   <span className="font-mono text-emerald-300">{databaseRefs.danaClassification}</span>
                 </div>
               )}
-              {databaseRefs?.strunzClassification && (
+              {databaseRefs.strunzClassification && (
                 <div className="text-[10px] text-stone-400 mb-1">
                   <span className="text-stone-500 font-medium">Strunz Code:</span>{' '}
                   <span className="font-mono text-emerald-300">{databaseRefs.strunzClassification}</span>
@@ -193,7 +189,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
               </div>
             </div>
             <a
-              href={georocUrl}
+              href={GEOROC_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 pt-2 border-t border-stone-800/60"
@@ -213,22 +209,17 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
                   <Atom className="w-3.5 h-3.5" />
                   RRUFF Project
                 </span>
-                {databaseRefs?.rruffId && (
-                  <span className="px-1.5 py-px bg-purple-950 text-purple-300 text-[10px] rounded font-mono border border-purple-800/50">
-                    Sample: {databaseRefs.rruffId}
-                  </span>
-                )}
               </div>
               <p className="text-[11px] text-stone-400 leading-relaxed mb-2">
                 University of Arizona definitive spectral library containing unoriented single-crystal Raman, infrared &amp; X-ray diffraction.
               </p>
-              {databaseRefs?.rruffSpaceGroup && (
+              {databaseRefs.rruffSpaceGroup && (
                 <div className="text-[10px] text-stone-400 mb-1">
                   <span className="text-stone-500 font-medium">Space Group:</span>{' '}
                   <span className="font-mono text-purple-300 font-bold">{databaseRefs.rruffSpaceGroup}</span>
                 </div>
               )}
-              {databaseRefs?.rruffCellParameters && (
+              {databaseRefs.rruffCellParameters && (
                 <div className="text-[10px] text-stone-400 font-mono text-[10px] text-stone-300 mb-1 truncate">
                   {databaseRefs.rruffCellParameters}
                 </div>
@@ -258,7 +249,7 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
             <p className="text-[11px] text-stone-400 leading-relaxed mb-2">
               Interdisciplinary Earth Data Alliance (IEDA) global geochemical repository curated by Columbia University.
             </p>
-            {databaseRefs?.earthchemSetting && (
+            {databaseRefs.earthchemSetting && (
               <div className="text-[10px] text-stone-400 mb-1">
                 <span className="text-stone-500 font-medium">Tectonic Environment:</span>{' '}
                 <span className="text-amber-200/90">{databaseRefs.earthchemSetting}</span>
@@ -266,12 +257,12 @@ export const DatabaseReferencesCard: React.FC<DatabaseReferencesCardProps> = ({
             )}
           </div>
           <a
-            href={earthChemUrl}
+            href={EARTHCHEM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 pt-2 border-t border-stone-800/60"
           >
-            <span>Search EarthChem Data</span>
+            <span>Open EarthChem / PetDB</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
