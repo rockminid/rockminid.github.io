@@ -139,6 +139,8 @@ const anhydrousIdeal = new WeakMap<MineralReference, { measured: Ideal; totalIro
  * The reference on the same volatile-free basis as the sample, cached. For a sample
  * without both FeO and Fe2O3 the reference's iron is recast as FeO too: a microprobe
  * magnetite (FeO 93) otherwise lay 62 wt% from its own reference (FeO 31, Fe2O3 69).
+ * The reverse holds too: a GEOROC titanomagnetite, known by its total iron, is compared with
+ * the total iron of a sample that gives both.
  */
 function idealVolatileFree(mineral: MineralReference, totalIron: boolean): Ideal {
   let v = anhydrousIdeal.get(mineral);
@@ -488,7 +490,9 @@ function scoreRock(
  * matches for a whole-rock basalt.
  */
 function scoreMineral(
-  sample: OxideComposition,
+  measured: OxideComposition,
+  /** The same analysis with its iron as total FeO. */
+  asTotalIron: OxideComposition,
   mineral: MineralReference,
   sampleAnhydrousTotal: number,
   /** Formulae of this sample already worked out, by structure: many references share one. */
@@ -515,7 +519,8 @@ function scoreMineral(
   // Compare like with like: the sample has been made volatile-free, so the
   // reference is too. A calcite reference of CaO 56 + CO2 44 against a
   // measured calcite (CaO 100 once volatile-free) otherwise never matched.
-  const totalIron = !(sample.FeO && sample.Fe2O3);
+  const totalIron = !(measured.FeO && measured.Fe2O3) || IRON_TOTALS.some((k) => mineral.idealOxides[k]);
+  const sample = totalIron ? asTotalIron : measured;
   const ideal = idealVolatileFree(mineral, totalIron);
   const totalFactor = totalAgreement(sampleAnhydrousTotal, ideal.total);
   for (const [oxide, idealVal] of Object.entries(ideal.oxides)) {
@@ -570,7 +575,7 @@ function scoreMineral(
 
   if (spec) {
     structural = formulae.get(spec);
-    if (!structural) formulae.set(spec, (structural = structuralFormula(sample, spec)));
+    if (!structural) formulae.set(spec, (structural = structuralFormula(measured, spec)));
     structuralFit = structural.fit;
     similarity = 100 * Math.pow(structuralFit, 0.7) * Math.pow(Math.max(compositional, 1e-6), 0.3);
 
@@ -769,8 +774,9 @@ export function identifyGeochemicalSample(
   }
 
   const formulae = new Map<StructureSpec, StructuralFormula>();
+  const asTotalIron = normalizeOxides(ironAsFeO(input), true).normalized;
   let mineralScores = mineralLibrary.map((ref) => {
-    const s = scoreMineral(normalized, ref, inputAnhydrousTotal, formulae);
+    const s = scoreMineral(normalized, asTotalIron, ref, inputAnhydrousTotal, formulae);
     return {
       reference: ref,
       type: 'mineral' as const,
@@ -814,10 +820,20 @@ export function identifyGeochemicalSample(
   // Silicates and oxides hold next to no phosphorus; a basalt has 0.1-0.5 wt% P2O5, in its
   // apatite. A rock must be a real alternative, though: quartz with 0.2% P2O5 is still quartz.
   // On held-out GEOROC data this took rocks read as minerals from 63 to 21 per 1000.
+  // From 1% the phosphorus is decisive by itself.
   const rockPhosphorus =
     (normalized.P2O5 ?? 0) >= 0.1 &&
-    (topRock?.similarity ?? 0) >= 0.5 * (topMineral?.similarity ?? 0) &&
+    ((normalized.P2O5 ?? 0) >= 1 || (topRock?.similarity ?? 0) >= 0.5 * (topMineral?.similarity ?? 0)) &&
     !(topMineral?.reference as MineralReference | undefined)?.idealOxides.P2O5;
+  // A rock below 70% SiO2 has mafic minerals: of 5,317 GEOROC rocks one, itself a feldspar,
+  // had under 1.5% Fe + Mg + Ti + Mn oxides. Without them a feldspar or feldspathoid is just
+  // that, even when its cation total is off.
+  const feldspathic =
+    (topMineral?.reference as MineralReference | undefined)?.group === 'Tectosilicate' &&
+    sio2 < 70 &&
+    feot + mgo + (normalized.TiO2 ?? 0) + (normalized.MnO ?? 0) < 1 &&
+    topMineralFit >= 0.2;
+  const rockSimilarity = topRock?.similarity ?? 0;
   let inferredType: SampleType = sampleType;
   let bestOverall: MatchScore = topRock;
 
@@ -825,7 +841,10 @@ export function identifyGeochemicalSample(
     bestOverall = topMineral;
   } else if (sampleType === 'whole_rock' || sampleType === 'glass' || sampleType === 'melt_inclusion') {
     bestOverall = topRock;
-  } else if (topMineral && !rockPhosphorus && topMineralFit >= 0.75 && topMineral.similarity >= (topRock?.similarity ?? 0)) {
+  } else if (
+    topMineral && !rockPhosphorus &&
+    (feldspathic || (topMineralFit >= 0.75 && topMineral.similarity >= rockSimilarity))
+  ) {
     // Normalizes cleanly to a mineral formula and scores at least as well as
     // the best rock, so treat it as a mineral grain. This used to allow the
     // mineral to trail the rock by 12 points; on held-out GEOROC data that
@@ -833,7 +852,7 @@ export function identifyGeochemicalSample(
     // mica) for a gain of under 1% in minerals recognized.
     bestOverall = topMineral;
     inferredType = 'mineral';
-  } else if (topMineral && topMineral.similarity >= 60 && (topRock?.similarity ?? 0) < 30) {
+  } else if (topMineral && topMineral.similarity >= 40 && topMineral.similarity >= 2 * rockSimilarity && rockSimilarity < 30) {
     // No rock in the library is anywhere near, but a mineral is. This covers minerals
     // without a formula test (pyrite, barite, gypsum) or with a looser fit (epidote,
     // staurolite), which used to be reported as a basalt of similarity 0.

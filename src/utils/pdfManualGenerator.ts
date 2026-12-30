@@ -1157,21 +1157,21 @@ export async function generateRockMinManualPDF(): Promise<void> {
     'blue'
   );
   renderParagraph(
-    'Required occupancies matter. A mica without interlayer K is not a mica however well its cation total adds up, and an apatite without P is not an apatite. Without those requirements, loose-tolerance groups such as amphibole and mica act as catch-alls and a whole-rock analysis "fits" them. Garnet and pyroxene also have an upper limit for K, because an iron-rich biotite gives 8 cations on 12 oxygens, as a garnet does.'
+    'Required occupancies matter. A mica without interlayer K is not a mica however well its cation total adds up, and an apatite without P is not an apatite. Without those requirements, loose-tolerance groups such as amphibole and mica act as catch-alls and a whole-rock analysis "fits" them. Upper limits matter as much: an iron-rich biotite gives 8 cations on 12 oxygens, as a garnet does, and many andesites and trachytes give 5 on 8, as a feldspar does. The K, Na, Mg, Ti, Ca and Cr limits below lie beyond the 99th percentile of labelled GEOROC analyses of each mineral (300 per group) or close to it, and inside the range of rocks. Exceeding one multiplies the fit by (limit/have)^2.'
   );
 
   renderSubheader('12.2 Oxygen Bases and Ideal Cation Totals');
   renderTable(
     ['Group', 'Oxygens', 'Ideal cations', 'Tolerance', 'Required occupancy'],
     [
-      ['Olivine', '4', '3', '0.06', 'Mg + Fe2+ + Mn >= 1.5'],
-      ['Garnet', '12', '8', '0.15', 'Si alone tetrahedral 2.85-3.15; K <= 0.1; Fe3+ by charge balance; andradite Ca >= 1.5'],
+      ['Olivine', '4', '3', '0.06', 'Mg + Fe2+ + Mn >= 1.5; Al <= 0.04, Ca <= 0.1'],
+      ['Garnet', '12', '8', '0.15', 'Si alone tetrahedral 2.85-3.15 (andradite 2.5-3.15, Ca >= 1.5); Al + Cr + Fe3+ + Ti >= 1.6; Na <= 0.15, K <= 0.03; Fe3+ by charge balance'],
       ['Zircon', '4', '2', '0.08', '-'],
       ['Titanite', '5', '3', '0.12', 'Ca >= 0.7 and Ti >= 0.5'],
-      ['Pyroxene (cpx / opx)', '6', '4', '0.08', 'Si + Al tetrahedral 1.90-2.10; K <= 0.05; orthopyroxene Ca <= 0.2; Fe3+ by charge balance'],
+      ['Pyroxene (cpx / opx)', '6', '4', '0.08', 'Si + Al tetrahedral 1.90-2.10; K <= 0.02; orthopyroxene Ca <= 0.2; Fe3+ by charge balance'],
       ['Augite / pigeonite / aegirine', '6', '4', '0.08', 'Ca >= 0.4 / Ca >= 0.1 / Na >= 0.5'],
       ['Jadeite / omphacite', '6', '4', '0.08-0.10', 'Na >= 0.6 / 0.3; Al fills T after Si (2 sites)'],
-      ['Amphibole', '23', '15.5', '0.70', 'Ca + Na + K >= 1.2; tetrahedral 7.4-8.4'],
+      ['Amphibole', '23', '15.5', '0.70', 'Ca + Na + K >= 1.2; tetrahedral 7.4-8.4; this and the rows below except cummingtonite: Si to Mn <= 13.55, Ca <= 2.1, Cr <= 0.4'],
       ['Hornblende', '23', '15.5', '0.70', 'Ca >= 1.2'],
       ['Kaersutite', '23', '15.5', '0.70', 'Ca >= 1.2 and Ti >= 0.2'],
       ['Tremolite / actinolite', '23', '15', '0.50', 'Ca >= 1.5; Si + Al tetrahedral 7.4-8.4'],
@@ -1179,9 +1179,9 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Richterite / arfvedsonite', '23', '15.5', '0.70', 'Na >= 1.0 / 1.5'],
       ['Glaucophane', '23', '15', '0.50', 'Na >= 1.5, Mg + Fe2+ >= 2.5; Al fills T after Si (8 sites)'],
       ['Riebeckite', '23', '15', '0.50', 'Na >= 1.5; Fe3+ by charge balance; Al fills T after Si (8 sites)'],
-      ['Cummingtonite / anthophyllite', '23', '15', '0.50', 'Mg + Fe2+ >= 5'],
-      ['Feldspar', '8', '5', '0.07', 'Na + K + Ca + Ba >= 0.7; tetrahedral 3.9-4.1'],
-      ['Plagioclase', '8', '5', '0.07', 'Na + Ca >= 0.7'],
+      ['Cummingtonite / anthophyllite', '23', '15', '0.50', 'Mg + Fe2+ >= 5, Ca <= 0.35, K <= 0.1; cummingtonite Al <= 1'],
+      ['Feldspar', '8', '5', '0.10', 'Na + K + Ca + Ba >= 0.7; tetrahedral 3.9-4.1; Fe <= 0.12, Mg <= 0.05, Ti <= 0.012'],
+      ['Plagioclase', '8', '5', '0.10', 'Na + Ca >= 0.7; Fe, Mg and Ti as above'],
       ['Quartz', '2', '1', '0.04', '-'],
       ['Nepheline / kalsilite', '4', '3', '0.15', 'Na + K >= 0.6 / K >= 0.6'],
       ['Leucite', '6', '4', '0.10', 'K >= 0.5'],
@@ -1190,7 +1190,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Muscovite / sericite / paragonite', '22', '14', '0.80', 'K (paragonite: Na) >= 1.0, Al >= 4.0, Ca <= 0.5'],
       ['Pyrophyllite', '22', '12', '0.40', 'Al >= 3 and K <= 0.3'],
       ['Spinel / chromite / magnetite', '4', '3', '0.10-0.12', '-'],
-      ['Ilmenite', '3', '2', '0.07', '-'],
+      ['Ilmenite', '3', '2', '0.07', 'Ti >= 0.3; Fe3+ by charge balance'],
       ['Rutile', '2', '1', '0.05', '-'],
       ['Hematite', '3', '2', '0.07', '-'],
       ['Perovskite', '3', '2', '0.10', 'Ca >= 0.5'],
@@ -1200,8 +1200,8 @@ export async function generateRockMinManualPDF(): Promise<void> {
       ['Dolomite / ankerite', '2', '2', '0.10', 'Ca >= 0.7 and Mg + Fe2+ >= 0.5'],
       ['Kaolinite / serpentine / talc / chlorite', '7 / 7 / 11 / 14', '4 / 5 / 7 / 10', '0.15-0.40', 'Anhydrous oxygen basis'],
       ['Kyanite group / staurolite', '5 / 23.5', '3 / 15', '0.08 / 0.60', 'Al >= 1.7 / 8'],
-      ['Cordierite', '18', '11', '0.30', 'Mg + Fe2+ >= 1.4'],
-      ['Melilite, epidote, lawsonite, prehnite', '7 / 12.5 / 8 / 11', '5 / 8 / 5 / 7', '0.15-0.30', 'Ca required; melilite Ti <= 0.1'],
+      ['Cordierite', '18', '11', '0.30', 'Mg + Fe2+ >= 1.4, Al >= 3, Ca <= 0.2'],
+      ['Melilite, epidote, lawsonite, prehnite', '7 / 12.5 / 8 / 11', '5 / 8 / 5 / 7', '0.10-0.30', 'Ca required; melilite Ti <= 0.1; epidote and lawsonite nearly free of Mg, Na and K'],
       ['Corundum / periclase / wustite', '3 / 1 / 1', '2 / 1 / 1', '0.05', '-']
     ],
     [46, 20, 24, 24, 60]
@@ -1230,7 +1230,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
 
   renderSubheader('12.6 Rock or Mineral? How the Engine Decides');
   renderParagraph(
-    'When the user declares the sample type, that decides. Otherwise the STRUCTURAL test decides, which is exactly what it is good for: a single mineral normalizes cleanly to its formula while a whole rock normalizes to no mineral formula at all. Compositional similarity cannot make this call, because a pure olivine analysis is compositionally almost identical to a dunite. The engine treats a sample as a mineral grain when the best mineral candidate has a structural fit of at least 0.75 and scores at least as high as the best rock candidate, unless the analysis has 0.1 wt% P2O5 or more with a rock scoring at least half as high, and the mineral is not a phosphate: silicates and oxides hold next to no phosphorus, while most basalts have 0.1-0.5 wt% in apatite. Declare the sample type for a P-bearing feldspar or olivine. It also does so when the best mineral scores 60 or more while no rock reaches 30, which covers minerals without a formula test, such as pyrite, barite and gypsum. In both cases it reports that the type was inferred rather than declared.'
+    'When the user declares the sample type, that decides. Otherwise the STRUCTURAL test decides, which is exactly what it is good for: a single mineral normalizes cleanly to its formula while a whole rock normalizes to no mineral formula at all. Compositional similarity cannot make this call, because a pure olivine analysis is compositionally almost identical to a dunite. The engine treats a sample as a mineral grain when the best mineral candidate has a structural fit of at least 0.75 and scores at least as high as the best rock candidate, unless the analysis has 1 wt% P2O5 or more, or 0.1 wt% with a rock scoring at least half as high, and the mineral is not a phosphate: silicates and oxides hold next to no phosphorus, while most basalts have 0.1-0.5 wt% in apatite. Declare the sample type for a P-bearing feldspar or olivine. A feldspar or feldspathoid with less than 1 wt% FeO + MgO + TiO2 + MnO and less than 70 wt% SiO2 needs a fit of only 0.2, because a rock of that silica content always has mafic minerals. The engine also chooses the mineral when it scores 40 or more and at least twice as high as any rock, with no rock reaching 30, which covers minerals without a formula test, such as pyrite, barite and gypsum. In all cases it reports that the type was inferred rather than declared.'
   );
 
   renderSubheader('12.7 Phases with the Same Composition');

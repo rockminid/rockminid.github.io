@@ -79,9 +79,19 @@ export interface StructureSpec {
    * garnet (8 cations on 12 O) or a pyroxene.
    */
   max?: Partial<Record<string, number>>;
+  /** The most a group of cations can add up to together. */
+  maxSum?: { el: string[]; max: number };
   /** Idealized formula, for display. */
   formula?: string;
 }
+
+// Limits below are read off labelled GEOROC analyses (300 per group): each lies beyond the
+// 99th percentile of the mineral and inside the range of the rocks that used to pass for it.
+// A feldspar holds next to no Mg or Ti; a trachyte or andesite does.
+const FELDSPAR_LIMITS = { max: { Mg: 0.05, Ti: 0.012 }, maxSum: { el: ['Fe2', 'Fe3'], max: 0.12 } };
+// Si to Mn fill 13 sites on 23 O (a little more with all iron as Fe2+), and hold little Cr.
+// A komatiite, or a Cr-rich garnet, has more. Ca fills two sites at most; an augite has more.
+const AMPHIBOLE_LIMITS = { max: { Cr: 0.4, Ca: 2.1 }, maxSum: { el: ['Si', 'Al', 'Ti', 'Cr', 'Fe2', 'Fe3', 'Mg', 'Mn'], max: 13.55 } };
 
 /**
  * Oxygen bases and ideal cation totals by mineral group or species.
@@ -90,12 +100,12 @@ export interface StructureSpec {
  */
 export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   // --- Nesosilicates -----------------------------------------------------
-  olivine: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, tetrahedral: { min: 0.94, max: 1.12 }, requires: [{ el: ['Mg', 'Fe2', 'Mn'], min: 1.5 }], formula: '(Mg,Fe)2SiO4' },
-  forsterite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, formula: 'Mg2SiO4' },
-  fayalite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, formula: 'Fe2SiO4' },
-  garnet: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, max: { K: 0.1 }, formula: 'X3Y2(SiO4)3' },
+  olivine: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, tetrahedral: { min: 0.94, max: 1.12 }, requires: [{ el: ['Mg', 'Fe2', 'Mn'], min: 1.5 }], max: { Al: 0.04, Ca: 0.1 }, formula: '(Mg,Fe)2SiO4' },
+  forsterite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, tetrahedral: { min: 0.94, max: 1.12 }, requires: [{ el: ['Mg', 'Fe2', 'Mn'], min: 1.5 }], max: { Al: 0.04, Ca: 0.1 }, formula: 'Mg2SiO4' },
+  fayalite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.06, tetrahedral: { min: 0.94, max: 1.12 }, requires: [{ el: ['Mg', 'Fe2', 'Mn'], min: 1.5 }], max: { Al: 0.04, Ca: 0.1 }, formula: 'Fe2SiO4' },
+  garnet: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, requires: [{ el: ['Al', 'Cr', 'Fe3', 'Ti'], min: 1.6 }], max: { K: 0.03, Na: 0.15 }, formula: 'X3Y2(SiO4)3' },
   // GEOROC's bare "Andradite" would otherwise fall back to olivine.
-  andradite: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.85, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.5 }], max: { K: 0.1 }, formula: 'Ca3Fe2(SiO4)3' },
+  andradite: { oxygenBasis: 12, idealCations: 8, cationTolerance: 0.15, tetrahedral: { min: 2.5, max: 3.15 }, tetrahedralSiOnly: true, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.5 }], max: { K: 0.03, Na: 0.15 }, formula: 'Ca3Fe2(SiO4)3' },
   // Al2SiO5 polymorphs and staurolite would otherwise fall back to olivine.
   kyanite: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.08, requires: [{ el: 'Al', min: 1.7 }], formula: 'Al2SiO5' },
   // 23.5 O: the oxide-only basis of Fe2Al9Si4O23(OH).
@@ -105,51 +115,51 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   sphene: { oxygenBasis: 5, idealCations: 3, cationTolerance: 0.12, requires: [{ el: 'Ca', min: 0.7 }, { el: 'Ti', min: 0.5 }], formula: 'CaTiSiO5' },
 
   // --- Inosilicates ------------------------------------------------------
-  pyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'XYZ2O6' },
-  clinopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Ca,Mg,Fe)2Si2O6' },
+  pyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'XYZ2O6' },
+  clinopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Ca,Mg,Fe)2Si2O6' },
   // Opx holds under 5% Wo; the Ca limit keeps a komatiite (4 cations on 6 O, too) out.
-  orthopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05, Ca: 0.2 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe)2Si2O6' },
+  orthopyroxene: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02, Ca: 0.2 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe)2Si2O6' },
   // Morimoto (1988): augite has more than 20% Wo, pigeonite more than 5%.
-  augite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, requires: [{ el: 'Ca', min: 0.4 }], tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Ca,Mg,Fe)2Si2O6' },
-  diopside: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'CaMgSi2O6' },
-  enstatite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05, Ca: 0.2 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'Mg2Si2O6' },
+  augite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, requires: [{ el: 'Ca', min: 0.4 }], tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Ca,Mg,Fe)2Si2O6' },
+  diopside: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'CaMgSi2O6' },
+  enstatite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02, Ca: 0.2 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: 'Mg2Si2O6' },
   // Sodic pyroxenes carry Al on M1, so Al fills T only after Si. Their Na
   // requirement keeps a whole-rock basalt (about 4 cations on 6 O, too)
   // from fitting once that split is allowed; ordinary pyroxenes keep the
   // strict Si + Al test for the same reason.
-  omphacite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, ferricByCharge: true, requires: [{ el: 'Na', min: 0.3 }], formula: '(Ca,Na)(Mg,Fe,Al)Si2O6' },
+  omphacite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.1, max: { K: 0.02 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, ferricByCharge: true, requires: [{ el: 'Na', min: 0.3 }], formula: '(Ca,Na)(Mg,Fe,Al)Si2O6' },
   // Without the Na requirement an iron-rich pigeonite is nearest to aegirine.
-  aegirine: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, requires: [{ el: 'Na', min: 0.5 }], formula: 'NaFe3+Si2O6' },
-  jadeite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, requires: [{ el: 'Na', min: 0.6 }], formula: 'NaAlSi2O6' },
-  pigeonite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.05 }, requires: [{ el: 'Ca', min: 0.1 }], tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe,Ca)2Si2O6' },
+  aegirine: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, requires: [{ el: 'Na', min: 0.5 }], formula: 'NaFe3+Si2O6' },
+  jadeite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, tetrahedral: { min: 1.9, max: 2.1 }, tetrahedralSites: 2, requires: [{ el: 'Na', min: 0.6 }], formula: 'NaAlSi2O6' },
+  pigeonite: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.08, max: { K: 0.02 }, requires: [{ el: 'Ca', min: 0.1 }], tetrahedral: { min: 1.9, max: 2.1 }, ferricByCharge: true, formula: '(Mg,Fe,Ca)2Si2O6' },
   // Amphiboles are hydrous; the anhydrous analysis is normalized to 23 O.
-  amphibole: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: ['Ca', 'Na', 'K'], min: 1.2 }], formula: 'A0-1B2C5T8O22(OH)2' },
-  hornblende: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }], formula: 'Ca2(Mg,Fe,Al)5(Al,Si)8O22(OH)2' },
+  amphibole: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: ['Ca', 'Na', 'K'], min: 1.2 }], ...AMPHIBOLE_LIMITS, formula: 'A0-1B2C5T8O22(OH)2' },
+  hornblende: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }], ...AMPHIBOLE_LIMITS, formula: 'Ca2(Mg,Fe,Al)5(Al,Si)8O22(OH)2' },
   // Pargasite has Si6 Al3, so Al must be split between T and C sites. Its
   // cation total (16, with a full A site) and A-site Na + K are what keep a
   // whole-rock basalt from fitting it once that split is allowed.
-  pargasite: { oxygenBasis: 23, idealCations: 16, cationTolerance: 0.3, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: 'Ca', min: 1.5 }, { el: ['Na', 'K'], min: 0.5 }], formula: 'NaCa2(Mg4Al)(Si6Al2)O22(OH)2' },
+  pargasite: { oxygenBasis: 23, idealCations: 16, cationTolerance: 0.3, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: 'Ca', min: 1.5 }, { el: ['Na', 'K'], min: 0.5 }], ...AMPHIBOLE_LIMITS, formula: 'NaCa2(Mg4Al)(Si6Al2)O22(OH)2' },
   // Named amphiboles that would otherwise fall back to the pyroxene spec.
   // GEOROC amphibole group names.
-  tschermakite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }], formula: 'Ca2(Mg3Al2)(Si6Al2)O22(OH)2' },
-  hastingsite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }], formula: 'NaCa2(Fe4Fe3+)(Si6Al2)O22(OH)2' },
-  richterite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Na', min: 1 }], formula: 'Na(CaNa)Mg5Si8O22(OH)2' },
-  arfvedsonite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Na', min: 1.5 }], formula: 'NaNa2(Fe4Fe3+)Si8O22(OH)2' },
-  edenite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }, { el: ['Na', 'K'], min: 0.4 }], formula: 'NaCa2Mg5(Si7Al)O22(OH)2' },
-  tremolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.5 }], formula: 'Ca2Mg5Si8O22(OH)2' },
-  actinolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.5 }], formula: 'Ca2(Mg,Fe)5Si8O22(OH)2' },
-  glaucophane: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: 'Na', min: 1.5 }, { el: ['Mg', 'Fe2'], min: 2.5 }], formula: 'Na2(Mg3Al2)Si8O22(OH)2' },
-  riebeckite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, ferricByCharge: true, requires: [{ el: 'Na', min: 1.5 }, { el: ['Fe2', 'Fe3'], min: 2.5 }], formula: 'Na2(Fe3Fe3+2)Si8O22(OH)2' },
-  kaersutite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }, { el: 'Ti', min: 0.2 }], formula: 'NaCa2(Mg,Fe,Ti)5Si6Al2O23' },
+  tschermakite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }], ...AMPHIBOLE_LIMITS, formula: 'Ca2(Mg3Al2)(Si6Al2)O22(OH)2' },
+  hastingsite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }], ...AMPHIBOLE_LIMITS, formula: 'NaCa2(Fe4Fe3+)(Si6Al2)O22(OH)2' },
+  richterite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Na', min: 1 }], ...AMPHIBOLE_LIMITS, formula: 'Na(CaNa)Mg5Si8O22(OH)2' },
+  arfvedsonite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Na', min: 1.5 }], ...AMPHIBOLE_LIMITS, formula: 'NaNa2(Fe4Fe3+)Si8O22(OH)2' },
+  edenite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }, { el: ['Na', 'K'], min: 0.4 }], ...AMPHIBOLE_LIMITS, formula: 'NaCa2Mg5(Si7Al)O22(OH)2' },
+  tremolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.5 }], ...AMPHIBOLE_LIMITS, formula: 'Ca2Mg5Si8O22(OH)2' },
+  actinolite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.5 }], ...AMPHIBOLE_LIMITS, formula: 'Ca2(Mg,Fe)5Si8O22(OH)2' },
+  glaucophane: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: 'Na', min: 1.5 }, { el: ['Mg', 'Fe2'], min: 2.5 }], ...AMPHIBOLE_LIMITS, formula: 'Na2(Mg3Al2)Si8O22(OH)2' },
+  riebeckite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, ferricByCharge: true, requires: [{ el: 'Na', min: 1.5 }, { el: ['Fe2', 'Fe3'], min: 2.5 }], ...AMPHIBOLE_LIMITS, formula: 'Na2(Fe3Fe3+2)Si8O22(OH)2' },
+  kaersutite: { oxygenBasis: 23, idealCations: 15.5, cationTolerance: 0.7, tetrahedral: { min: 7.4, max: 8.4 }, requires: [{ el: 'Ca', min: 1.2 }, { el: 'Ti', min: 0.2 }], ...AMPHIBOLE_LIMITS, formula: 'NaCa2(Mg,Fe,Ti)5Si6Al2O23' },
 
   // --- Tectosilicates ----------------------------------------------------
-  feldspar: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'K', 'Ca', 'Ba'], min: 0.7 }], formula: '(Na,K,Ca)(Al,Si)4O8' },
-  plagioclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'Ca'], min: 0.7 }], formula: '(Na,Ca)(Al,Si)4O8' },
-  'alkali feldspar': { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: '(K,Na)AlSi3O8' },
-  sanidine: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
-  orthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
-  microcline: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, formula: 'KAlSi3O8' },
-  anorthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.07, requires: [{ el: 'K', min: 0.1 }], formula: '(Na,K)AlSi3O8' },
+  feldspar: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'K', 'Ca', 'Ba'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: '(Na,K,Ca)(Al,Si)4O8' },
+  plagioclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'Ca'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: '(Na,Ca)(Al,Si)4O8' },
+  'alkali feldspar': { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'K', 'Ca', 'Ba'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: '(K,Na)AlSi3O8' },
+  sanidine: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'K', 'Ca', 'Ba'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: 'KAlSi3O8' },
+  orthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'K', 'Ca', 'Ba'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: 'KAlSi3O8' },
+  microcline: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: ['Na', 'K', 'Ca', 'Ba'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: 'KAlSi3O8' },
+  anorthoclase: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, tetrahedral: { min: 3.9, max: 4.1 }, requires: [{ el: 'K', min: 0.1 }, { el: ['Na', 'K', 'Ca'], min: 0.7 }], ...FELDSPAR_LIMITS, formula: '(Na,K)AlSi3O8' },
   quartz: { oxygenBasis: 2, idealCations: 1, cationTolerance: 0.04, formula: 'SiO2' },
   // Natural nepheline holds excess Si with vacancies, so its cation total falls below 3.
   nepheline: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.15, requires: [{ el: ['Na', 'K'], min: 0.6 }], formula: 'NaAlSiO4' },
@@ -175,7 +185,7 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   chromite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.1, ferricByCharge: true, formula: 'FeCr2O4' },
   magnetite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.1, ferricByCharge: true, formula: 'Fe3O4' },
   'titano-magnetite': { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.12, ferricByCharge: true, formula: '(Fe,Ti)3O4' },
-  ilmenite: { oxygenBasis: 3, idealCations: 2, cationTolerance: 0.07, ferricByCharge: true, formula: 'FeTiO3' },
+  ilmenite: { oxygenBasis: 3, idealCations: 2, cationTolerance: 0.07, ferricByCharge: true, requires: [{ el: 'Ti', min: 0.3 }], formula: 'FeTiO3' },
   rutile: { oxygenBasis: 2, idealCations: 1, cationTolerance: 0.05, formula: 'TiO2' },
   hematite: { oxygenBasis: 3, idealCations: 2, cationTolerance: 0.07, ferricByCharge: true, formula: 'Fe2O3' },
   perovskite: { oxygenBasis: 3, idealCations: 2, cationTolerance: 0.1, requires: [{ el: 'Ca', min: 0.5 }], formula: 'CaTiO3' },
@@ -185,18 +195,18 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   monticellite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.08, tetrahedral: { min: 0.94, max: 1.12 }, formula: 'CaMgSiO4' },
   tephroite: { oxygenBasis: 4, idealCations: 3, cationTolerance: 0.08, tetrahedral: { min: 0.94, max: 1.12 }, formula: 'Mn2SiO4' },
   // Anhydrous bases for hydrous phases (OH and H2O are not carried as oxides).
-  chloritoid: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.15, formula: 'FeAl2SiO5(OH)2' },
+  chloritoid: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.15, requires: [{ el: 'Al', min: 1.5 }], formula: 'FeAl2SiO5(OH)2' },
   // Iron in epidote is ferric.
-  epidote: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Al,Fe)3Si3O12(OH)' },
-  zoisite: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2Al3Si3O12(OH)' },
-  lawsonite: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.2, requires: [{ el: 'Ca', min: 0.8 }], formula: 'CaAl2Si2O7(OH)2·H2O' },
+  epidote: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, ferricByCharge: true, requires: [{ el: 'Ca', min: 1.6 }], max: { Mg: 0.3, Na: 0.1, K: 0.1 }, formula: 'Ca2(Al,Fe)3Si3O12(OH)' },
+  zoisite: { oxygenBasis: 12.5, idealCations: 8, cationTolerance: 0.3, requires: [{ el: 'Ca', min: 1.6 }], max: { Mg: 0.3, Na: 0.1, K: 0.1 }, formula: 'Ca2Al3Si3O12(OH)' },
+  lawsonite: { oxygenBasis: 8, idealCations: 5, cationTolerance: 0.1, requires: [{ el: 'Ca', min: 0.8 }], max: { Mg: 0.05, Na: 0.1 }, formula: 'CaAl2Si2O7(OH)2·H2O' },
   melilite: { oxygenBasis: 7, idealCations: 5, cationTolerance: 0.15, max: { Ti: 0.1 }, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2(Mg,Al)(Al,Si)2O7' },
   // Requires Mg + Fe: on 18 O a plagioclase also gives 11 cations.
-  cordierite: { oxygenBasis: 18, idealCations: 11, cationTolerance: 0.3, requires: [{ el: ['Mg', 'Fe2'], min: 1.4 }], formula: 'Mg2Al4Si5O18' },
+  cordierite: { oxygenBasis: 18, idealCations: 11, cationTolerance: 0.3, requires: [{ el: ['Mg', 'Fe2'], min: 1.4 }, { el: 'Al', min: 3 }], max: { Ca: 0.2 }, formula: 'Mg2Al4Si5O18' },
   // Ca-poor amphiboles: the generic spec requires Ca + Na + K >= 1.2.
-  cummingtonite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: ['Mg', 'Fe2'], min: 5 }], formula: '(Mg,Fe)7Si8O22(OH)2' },
-  anthophyllite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: ['Mg', 'Fe2'], min: 5 }], formula: '(Mg,Fe)7Si8O22(OH)2' },
-  analcime: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.15, requires: [{ el: 'Na', min: 0.7 }], formula: 'NaAlSi2O6·H2O' },
+  cummingtonite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: ['Mg', 'Fe2'], min: 5 }], max: { Ca: 0.35, K: 0.1, Al: 1 }, formula: '(Mg,Fe)7Si8O22(OH)2' },
+  anthophyllite: { oxygenBasis: 23, idealCations: 15, cationTolerance: 0.5, tetrahedral: { min: 7.4, max: 8.4 }, tetrahedralSites: 8, requires: [{ el: ['Mg', 'Fe2'], min: 5 }], max: { Ca: 0.35, K: 0.1 }, formula: '(Mg,Fe)7Si8O22(OH)2' },
+  analcime: { oxygenBasis: 6, idealCations: 4, cationTolerance: 0.15, requires: [{ el: 'Na', min: 0.7 }], max: { K: 0.1, Mg: 0.05 }, formula: 'NaAlSi2O6·H2O' },
   pyrophyllite: { oxygenBasis: 22, idealCations: 12, cationTolerance: 0.4, requires: [{ el: 'Al', min: 3 }], max: { K: 0.3 }, formula: 'Al2Si4O10(OH)2' },
   prehnite: { oxygenBasis: 11, idealCations: 7, cationTolerance: 0.2, requires: [{ el: 'Ca', min: 1.6 }], formula: 'Ca2Al2Si3O10(OH)2' },
   corundum: { oxygenBasis: 3, idealCations: 2, cationTolerance: 0.05, formula: 'Al2O3' },
@@ -220,10 +230,10 @@ export const STRUCTURE_SPECS: Record<string, StructureSpec> = {
   siderite: { oxygenBasis: 1, idealCations: 1, cationTolerance: 0.05, requires: [{ el: 'Fe2', min: 0.5 }], formula: 'FeCO3' },
   rhodochrosite: { oxygenBasis: 1, idealCations: 1, cationTolerance: 0.05, requires: [{ el: 'Mn', min: 0.7 }], formula: 'MnCO3' },
   // Hydrous sheet silicates on their anhydrous oxygen basis.
-  kaolinite: { oxygenBasis: 7, idealCations: 4, cationTolerance: 0.15, formula: 'Al2Si2O5(OH)4' },
+  kaolinite: { oxygenBasis: 7, idealCations: 4, cationTolerance: 0.15, requires: [{ el: 'Al', min: 1.6 }], formula: 'Al2Si2O5(OH)4' },
   serpentine: { oxygenBasis: 7, idealCations: 5, cationTolerance: 0.2, requires: [{ el: ['Mg', 'Fe2'], min: 2.4 }], formula: 'Mg3Si2O5(OH)4' },
   talc: { oxygenBasis: 11, idealCations: 7, cationTolerance: 0.2, requires: [{ el: ['Mg', 'Fe2'], min: 2.4 }], formula: 'Mg3Si4O10(OH)2' },
-  chlorite: { oxygenBasis: 14, idealCations: 10, cationTolerance: 0.4, requires: [{ el: ['Mg', 'Fe2'], min: 3 }], formula: '(Mg,Fe)5Al(AlSi3)O10(OH)8' },
+  chlorite: { oxygenBasis: 14, idealCations: 10, cationTolerance: 0.4, requires: [{ el: ['Mg', 'Fe2'], min: 3 }], max: { Ca: 0.3 }, formula: '(Mg,Fe)5Al(AlSi3)O10(OH)8' },
 };
 
 /** Group-level fallbacks when the species is not listed. */
@@ -293,7 +303,7 @@ export function structuralFormula(
   const moles: Record<string, number> = {};
 
   const iron = resolveIron(oxides);
-  const hasBoth = oxides.FeO !== undefined && oxides.Fe2O3 !== undefined;
+  const hasBoth = !!oxides.FeO && !!oxides.Fe2O3; // a zero is a blank column, not a measured split
 
   for (const [ox, wt] of Object.entries(oxides)) {
     if (typeof wt !== 'number' || !Number.isFinite(wt) || wt <= 0) continue;
@@ -369,6 +379,11 @@ export function structuralFormula(
 
   for (const [el, max] of Object.entries(spec.max ?? {})) {
     if ((apfu[el] || 0) > max!) fit *= (max! / apfu[el]) ** 2;
+  }
+  if (spec.maxSum) {
+    // Judged like the cation total: the excess against 0.25 of a site, or half of a small limit.
+    const off = spec.maxSum.el.reduce((a, e) => a + (apfu[e] || 0), 0) - spec.maxSum.max;
+    if (off > 0) fit *= Math.exp(-((off / Math.min(0.25, spec.maxSum.max / 2)) ** 2));
   }
 
   if (totalOxygen <= 0) fit = 0;

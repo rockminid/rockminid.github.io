@@ -343,3 +343,36 @@ describe('each mineral is tested against its own structure', () => {
     expect(fit('orthopyroxene', bronzite)).toBeGreaterThan(0.8);
   });
 });
+
+describe('limits that keep whole rocks and neighbouring minerals out', () => {
+  const fit = (name: string, ox: Record<string, number>) => structuralFormula(ox, STRUCTURE_SPECS[name]).fit;
+
+  it('an andesite is no feldspar, a komatiite no hornblende, a pyroxenite no cummingtonite', () => {
+    const andesite = { SiO2: 59.3, TiO2: 0.9, Al2O3: 12.5, FeOT: 11.3, CaO: 5.4, MgO: 6.2, MnO: 0.2, K2O: 0.2, Na2O: 3.7 };
+    const komatiite = { SiO2: 47.1, TiO2: 0.5, Al2O3: 9.4, FeOT: 11.4, CaO: 9, MgO: 21, MnO: 0.2, K2O: 0.1, Na2O: 1.3 };
+    const pyroxenite = { SiO2: 54.5, TiO2: 0.2, Al2O3: 9.5, FeOT: 10, CaO: 5.9, MgO: 18.7, MnO: 0.2, K2O: 0.2, Na2O: 1.1 };
+    expect(fit('sanidine', andesite)).toBeLessThan(0.1);
+    expect(fit('hornblende', komatiite)).toBeLessThan(0.75);
+    expect(fit('cummingtonite', pyroxenite)).toBeLessThan(0.5);
+  });
+
+  it('an amphibole is no garnet, a Cr-rich garnet no amphibole', () => {
+    const pargasite = { SiO2: 41.3, TiO2: 0.8, Al2O3: 15.6, FeOT: 17.1, CaO: 11.4, MgO: 9.5, MnO: 0.3, K2O: 0.8, Na2O: 1.8 };
+    const crPyrope = { SiO2: 39.6, TiO2: 0.1, Al2O3: 14.7, Cr2O3: 10.1, FeOT: 11.5, CaO: 8.8, MgO: 13.7, MnO: 0.6 };
+    expect(fit('garnet', pargasite)).toBeLessThan(0.5);
+    expect(fit('garnet', crPyrope)).toBeGreaterThan(0.9);
+    expect(fit('hornblende', crPyrope)).toBeLessThan(0.2);
+  });
+
+  it('a zero in the Fe2O3 column does not switch off the ferric estimate', () => {
+    const chromite = { TiO2: 6.3, Al2O3: 10.2, Cr2O3: 35.3, FeO: 32.9, MgO: 12.3, MnO: 0.5 };
+    expect(fit('chromite', { ...chromite, Fe2O3: 0 })).toBeCloseTo(fit('chromite', chromite), 6);
+    expect(fit('chromite', chromite)).toBeGreaterThan(0.9);
+  });
+
+  it('takes a feldspar with an imperfect total for a feldspar, not a trachyte', () => {
+    const r = identifyGeochemicalSample({ SiO2: 66.2, Al2O3: 18.8, FeOT: 0.2, CaO: 0.5, K2O: 8.5, Na2O: 4.3, BaO: 0.9 }, 'Kfs');
+    expect(r.sampleType).toBe('mineral');
+    expect(r.bestOverall.reference.name).toMatch(/Sanidine|Orthoclase|Anorthoclase|Alkali Feldspar/);
+  });
+});
