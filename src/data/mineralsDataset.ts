@@ -591,7 +591,7 @@ const CORE_MINERALS: MineralReference[] = [
     name: 'Talc',
     formula: 'Mg3Si4O10(OH)2',
     group: 'Phyllosilicate',
-    crystalSystem: 'Monoclinic',
+    crystalSystem: 'Triclinic',
     idealOxides: { SiO2: 63.35, MgO: 31.88, LOI: 4.75 },
     typicalRange: {
       min: { SiO2: 60.0, MgO: 28.0, LOI: 4.0, FeO: 0.2 },
@@ -766,7 +766,7 @@ const CORE_MINERALS: MineralReference[] = [
       min: { TiO2: 96.0 },
       max: { TiO2: 100.0, FeO: 2.0, Nb2O5: 1.5 },
     },
-    description: 'High-pressure polymorph of TiO2 in eclogites, granulites, and heavy mineral beach sand placers.',
+    description: 'The common polymorph of TiO2: in eclogites, granulites and other metamorphic rocks, granites, and heavy mineral beach sands.',
     mohsHardness: 6.5,
     density: 4.25,
   },

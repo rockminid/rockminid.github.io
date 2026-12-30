@@ -3,7 +3,8 @@
  * separate them, however good the match; Raman or diffraction can.
  *
  * High-pressure phases: Tomioka & Miyahara (2017), Meteoritics & Planetary Science
- * 52, 2017-2039, doi:10.1111/maps.12902.
+ * 52, 2017-2039, doi:10.1111/maps.12902. CaSiO3: Milani et al. (2021), Minerals 11,
+ * 652, doi:10.3390/min11060652; Tschauner et al. (2021), Science, doi:10.1126/science.abl8568.
  */
 const SAME_COMPOSITION: Array<[RegExp, string[]]> = [
   [/^(monticellite|tephroite)/, []], // olivine group, but none of the phases below
@@ -21,6 +22,11 @@ const SAME_COMPOSITION: Array<[RegExp, string[]]> = [
   [/^merrillite/, ['tuite (high pressure)']],
   [/^rutile/, ['anatase and brookite']],
   [/^calcite/, ['aragonite and vaterite']],
+  [/^hematite/, ['maghemite']],
+  [/^pyrite/, ['marcasite']],
+  [/^kaolinite/, ['dickite and nacrite']],
+  [/^serpentine/, ['antigorite, lizardite and chrysotile (asbestos)']],
+  [/^wollastonite/, ['pseudowollastonite', 'breyite and davemaoite (high pressure)']],
 ];
 
 export function sameCompositionPhases(mineralName: string): string[] {
