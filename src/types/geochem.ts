@@ -80,7 +80,7 @@ export interface SampleInput {
 }
 
 export interface DatabaseReferences {
-  mindatId?: string;
+  mindatId?: number;
   mindatUrl: string;
   webmineralUrl: string;
   danaClassification?: string;

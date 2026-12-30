@@ -11,13 +11,49 @@ import { ROCKS_DATASET } from './rocksDataset';
  * - EarthChem / PetDB (Interdisciplinary Earth Data Alliance - Columbia University)
  * - GEOROC (DIGIS, University of Göttingen)
  *
- * Mindat numbers checked against Wikidata (property P6263), Dana classes against Webmineral, Dec 2026.
- * An entry without a number is searched by name.
+ * Dana classes checked against Webmineral, Dec 2026.
  */
+
+/**
+ * Mindat page numbers by plain name, Dec 2026. Each is from Wikidata (property P6263) or a Wikipedia citation,
+ * and was kept only where it fits Mindat's own numbering: old mineral numbers run alphabetically, rocks are
+ * 48000-52500. A name that is not here is searched on Mindat instead.
+ */
+const MINDAT_IDS: Record<string, number> = {
+  actinolite: 18, adakite: 50629, aegirine: 31, albite: 96, 'alkali basalt': 48493, almandine: 452,
+  amphibole: 207, amphibolite: 48627, analcime: 210, andesine: 220, andesite: 48484, andradite: 223,
+  anhydrite: 234, ankaramite: 50711, ankerite: 239, annite: 241, anorthite: 246, anorthoclase: 248,
+  anorthosite: 48323, anthophyllite: 254, arfvedsonite: 325, arkose: 49127, augite: 419,
+  'banded iron formation': 51456, barite: 549, basalt: 48492, 'basaltic andesite': 52111, benmoreite: 48472,
+  biotite: 677, blueschist: 48737, boninite: 48490, bytownite: 815, calcite: 859, carbonatite: 48019,
+  celsian: 928, chamosite: 967, chloritoid: 1017, chromite: 1036, clinopyroxenite: 48426,
+  'continental flood basalt': 48492, cordierite: 1128, corundum: 1136, cummingtonite: 1170, dacite: 48447,
+  diopside: 1294, diorite: 48226, dolerite: 48432, dolomite: 1304, dolostone: 49219, dunite: 48408,
+  eclogite: 48628, edenite: 1351, 'enriched mid ocean ridge basalt': 48492, enstatite: 1384, epidote: 1389,
+  fayalite: 1458, feldspar: 1624, ferrosilite: 1528, fluorapatite: 1572, foidite: 48512, forsterite: 1584,
+  gabbro: 48275, gabbronorite: 48284, gehlenite: 1668, geikielite: 1670, glaucophane: 1704, granite: 48141,
+  granodiorite: 48163, granulite: 50015, grossular: 1755, gypsum: 1784, harzburgite: 48415,
+  hastingsite: 1824, 'hawaiian tholeiitic shield basalt': 48498, hedenbergite: 1842, hematite: 1856,
+  hercynite: 1875, hornblende: 1930, hypersthene: 1995, 'i type granite': 48141, ilmenite: 2013,
+  jadeite: 2062, kaersutite: 2129, kalsilite: 2142, kaolinite: 2156, kimberlite: 48035, komatiite: 48568,
+  kyanite: 2303, latite: 48473, lawsonite: 2353, leucitite: 48522, limestone: 49160, magnesite: 2482,
+  magnetite: 2538, microcline: 2704, monticellite: 2768, monzogranite: 48160, monzonite: 48196,
+  mugearite: 48462, muscovite: 2815, nepheline: 2880, nephelinite: 48513, norite: 48288,
+  'normal mid ocean ridge basalt': 48492, 'ocean island alkali basalt': 48493, oligoclase: 2974,
+  olivine: 2983, omphacite: 2991, orthoclase: 3026, orthopyroxenite: 48427, paragonite: 3090,
+  pargasite: 3119, peridotite: 48407, perovskite: 3166, phlogopite: 3193, phonolite: 48540, picrite: 48570,
+  picrobasalt: 48571, pigeonite: 3210, prehnite: 3277, pyrite: 3314, pyrophyllite: 3323, pyroxenite: 48417,
+  quartz: 3337, 'quartz arenite': 49116, rhodochrosite: 3406, rhodonite: 3407, rhyodacite: 48448,
+  rhyolite: 48451, richterite: 3416, riebeckite: 3418, rutile: 3486, 's type granite': 48141, sanidine: 3521,
+  serpentinite: 48762, shoshonite: 48463, siderite: 3647, spessartine: 3725, spinel: 3729,
+  strontianite: 3805, syenite: 48213, syenogranite: 50288, talc: 3875, tephrite: 48563, tephroite: 3913,
+  'tholeiitic basalt': 48498, titanite: 3977, tonalite: 48173, trachyandesite: 48471, trachybasalt: 48475,
+  trachyte: 48478, tremolite: 4011, trondhjemite: 51928, tschermakite: 4035, uvarovite: 4125,
+  wollastonite: 4323, zircon: 4421, zoisite: 4430, åkermanite: 70,
+};
 
 const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
   'min-forsterite': {
-    mindatId: '1584',
     danaClassification: '51.03.01.02 (Olivine Group)',
     strunzClassification: '09.AC.05 (Nesosilicates without additional anions)',
     rruffSpaceGroup: 'Pbnm (62)',
@@ -27,7 +63,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Mantle peridotites, komatiites, primitive arc/oceanic picrites',
   },
   'min-chrysolite-ol': {
-    mindatId: '2983',
     danaClassification: '51.03.01.00 (Olivine Group)',
     strunzClassification: '09.AC.05 (Olivine series)',
     rruffSpaceGroup: 'Pbnm (62)',
@@ -37,7 +72,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Mid-ocean ridge basalt (MORB), oceanic crust, layered gabbro',
   },
   'min-fayalite': {
-    mindatId: '1458',
     danaClassification: '51.03.01.01 (Olivine Group: Fe-endmember)',
     strunzClassification: '09.AC.05 (Nesosilicates: Olivine)',
     rruffSpaceGroup: 'Pbnm (62)',
@@ -47,7 +81,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Alkaline silica-saturated granites, ferrogabbros, eulysites',
   },
   'min-diopside': {
-    mindatId: '1294',
     danaClassification: '65.01.03a.01 (Clinopyroxene: Ca-Mg-Fe-Na)',
     strunzClassification: '09.DA.15 (Inosilicates with 2-periodic single chains)',
     rruffSpaceGroup: 'C2/c (15)',
@@ -57,7 +90,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Skarns, mantle lherzolites, kimberlites, calc-silicates',
   },
   'min-augite': {
-    mindatId: '419',
     danaClassification: '65.01.03a.03 (Clinopyroxene Group)',
     strunzClassification: '09.DA.15 (Inosilicate: Pyroxene)',
     rruffSpaceGroup: 'C2/c (15)',
@@ -67,7 +99,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Mafic igneous rocks (basalts, gabbros, andesites, dolerites)',
   },
   'min-enstatite': {
-    mindatId: '1384',
     danaClassification: '65.01.02.01 (Orthopyroxene Group)',
     strunzClassification: '09.DA.05 (Inosilicates: single chain)',
     rruffSpaceGroup: 'Pbca (61)',
@@ -77,7 +108,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Harzburgites, lherzolites, norites, chondritic meteorites',
   },
   'min-quartz': {
-    mindatId: '3337',
     danaClassification: '75.01.03.01 (Tectosilicates: Silica Group)',
     strunzClassification: '04.DA.05 (Oxides with Metal:Oxygen = 1:2)',
     rruffSpaceGroup: 'P3₁21 (152) / P3₂21 (154)',
@@ -87,7 +117,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Felsic plutonic/volcanic rocks, quartzites, hydrothermal veins',
   },
   'min-albite': {
-    mindatId: '96',
     danaClassification: '76.01.03.01 (Plagioclase Feldspar Group)',
     strunzClassification: '09.FA.35 (Tectosilicates without zeolitic H2O)',
     rruffSpaceGroup: 'C-1 (2)',
@@ -97,7 +126,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Granitic pegmatites, albite-greenschist facies, spilites',
   },
   'min-anorthite': {
-    mindatId: '246',
     danaClassification: '76.01.03.06 (Plagioclase Feldspar: Ca-endmember)',
     strunzClassification: '09.FA.35 (Tectosilicate: Feldspar)',
     rruffSpaceGroup: 'P-1 (2)',
@@ -107,7 +135,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Lunar highland anorthosites, calcic skarns, island-arc picrites',
   },
   'min-orthoclase': {
-    mindatId: '3026',
     danaClassification: '76.01.01.01 (Alkali Feldspar Group)',
     strunzClassification: '09.FA.30 (Tectosilicate: K-Feldspar)',
     rruffSpaceGroup: 'C2/m (12)',
@@ -126,7 +153,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Diamondiferous mantle peridotites, eclogites, high-pressure terranes',
   },
   'min-almandine': {
-    mindatId: '452',
     danaClassification: '51.04.03a.02 (Garnet: Fe-endmember)',
     strunzClassification: '09.AD.25 (Nesosilicate: Garnet)',
     rruffSpaceGroup: 'Ia-3d (230)',
@@ -145,7 +171,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Granitoids, calc-alkaline lavas, medium-to-high grade metamorphic rocks',
   },
   'min-muscovite': {
-    mindatId: '2815',
     danaClassification: '71.02.02a.01 (Mica Group: Dioctahedral)',
     strunzClassification: '09.EC.15 (Phyllosilicate: White Mica)',
     rruffSpaceGroup: 'C2/c (15) 2M1 polytype',
@@ -154,7 +179,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Peraluminous S-type granites, pegmatites, pelitic schists',
   },
   'min-magnetite': {
-    mindatId: '2538',
     danaClassification: '07.02.02.03 (Spinel Group: Ferrites)',
     strunzClassification: '04.BB.05 (Oxides: Metal:Oxygen = 3:4 Spinel)',
     rruffSpaceGroup: 'Fd-3m (227)',
@@ -164,7 +188,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Layered intrusions, Kiruna-type iron ores, BIFs, accessory in all igneous rocks',
   },
   'min-hematite': {
-    mindatId: '1856',
     danaClassification: '04.03.01.02 (Corundum-Hematite Group)',
     strunzClassification: '04.CB.05 (Oxides: Metal:Oxygen = 2:3)',
     rruffSpaceGroup: 'R-3c (167)',
@@ -174,7 +197,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Precambrian Banded Iron Formations, hydrothermal veins, red bed sediment',
   },
   'min-calcite': {
-    mindatId: '859',
     danaClassification: '14.01.01.01 (Calcite Group: Trigonal)',
     strunzClassification: '05.AB.05 (Carbonates without additional anions)',
     rruffSpaceGroup: 'R-3c (167)',
@@ -184,7 +206,6 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     earthchemSetting: 'Limestone, marble, carbonatites, hydrothermal veins, karst formations',
   },
   'min-apatite': {
-    mindatId: '1572',
     danaClassification: '41.08.01.01 (Apatite Group: Hexagonal)',
     strunzClassification: '08.BN.05 (Phosphates with additional anions)',
     rruffSpaceGroup: 'P6₃/m (176)',
@@ -197,67 +218,54 @@ const MINERAL_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
 
 const ROCK_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
   'rock-n-morb': {
-    mindatId: '48492',
     earthchemSetting: 'Divergent boundary (Mid-Ocean Ridge spreading center)',
     typeLocality: 'Costa Rica Rift, Panama Basin (DSDP/ODP Hole 504B)',
   },
   'rock-e-morb': {
-    mindatId: '48492',
     earthchemSetting: 'Plume-ridge interaction zone (Galápagos Spreading Center, Reykjanes)',
     typeLocality: 'Galapagos Rift / Mid-Atlantic Ridge 43°N',
   },
   'rock-oib-tholeiite': {
-    mindatId: '48498',
     earthchemSetting: 'Oceanic Intraplate Hotspot (Mantle plume shield stage)',
     typeLocality: 'Kīlauea Halemaʻumaʻu, Hawaii, USA',
   },
   'rock-oib-alkali-basalt': {
-    mindatId: '48493',
     earthchemSetting: 'Oceanic Intraplate Post-Shield / Rejuvenated stage',
     typeLocality: 'Canary Islands / Society Islands (Tahiti)',
   },
   'rock-cfb-continental-flood': {
-    mindatId: '48492',
     earthchemSetting: 'Continental Large Igneous Province (LIP breakup)',
     typeLocality: 'Deccan Traps, Maharashtra, India / Columbia River Basalts, USA',
   },
   'rock-komatiite': {
-    mindatId: '48568',
     earthchemSetting: 'Archean mantle plume / Greenstone belt (eruption at up to about 1600°C, high-degree melting)',
     typeLocality: 'Komati River valley, Barberton Greenstone Belt, South Africa',
   },
   'rock-calc-alk-andesite': {
-    mindatId: '48484',
     earthchemSetting: 'Continental active margin subduction arc (Andes, Cascades)',
     typeLocality: 'Andes Mountains, South America',
   },
   'rock-dacite': {
-    mindatId: '48447',
     earthchemSetting: 'Explosive continental/island arc subduction volcano',
     typeLocality: 'Mount Pinatubo, Philippines / Dacia (historic Roman province)',
   },
   'rock-rhyolite': {
-    mindatId: '48451',
     earthchemSetting: 'Supervolcano caldera collapse / Continental bimodal hotspot',
     typeLocality: 'Yellowstone Caldera, Wyoming / Lipari, Aeolian Islands, Italy',
   },
   'rock-granite-s-type': {
-    mindatId: '48141',
     earthchemSetting: 'Collisional orogen (Anatexis of pelitic metasedimentary crust)',
     typeLocality: 'Cooma Complex, Lachlan Fold Belt, New South Wales, Australia',
   },
   'rock-granite-i-type': {
-    mindatId: '48141',
     earthchemSetting: 'Continental arc batholith (Subduction-related meta-igneous melting)',
     typeLocality: 'El Capitan, Yosemite Valley, Sierra Nevada Batholith, California, USA',
   },
   'rock-phonolite': {
-    mindatId: '48540',
     earthchemSetting: 'Highly differentiated alkaline volcanic plug / Continental rift',
     typeLocality: 'Devils Tower, Wyoming, USA / Mount Erebus, Antarctica',
   },
   'rock-trachyte': {
-    mindatId: '48478',
     earthchemSetting: 'Post-collisional alkaline caldera / Continental rift volcano',
     typeLocality: 'Campi Flegrei, Naples, Italy / Puy de Dôme, Auvergne, France',
   },
@@ -266,17 +274,14 @@ const ROCK_DATABASE_REFS: Record<string, Partial<DatabaseReferences>> = {
     typeLocality: 'Ronda Peridotite Massif, Andalusia, Spain / Balmuccia, Ivrea Zone, Italy',
   },
   'rock-harzburgite': {
-    mindatId: '48415',
     earthchemSetting: 'Melt-depleted supra-subduction zone ophiolitic mantle section',
     typeLocality: 'Semail Ophiolite, Oman / Troodos Massif, Cyprus',
   },
   'rock-dunite': {
-    mindatId: '48408',
     earthchemSetting: 'Mantle melt-conduit channel / Layered cumulate ultramafic intrusion',
     typeLocality: 'Dun Mountain, Nelson, New Zealand',
   },
   'rock-eclogite': {
-    mindatId: '48628',
     earthchemSetting: 'Ultra-high-pressure (UHP) subduction channel deep crustal suture (P > 1.5 GPa)',
     typeLocality: 'Western Gneiss Region, Norway / Dora-Maira Massif, Western Alps',
   },
@@ -291,11 +296,13 @@ export function getDatabaseRefs(name: string): DatabaseReferences {
   const plain = plainName(name);
   const id = (all.find((r) => r.name === name) ?? all.find((r) => plainName(r.name) === plain))?.id ?? '';
   const known = MINERAL_DATABASE_REFS[id] ?? ROCK_DATABASE_REFS[id];
+  const mindatId = MINDAT_IDS[plain.toLowerCase().replace(/-/g, ' ')];
   const query = encodeURIComponent(plain);
   return {
     ...known,
-    mindatUrl: known?.mindatId
-      ? `https://www.mindat.org/min-${known.mindatId}.html`
+    mindatId,
+    mindatUrl: mindatId
+      ? `https://www.mindat.org/min-${mindatId}.html`
       : `https://www.mindat.org/search.php?search=${query}`,
     // Webmineral answers an unknown name with its alphabetical list.
     webmineralUrl: `https://webmineral.com/data/${query}.shtml`,
