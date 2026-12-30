@@ -122,6 +122,11 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
               offline.
             </p>
             <p>
+              <strong className="text-stone-200">Work in progress.</strong> The sample and the
+              batch you have open are kept in this tab&apos;s session storage so that a reload does
+              not lose them. They are not sent anywhere and are removed when the tab is closed.
+            </p>
+            <p>
               <strong className="text-stone-200">Saved specimens.</strong> Samples you explicitly
               save are written to this browser&apos;s local storage. If you sign in, they are also
               copied to Google Cloud Firestore under your account so they appear on your other

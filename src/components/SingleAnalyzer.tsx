@@ -76,7 +76,11 @@ interface SingleAnalyzerProps {
   /** Bumped when the GEOROC library loads, so matches are recomputed. */
   libraryVersion?: number;
   /** Reports edits so the diagram tabs plot the sample being typed. */
-  onSampleChange?: (oxides: OxideComposition, sampleName: string) => void;
+  onSampleChange?: (
+    oxides: OxideComposition,
+    sampleName: string,
+    extras: { trace?: Record<string, number>; declared?: DeclaredAs }
+  ) => void;
 }
 
 export interface PresetItem {
@@ -345,8 +349,11 @@ export const SingleAnalyzer: React.FC<SingleAnalyzerProps> = ({ initialOxides, i
   }, [oxides, sampleName, inputMode, sampleType, rockContext, libraryVersion]);
 
   useEffect(() => {
-    onSampleChange?.(oxides, sampleName);
-  }, [oxides, sampleName, onSampleChange]);
+    onSampleChange?.(oxides, sampleName, {
+      trace: Object.keys(trace).length ? (trace as Record<string, number>) : undefined,
+      declared: sampleType === 'mineral' ? 'mineral' : rockContext || (sampleType === 'unknown' ? undefined : 'whole_rock'),
+    });
+  }, [oxides, sampleName, trace, sampleType, rockContext, onSampleChange]);
 
   // Standard geochemical ratios and petrological indices.
   //

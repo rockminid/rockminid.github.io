@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
+import { mayReload, readSession, writeSession } from '../services/sessionService';
 
 /**
  * The boundary is the last line of defence: if it fails, the visitor gets a
@@ -31,6 +32,31 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     );
     expect(screen.getByText('all good')).toBeInTheDocument();
+  });
+
+  it('reloads an outdated page once, and does not call it a bug', () => {
+    sessionStorage.clear();
+    const Gone = () => {
+      throw new TypeError('Failed to fetch dynamically imported module: /assets/TasView-old.js');
+    };
+    render(
+      <ErrorBoundary>
+        <Gone />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText('Loading the current version')).toBeInTheDocument();
+    expect(mayReload()).toBe(false); // just used by the boundary
+    expect(mayReload(Date.now() + 61_000)).toBe(true);
+  });
+
+  it('forgets the restored work when that may be what fails', () => {
+    writeSession({ name: 'KT-1' });
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>
+    );
+    expect(readSession()).toEqual({});
   });
 
   it('shows a recovery screen instead of unmounting the tree', () => {

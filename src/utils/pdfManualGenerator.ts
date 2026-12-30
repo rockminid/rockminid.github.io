@@ -546,6 +546,7 @@ export async function generateRockMinManualPDF(): Promise<void> {
   renderBullet('Plot Custom Data', 'Allows users to plot arbitrary ternary or TAS coordinates directly, or recalculate them from raw oxides.');
   renderBullet('Export Figure', 'Opens high-resolution export controls for PNG, JPEG, and vector SVG formats.');
   renderBullet('Export CSV', 'Writes clean tabular results formatted for Excel, MATLAB, Python (pandas), or R.');
+  renderBullet('Reload', 'The open sample and the open batch are kept in the browser tab, so reloading the page does not lose them. Closing the tab does: save or export what you want to keep.');
   renderBullet('Save to Collection', 'Stores the sample in local browser storage; if cloud features are configured and you are signed in, it also syncs to Firestore.');
   renderBullet('Reference Library Badge', 'Shows how many rock and mineral references are currently loaded, including the GEOROC-derived library once it has been fetched.');
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { APP_VERSION } from '../version';
+import { clearSession, isOutdatedPage, mayReload } from '../services/sessionService';
 
 /**
  * Top-level error boundary.
@@ -38,6 +39,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
     // and an unhandled exception can contain the user's own sample data.
     console.error('RockMin ID encountered an unrecoverable error:', error, info);
     this.setState({ componentStack: info.componentStack ?? null });
+    if (isOutdatedPage(error)) {
+      if (mayReload()) window.location.reload();
+    } else {
+      clearSession(); // the restored work may be what fails; do not fail again after a reload
+    }
   }
 
   private reset = (): void => {
@@ -83,10 +89,13 @@ export class ErrorBoundary extends React.Component<Props, State> {
       >
         <div className="w-full max-w-xl bg-stone-900 border border-stone-800 rounded-2xl p-6 space-y-5">
           <div className="space-y-2">
-            <h1 className="text-lg font-bold text-amber-400">Something went wrong</h1>
+            <h1 className="text-lg font-bold text-amber-400">
+              {isOutdatedPage(error) ? 'Loading the current version' : 'Something went wrong'}
+            </h1>
             <p className="text-sm text-stone-300 leading-relaxed">
-              RockMin ID hit an error it could not recover from. This is a bug in the
-              application, not a problem with your data.
+              {isOutdatedPage(error)
+                ? 'Part of the page could not be loaded, usually because RockMin ID was updated while this tab was open. If the page does not reload by itself, check your connection and reload it. The sample you were working on is kept.'
+                : 'RockMin ID hit an error it could not recover from. This is a bug in the application, not a problem with your data.'}
             </p>
             <p className="text-sm text-stone-400 leading-relaxed">
               Your saved specimen collection is stored in this browser and has not been

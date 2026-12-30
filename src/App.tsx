@@ -1,4 +1,4 @@
-import React, { Activity, useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { Activity, useState, useEffect, useCallback, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { PAPER_DOI, REPO_URL } from './version';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { SingleAnalyzer } from './components/SingleAnalyzer';
@@ -50,13 +50,16 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LookToggleLink } from './components/ThemeToggle';
 import { getSavedCollection, COLLECTION_CHANGED_EVENT } from './services/collectionService';
+import { readSession, writeSession, WorkSession } from './services/sessionService';
 import { loadGeorocLibrary, subscribeToLibrary } from './data/georocReference';
 
 const VIEWS: ActiveTab[] = ['single', 'batch', 'tas', 'ternary', 'dataset', 'collection'];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('single');
-  const [visited, setVisited] = useState<ReadonlySet<ActiveTab>>(new Set<ActiveTab>(['single']));
+  // What this tab held before a reload.
+  const [restored] = useState(readSession);
+  const [activeTab, setActiveTab] = useState<ActiveTab>(VIEWS.find((v) => v === restored.tab) ?? 'single');
+  const [visited, setVisited] = useState<ReadonlySet<ActiveTab>>(new Set<ActiveTab>([activeTab]));
   if (!visited.has(activeTab)) setVisited(new Set([...visited, activeTab]));
   const [collectionCount, setCollectionCount] = useState<number>(0);
 
@@ -100,17 +103,18 @@ export default function App() {
       if (cancelled) return;
       // The library can finish loading after the user has uploaded a file: classify
       // whatever is there again, and fall back to the demo suite only when empty.
-      setBatchResults((prev) =>
-        prev.length
-          ? prev.map((r) =>
+      setBatchResults((prev) => {
+        const rows = prev.length ? prev : restored.batch;
+        return rows?.length
+          ? rows.map((r) =>
               classifyBatchRow(r.rowNumber, r.sampleId, r.rawOxides, {
                 trace: r.traceElements,
                 belowDetection: r.belowDetection,
                 declaredAs: r.declaredAs,
               })
             )
-          : processBatchCSV(parseCSV(SAMPLE_BENCHMARK_CSVS.georocVolcanicSuite).rows)
-      );
+          : processBatchCSV(parseCSV(SAMPLE_BENCHMARK_CSVS.georocVolcanicSuite).rows);
+      });
     };
     const id =
       typeof window.requestIdleCallback === 'function'
@@ -121,7 +125,7 @@ export default function App() {
       if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(id as number);
       else window.clearTimeout(id as number);
     };
-  }, [libraryVersion]);
+  }, [libraryVersion, restored]);
 
   // Update collection count
   const refreshCollectionCount = () => {
@@ -200,8 +204,8 @@ export default function App() {
   }, []);
 
   // Active sample state for Single Analyzer workbench
-  const [activeSampleName, setActiveSampleName] = useState<string>('N-MORB Basalt (Pacific)');
-  const [activeOxides, setActiveOxides] = useState<OxideComposition>({
+  const [activeSampleName, setActiveSampleName] = useState<string>(restored.name ?? 'N-MORB Basalt (Pacific)');
+  const [activeOxides, setActiveOxides] = useState<OxideComposition>(restored.oxides ?? {
     SiO2: 50.45,
     TiO2: 1.48,
     Al2O3: 15.28,
@@ -217,8 +221,8 @@ export default function App() {
   });
 
   // Handler to inspect a sample from batch, dataset, or collection in the Single Analyzer
-  const [activeTrace, setActiveTrace] = useState<Record<string, number> | undefined>();
-  const [activeDeclared, setActiveDeclared] = useState<DeclaredAs | undefined>();
+  const [activeTrace, setActiveTrace] = useState<Record<string, number> | undefined>(restored.trace);
+  const [activeDeclared, setActiveDeclared] = useState<DeclaredAs | undefined>(restored.declared);
   const handleInspectSample = (oxides: OxideComposition, sampleName: string, trace?: Record<string, number>, declared?: DeclaredAs) => {
     setActiveTrace(trace);
     setActiveDeclared(declared);
@@ -230,9 +234,38 @@ export default function App() {
 
   // Analyzer edits feed the TAS and ternary tabs without remounting it.
   const [analyzerKey, setAnalyzerKey] = useState(0);
-  const handleAnalyzerChange = useCallback((oxides: OxideComposition, sampleName: string) => {
-    setActiveOxides(oxides);
-    setActiveSampleName(sampleName);
+  const analyzerExtras = useRef<Pick<WorkSession, 'trace' | 'declared'>>(restored);
+  const handleAnalyzerChange = useCallback(
+    (oxides: OxideComposition, sampleName: string, extras: Pick<WorkSession, 'trace' | 'declared'>) => {
+      setActiveOxides(oxides);
+      setActiveSampleName(sampleName);
+      analyzerExtras.current = extras;
+    },
+    []
+  );
+
+  // Written when the page goes away, and in a layout cleanup so that it is already there
+  // when the error boundary reloads an outdated page.
+  const session = useRef<() => WorkSession>(() => ({}));
+  useLayoutEffect(() => {
+    session.current = () => ({
+      tab: activeTab,
+      name: activeSampleName,
+      oxides: activeOxides,
+      trace: analyzerExtras.current.trace,
+      declared: analyzerExtras.current.declared,
+      batch: batchResults.map(({ rowNumber, sampleId, rawOxides, traceElements, belowDetection, declaredAs }) => ({
+        rowNumber, sampleId, rawOxides, traceElements, belowDetection, declaredAs,
+      })),
+    });
+  });
+  useLayoutEffect(() => {
+    const save = () => writeSession(session.current());
+    window.addEventListener('pagehide', save);
+    return () => {
+      window.removeEventListener('pagehide', save);
+      save();
+    };
   }, []);
 
   return (
